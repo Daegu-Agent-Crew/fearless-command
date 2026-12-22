@@ -1,0 +1,24 @@
+# Virtual environments & Python
+.venv/
+__pycache__/
+*.pyc
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# STRICT GRID DATA LICENSE COMPLIANCE — NEVER COMMIT RAW DATA OR EXTRACTS
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+*.parquet
+*.sqlite
+*.db
+*.duckdb
+/data/
+backend/cache/
+
+# Note: Keep JetBrains .idea/ tracked (excluding local workspace.xml) per hackathon guidelines
+.idea/workspace.xml
+.idea/shelf/

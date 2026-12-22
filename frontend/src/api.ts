@@ -1,0 +1,104 @@
+import demoSnapshotRaw from './data/demoSnapshot.json';
+import type { AuditSummary, DraftAnalysis, PresetDetail, PresetMeta, ScoutingData, TeamSummary } from './types';
+
+interface DemoSnapshot {
+  mode: string;
+  license_notice: string;
+  teams: TeamSummary[];
+  champions: string[];
+  presets: PresetMeta[];
+  preset_details: Record<string, PresetDetail>;
+  audit: AuditSummary;
+}
+
+const snapshot = demoSnapshotRaw as unknown as DemoSnapshot;
+
+let liveApiAvailable: boolean | null = null;
+
+export async function checkBackendHealth(): Promise<'live' | 'demo'> {
+  if (liveApiAvailable !== null) return liveApiAvailable ? 'live' : 'demo';
+  try {
+    const res = await fetch('/api/health', { signal: AbortSignal.timeout(20000) });
+    liveApiAvailable = res.ok;
+  } catch {
+    liveApiAvailable = false;
+  }
+  return liveApiAvailable ? 'live' : 'demo';
+}
+
+export async function fetchTeams(): Promise<{ teams: TeamSummary[]; champions: string[] }> {
+  if (await checkBackendHealth() === 'live') {
+    const res = await fetch('/api/teams');
+    if (res.ok) return res.json();
+  }
+  return { teams: snapshot.teams, champions: snapshot.champions };
+}
+
+export async function fetchPresets(): Promise<PresetMeta[]> {
+  if (await checkBackendHealth() === 'live') {
+    const res = await fetch('/api/presets');
+    if (res.ok) {
+      const data = await res.json();
+      return data.presets;
+    }
+  }
+  return snapshot.presets;
+}
+
+export async function fetchPresetDetail(presetId: string): Promise<PresetDetail> {
+  if (await checkBackendHealth() === 'live') {
+    const res = await fetch(`/api/preset/${presetId}?n_rollouts=5000`);
+    if (res.ok) return res.json();
+  }
+  return snapshot.preset_details[presetId] ?? Object.values(snapshot.preset_details)[0];
+}
+
+export async function fetchScouting(myTeamId: string, oppTeamId: string, locked: string[] = []): Promise<ScoutingData> {
+  if (await checkBackendHealth() === 'live') {
+    const params = new URLSearchParams({ my_team_id: myTeamId, opp_team_id: oppTeamId, locked: locked.join(',') });
+    const res = await fetch(`/api/scouting?${params.toString()}`);
+    if (res.ok) return res.json();
+  }
+  // Fallback to default FlyQuest preset scouting in static demo mode
+  return snapshot.preset_details['c9_fly_finals_2796222_g4_s9'].scouting;
+}
+
+export async function analyzeDraftLive(payload: {
+  my_team_id: string;
+  opp_team_id: string;
+  seq: number;
+  game_number: number;
+  my_wins: number;
+  opp_wins: number;
+  my_is_blue: boolean;
+  blue_has_first_pick: boolean;
+  locked_prior: string[];
+  bans_now: string[];
+  my_picks_map: Record<string, string>;
+  opp_picks_map: Record<string, string>;
+  forced_opp_response?: string[] | null;
+  cutoff_date?: string | null;
+  n_rollouts?: number;
+}): Promise<DraftAnalysis | null> {
+  if (await checkBackendHealth() === 'live') {
+    const res = await fetch('/api/draft/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) return res.json();
+  }
+  return null;
+}
+
+export async function fetchAudit(): Promise<AuditSummary> {
+  if (await checkBackendHealth() === 'live') {
+    const res = await fetch('/api/audit');
+    if (res.ok) return res.json();
+  }
+  return snapshot.audit;
+}
+
+export function getLicenseNotice(): string {
+  return snapshot.license_notice;
+}
