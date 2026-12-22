@@ -1,193 +1,486 @@
-import React, { useState } from 'react';
-import { CheckCircle2, ChevronDown, ChevronRight, Database, ShieldCheck } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Database,
+  Info,
+  ShieldCheck,
+} from 'lucide-react';
 import type { AuditSummary } from '../types';
 
 interface Props {
   audit: AuditSummary;
 }
 
+const SUBGROUP_LABELS: Record<string, string> = {
+  'All 2026 OOS Turns': 'All turns',
+  'Round 1 (seq 7, 9)': 'Opening picks',
+  'Cross-Phase (seq 11, 12)': 'Across ban phases',
+  'Round 2 (seq 17)': 'Second pick round',
+  'Deep Fearless (Games 3-5)': 'Games 3–5',
+};
+
+function formatRangeLabel(bin: string): string {
+  const parts = bin.split('-').map((p) => Number.parseFloat(p.trim()));
+  if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+    return `${Math.round(parts[0] * 100)}–${Math.round(parts[1] * 100)}%`;
+  }
+  return bin;
+}
+
 export const BacktestLab: React.FC<Props> = ({ audit }) => {
-  const [openSection, setOpenSection] = useState<'ablation' | 'reconciliation' | 'survival' | 'caveats'>('ablation');
+  const [activeView, setActiveView] = useState<'availability' | 'methods'>(
+    'availability'
+  );
+
   const surv = audit.pick_survival;
 
-  const toggle = (k: typeof openSection) => setOpenSection(k);
+  const lowRangeCases = useMemo(() => {
+    return surv.calibration_bins
+      .filter((b) => b.pred < 0.5)
+      .reduce((acc, b) => acc + b.n, 0);
+  }, [surv.calibration_bins]);
+
+  const prunedModel = useMemo(
+    () =>
+      audit.win_prob_ablation.find((m) =>
+        m.model.includes('Pruned Combined (LR')
+      ) || audit.win_prob_ablation[0],
+    [audit.win_prob_ablation]
+  );
 
   return (
     <div className="space-y-4">
-      {/* Top 4 Verified Audit KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-[#131A26] border border-[#243044] rounded-xl p-4">
-          <div className="text-xs uppercase tracking-wider text-slate-400">Pick Survival ROC-AUC</div>
-          <div className="mt-1.5 text-2xl font-bold text-[#00AEEF] tabular-nums">{surv.ensemble_auc.toFixed(4)}</div>
-          <div className="mt-1 text-xs text-emerald-400 tabular-nums">
-            +{surv.delta_auc.toFixed(4)} vs Meta [95% CI {surv.delta_auc_ci95[0]}, {surv.delta_auc_ci95[1]}]
-          </div>
-        </div>
-
-        <div className="bg-[#131A26] border border-[#243044] rounded-xl p-4">
-          <div className="text-xs uppercase tracking-wider text-slate-400">Deep Fearless G3–5 AUC</div>
-          <div className="mt-1.5 text-2xl font-bold text-emerald-400 tabular-nums">0.6580</div>
-          <div className="mt-1 text-xs text-emerald-400 tabular-nums">+0.0503 vs Elo [95% CI +0.0094, +0.0998]</div>
-        </div>
-
-        <div className="bg-[#131A26] border border-[#243044] rounded-xl p-4">
-          <div className="text-xs uppercase tracking-wider text-slate-400">Survival Mean ECE (10-Bin)</div>
-          <div className="mt-1.5 text-2xl font-bold text-slate-100 tabular-nums">{surv.ece_10bin.toFixed(4)}</div>
-          <div className="mt-1 text-xs text-slate-400">Mean calibration error across {surv.n_test_rows.toLocaleString()} OOS turns</div>
-        </div>
-
-        <div className="bg-[#131A26] border border-[#243044] rounded-xl p-4">
-          <div className="text-xs uppercase tracking-wider text-slate-400">Causal Integrity & 2026 Rule</div>
-          <div className="mt-1.5 flex items-center gap-1.5 text-2xl font-bold text-emerald-400 tabular-nums">
-            <ShieldCheck className="w-5 h-5" /> 100.0%
-          </div>
-          <div className="mt-1 text-xs text-slate-400">
-            4,400/4,400 pre-game roles · 2026 Red 1st Pick: {audit.first_selection_2026.y2026_red_fp_pct}%
-          </div>
+      {/* Top Context Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="font-medium text-slate-400">
+          Validation · All test series · 2026
+        </span>
+        <div className="flex items-center gap-2">
+          <span className="rounded-md border border-[#243044] bg-[#131A26] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">
+            MODEL CHECKS
+          </span>
+          <span className="rounded-md border border-[#10B981]/35 bg-[#10B981]/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#10B981]">
+            2026 TEST SET
+          </span>
         </div>
       </div>
 
-      {/* Collapsible Scientific Audit Panels */}
-      <div className="space-y-3">
-        {/* Panel 1: Pruned Model Ablation & Series Timepoints */}
-        <div className="bg-[#131A26] border border-[#243044] rounded-xl overflow-hidden">
-          <button
-            onClick={() => toggle('ablation')}
-            className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#1B2434]/50 cursor-pointer"
-          >
-            <div className="flex items-center gap-2">
-              {openSection === 'ablation' ? <ChevronDown className="w-4 h-4 text-[#00AEEF]" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
-              <span className="text-sm font-bold text-slate-100">
-                1. Strict Zero-Leakage Win-Prob Ablation & Time-Point Series Prediction (2025 → 2026 OOS)
-              </span>
-            </div>
-            <span className="text-xs text-slate-400">2,000-resample series-clustered bootstrap 95% CIs</span>
-          </button>
+      {/* Main Header + View Toggle */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">
+            Can we trust the availability estimate?
+          </h1>
+          <p className="mt-1 text-xs sm:text-sm text-slate-400 tabular-nums">
+            2026 test set · {surv.n_test_rows.toLocaleString()} predictions across{' '}
+            {surv.n_test_series.toLocaleString()} series
+          </p>
+        </div>
 
-          {openSection === 'ablation' && (
-            <div className="px-4 pb-4 space-y-4 border-t border-[#243044] pt-3">
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#243044] text-[10px] uppercase text-slate-400">
-                      <th className="py-2 pr-3">Model</th>
-                      <th className="py-2 px-2 text-right">All AUC</th>
-                      <th className="py-2 px-2 text-right">ΔAUC [95% CI]</th>
-                      <th className="py-2 px-2 text-right">Accuracy</th>
-                      <th className="py-2 px-2 text-right">LogLoss</th>
-                      <th className="py-2 px-2 text-right">G3–5 AUC</th>
-                      <th className="py-2 pl-2 text-right">G3–5 ΔAUC [95% CI]</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#1B2434] tabular-nums">
-                    {audit.win_prob_ablation.map((row) => (
-                      <tr key={row.model} className={row.model.includes('Pruned Combined') ? 'bg-[#00AEEF]/8' : ''}>
-                        <td className="py-2 pr-3 font-medium text-slate-100">{row.model}</td>
-                        <td className="py-2 px-2 text-right font-bold">{row.auc.toFixed(4)}</td>
-                        <td className={`py-2 px-2 text-right ${row.sig_all ? 'text-emerald-400 font-bold' : 'text-slate-400'}`}>
-                          {row.delta_auc === 0 ? '(ref)' : `${row.delta_auc >= 0 ? '+' : ''}${row.delta_auc.toFixed(4)} [${row.ci95[0].toFixed(4)}, ${row.ci95[1].toFixed(4)}]`}
-                        </td>
-                        <td className="py-2 px-2 text-right">{row.acc.toFixed(2)}% ({row.hits})</td>
-                        <td className="py-2 px-2 text-right">{row.logloss.toFixed(4)}</td>
-                        <td className="py-2 px-2 text-right font-bold">{row.g35_auc.toFixed(4)}</td>
-                        <td className={`py-2 pl-2 text-right ${row.sig_g35 ? 'text-emerald-400 font-bold' : 'text-slate-400'}`}>
-                          {row.g35_delta === 0 ? '(ref)' : `${row.g35_delta >= 0 ? '+' : ''}${row.g35_delta.toFixed(4)} [${row.g35_ci95[0].toFixed(4)}, ${row.g35_ci95[1].toFixed(4)}]`}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+        <div
+          role="tablist"
+          aria-label="Model check views"
+          className="inline-flex items-center rounded-lg border border-[#243044] bg-[#131A26] p-1 self-start sm:self-auto"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeView === 'availability'}
+            onClick={() => setActiveView('availability')}
+            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              activeView === 'availability'
+                ? 'bg-[#00AEEF] text-[#0B0F17] font-bold'
+                : 'text-slate-400 hover:text-slate-100'
+            }`}
+          >
+            Pick availability
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeView === 'methods'}
+            onClick={() => setActiveView('methods')}
+            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              activeView === 'methods'
+                ? 'bg-[#00AEEF] text-[#0B0F17] font-bold'
+                : 'text-slate-400 hover:text-slate-100'
+            }`}
+          >
+            Win-prob &amp; Data audit
+          </button>
+        </div>
+      </div>
+
+      {/* PRIMARY VIEW: Pick availability (PDF Page 16) */}
+      {activeView === 'availability' && (
+        <>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            {/* Left Card (6 cols): Ranking quality */}
+            <div className="lg:col-span-6 rounded-xl border border-[#243044] bg-[#131A26] p-5 flex flex-col justify-between space-y-5">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-base font-bold tracking-tight text-slate-100">
+                    Ranking quality
+                  </h2>
+                  <span className="rounded-full border border-[#243044] bg-[#0B0F17] px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-slate-300">
+                    ROC AUC
+                  </span>
+                </div>
+
+                {/* Legend */}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-4">
+                    <span className="inline-flex items-center gap-1.5 text-slate-400">
+                      <span className="h-2.5 w-2.5 rounded-xs bg-slate-500" />
+                      Meta baseline
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-slate-200 font-medium">
+                      <span className="h-2.5 w-2.5 rounded-xs bg-[#00AEEF]" />
+                      Fearless Command
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-[#10B981] font-semibold tabular-nums">
+                    +{surv.delta_auc.toFixed(4)} overall [95% CI {surv.delta_auc_ci95[0].toFixed(4)}, {surv.delta_auc_ci95[1].toFixed(4)}]
+                  </span>
+                </div>
+
+                {/* Dual Horizontal Bar Comparisons */}
+                <div className="space-y-4 pt-1">
+                  {surv.subgroups.map((sg) => {
+                    const displayLabel = SUBGROUP_LABELS[sg.name] || sg.name;
+                    return (
+                      <div key={sg.name} className="space-y-1.5">
+                        <div className="flex items-baseline justify-between gap-2 text-xs">
+                          <div className="flex items-baseline gap-2 min-w-0">
+                            <span className="font-semibold text-slate-100 truncate">
+                              {displayLabel}
+                            </span>
+                            <span className="text-[11px] text-slate-500 tabular-nums">
+                              {sg.n.toLocaleString()}
+                            </span>
+                          </div>
+                          <div className="flex items-baseline gap-2.5 shrink-0 tabular-nums">
+                            <span className="text-[11px] text-slate-400">
+                              {sg.base_auc.toFixed(4)}
+                            </span>
+                            <span className="text-xs font-bold text-[#00AEEF]">
+                              {sg.ens_auc.toFixed(4)}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Dual bars: Meta baseline + Fearless Command */}
+                        <div className="space-y-1">
+                          <div className="h-2 w-full rounded-full bg-[#0B0F17] overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-slate-500/80 transition-all"
+                              style={{ width: `${Math.min(100, sg.base_auc * 100)}%` }}
+                              title={`Meta baseline: ${sg.base_auc.toFixed(4)}`}
+                            />
+                          </div>
+                          <div className="h-2.5 w-full rounded-full bg-[#0B0F17] overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-[#00AEEF] transition-all"
+                              style={{ width: `${Math.min(100, sg.ens_auc * 100)}%` }}
+                              title={`Fearless Command: ${sg.ens_auc.toFixed(4)} (+${sg.delta.toFixed(4)})`}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2">
+              <div className="border-t border-[#243044] pt-3 flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
+                <span>Brier score: {surv.brier.toFixed(4)}</span>
+                <span>0.50 = random · 1.00 = perfect ranking</span>
+              </div>
+            </div>
+
+            {/* Right Card (6 cols): Availability by probability range */}
+            <div className="lg:col-span-6 rounded-xl border border-[#243044] bg-[#131A26] p-5 flex flex-col justify-between space-y-4">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-base font-bold tracking-tight text-slate-100">
+                    Availability by probability range
+                  </h2>
+                  <span className="rounded-full border border-[#243044] bg-[#0B0F17] px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-slate-300 tabular-nums">
+                    ECE {surv.ece_10bin.toFixed(4)}
+                  </span>
+                </div>
+
+                {/* Calibration Table */}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-left border-collapse tabular-nums">
+                    <thead>
+                      <tr className="border-b border-[#243044] text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <th className="py-2 pr-3">Range</th>
+                        <th className="py-2 px-3 text-right">Samples</th>
+                        <th className="py-2 px-3 text-right">Predicted</th>
+                        <th className="py-2 pl-3 text-right">Observed</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#1B2434]">
+                      {surv.calibration_bins.map((b) => {
+                        const isLowRange = b.pred < 0.5;
+                        const isTopRange = b.pred >= 0.9 || b.bin === '0.9-1.0';
+                        const rowBg = isTopRange
+                          ? 'bg-[#10B981]/10'
+                          : isLowRange
+                            ? 'bg-[#F59E0B]/10'
+                            : '';
+
+                        return (
+                          <tr key={b.bin} className={rowBg}>
+                            <td
+                              className={`py-2.5 pr-3 font-semibold ${
+                                isTopRange
+                                  ? 'text-[#10B981]'
+                                  : isLowRange
+                                    ? 'text-[#F59E0B]'
+                                    : 'text-slate-200'
+                              }`}
+                            >
+                              {formatRangeLabel(b.bin)}
+                            </td>
+                            <td className="py-2.5 px-3 text-right text-slate-400">
+                              {b.n.toLocaleString()}
+                            </td>
+                            <td className="py-2.5 px-3 text-right text-slate-300">
+                              {(b.pred * 100).toFixed(1)}%
+                            </td>
+                            <td
+                              className={`py-2.5 pl-3 text-right font-bold ${
+                                isTopRange
+                                  ? 'text-[#10B981]'
+                                  : isLowRange
+                                    ? 'text-[#F59E0B]'
+                                    : 'text-slate-100'
+                              }`}
+                            >
+                              {(b.emp * 100).toFixed(1)}%
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Amber Caution Callout Box */}
+              <div className="rounded-lg border border-[#F59E0B]/35 bg-[#F59E0B]/10 p-3.5 flex items-start gap-2.5">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[#F59E0B] mt-0.5" />
+                <p className="text-xs text-amber-100/90 leading-relaxed">
+                  <span className="font-bold text-[#F59E0B]">
+                    Use caution below 50%.
+                  </span>{' '}
+                  The two lowest ranges contain just{' '}
+                  <span className="font-semibold tabular-nums">
+                    {lowRangeCases.toLocaleString()}
+                  </span>{' '}
+                  cases. Champions stayed available more often than the model
+                  predicted.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Footer Honesty Line */}
+          <div className="flex items-center gap-2 rounded-lg border border-[#243044] bg-[#131A26]/60 px-4 py-2.5 text-xs text-slate-400">
+            <Info className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+            <span>
+              AUC measures ranking quality. Calibration compares predicted and
+              observed rates. Neither measures the value of making a particular
+              pick.
+            </span>
+          </div>
+        </>
+      )}
+
+      {/* SECONDARY VIEW: Win-prob & Data audit */}
+      {activeView === 'methods' && (
+        <div className="space-y-4">
+          {/* Top 4 Verified Summary Cards */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="rounded-xl border border-[#243044] bg-[#131A26] p-4">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Pruned Combined AUC
+              </div>
+              <div className="mt-1.5 text-2xl font-bold text-[#00AEEF] tabular-nums">
+                {prunedModel ? prunedModel.auc.toFixed(4) : '0.6787'}
+              </div>
+              <div className="mt-1 text-xs text-slate-400 tabular-nums">
+                {prunedModel
+                  ? `${prunedModel.acc.toFixed(2)}% acc (${prunedModel.hits})`
+                  : '66.14% acc (291/440)'}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#243044] bg-[#131A26] p-4">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Deep Fearless G3–5 AUC
+              </div>
+              <div className="mt-1.5 text-2xl font-bold text-[#10B981] tabular-nums">
+                {prunedModel ? `${prunedModel.g35_auc.toFixed(4)}*` : '0.6580*'}
+              </div>
+              <div className="mt-1 text-xs text-[#10B981] tabular-nums">
+                +0.0503 vs Elo [0.0094, 0.0998]
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#243044] bg-[#131A26] p-4">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                2026 First Selection Rule
+              </div>
+              <div className="mt-1.5 text-2xl font-bold text-slate-100 tabular-nums">
+                {audit.first_selection_2026.y2026_red_fp_pct.toFixed(1)}%
+              </div>
+              <div className="mt-1 text-xs text-slate-400 tabular-nums">
+                Red 1st Pick (vs {audit.first_selection_2026.y2025_red_fp_pct.toFixed(1)}% in 2025) · Blue WR{' '}
+                {audit.first_selection_2026.y2026_blue_side_wr.toFixed(1)}%
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#243044] bg-[#131A26] p-4">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Pre-Game Role Integrity
+              </div>
+              <div className="mt-1.5 flex items-center gap-1.5 text-2xl font-bold text-[#10B981] tabular-nums">
+                <ShieldCheck className="h-5 w-5" />
+                <span>100.0%</span>
+              </div>
+              <div className="mt-1 text-xs text-slate-400 tabular-nums">
+                4,400/4,400 roles · 1st Pick WR{' '}
+                {audit.first_selection_2026.y2026_first_pick_wr.toFixed(1)}%
+              </div>
+            </div>
+          </div>
+
+          {/* Stage 0 Win-Prob Ablation Table */}
+          <div className="rounded-xl border border-[#243044] bg-[#131A26] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-bold text-slate-100">
+                  Stage 0 Win-Probability Ablation (2025 Train → 2026 OOS)
+                </h2>
+                <p className="text-xs text-slate-400">
+                  2,000-resample series-clustered bootstrap 95% confidence intervals · * indicates 95% CI excludes 0
+                </p>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left border-collapse tabular-nums">
+                <thead>
+                  <tr className="border-b border-[#243044] text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <th className="py-2 pr-3">Model</th>
+                    <th className="py-2 px-2 text-right">All AUC</th>
+                    <th className="py-2 px-2 text-right">ΔAUC [95% CI]</th>
+                    <th className="py-2 px-2 text-right">Accuracy</th>
+                    <th className="py-2 px-2 text-right">LogLoss</th>
+                    <th className="py-2 px-2 text-right">G3–5 AUC</th>
+                    <th className="py-2 pl-2 text-right">G3–5 ΔAUC [95% CI]</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#1B2434]">
+                  {audit.win_prob_ablation.map((row) => {
+                    const isHighlight = row.model.includes('Pruned Combined');
+                    return (
+                      <tr
+                        key={row.model}
+                        className={isHighlight ? 'bg-[#00AEEF]/10' : ''}
+                      >
+                        <td className="py-2.5 pr-3 font-medium text-slate-100">
+                          {row.model}
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-bold text-slate-100">
+                          {row.auc.toFixed(4)}
+                          {row.sig_all ? '*' : ''}
+                        </td>
+                        <td
+                          className={`py-2.5 px-2 text-right ${
+                            row.sig_all
+                              ? 'text-[#10B981] font-bold'
+                              : 'text-slate-400'
+                          }`}
+                        >
+                          {row.delta_auc === 0
+                            ? '(ref)'
+                            : `${row.delta_auc >= 0 ? '+' : ''}${row.delta_auc.toFixed(4)} [${row.ci95[0].toFixed(4)}, ${row.ci95[1].toFixed(4)}]`}
+                        </td>
+                        <td className="py-2.5 px-2 text-right text-slate-300">
+                          {row.acc.toFixed(2)}% ({row.hits})
+                        </td>
+                        <td className="py-2.5 px-2 text-right text-slate-300">
+                          {row.logloss.toFixed(4)}
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-bold text-slate-100">
+                          {row.g35_auc.toFixed(4)}
+                          {row.sig_g35 ? '*' : ''}
+                        </td>
+                        <td
+                          className={`py-2.5 pl-2 text-right ${
+                            row.sig_g35
+                              ? 'text-[#10B981] font-bold'
+                              : 'text-slate-400'
+                          }`}
+                        >
+                          {row.g35_delta === 0
+                            ? '(ref)'
+                            : `${row.g35_delta >= 0 ? '+' : ''}${row.g35_delta.toFixed(4)} [${row.g35_ci95[0].toFixed(4)}, ${row.g35_ci95[1].toFixed(4)}]`}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Series Time-Points T0 -> T1 -> T2 */}
+            <div className="pt-2 space-y-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                Series Prediction Progression (T0 → T1 → T2)
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 {audit.series_timepoints.map((tp) => (
-                  <div key={tp.point} className="bg-[#0B0F17] border border-[#243044] rounded-lg p-3">
-                    <div className="text-[11px] font-semibold text-slate-300">{tp.point}</div>
-                    <div className="mt-1 text-lg font-bold text-[#00AEEF] tabular-nums">{tp.acc.toFixed(1)}% <span className="text-xs text-slate-400">({tp.hits})</span></div>
-                    <div className="text-[11px] text-slate-400 tabular-nums">AUC {tp.auc.toFixed(4)} · LogL {tp.logloss.toFixed(4)}</div>
+                  <div
+                    key={tp.point}
+                    className="rounded-lg border border-[#243044] bg-[#0B0F17] p-3"
+                  >
+                    <div className="text-[11px] font-semibold text-slate-300">
+                      {tp.point}
+                    </div>
+                    <div className="mt-1 text-lg font-bold text-[#00AEEF] tabular-nums">
+                      {tp.acc.toFixed(1)}%{' '}
+                      <span className="text-xs font-normal text-slate-400">
+                        ({tp.hits})
+                      </span>
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-slate-400 tabular-nums">
+                      AUC {tp.auc.toFixed(4)} · LogL {tp.logloss.toFixed(4)}
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
-          )}
-        </div>
+          </div>
 
-        {/* Panel 2: Pick Survival Calibration & Subgroups */}
-        <div className="bg-[#131A26] border border-[#243044] rounded-xl overflow-hidden">
-          <button
-            onClick={() => toggle('survival')}
-            className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#1B2434]/50 cursor-pointer"
-          >
+          {/* Data Reconciliation Audit (1,741 -> 1,602) */}
+          <div className="rounded-xl border border-[#243044] bg-[#131A26] p-5 space-y-3">
             <div className="flex items-center gap-2">
-              {openSection === 'survival' ? <ChevronDown className="w-4 h-4 text-[#00AEEF]" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
-              <span className="text-sm font-bold text-slate-100">
-                2. Pick Survival Probability — Subgroup Benchmarks & 10-Bin Calibration ({surv.n_test_rows.toLocaleString()} OOS Turns)
-              </span>
+              <Database className="h-4 w-4 text-[#00AEEF]" />
+              <h2 className="text-sm font-bold text-slate-100">
+                GRID Data Reconciliation Audit (1,741 Official Games → 1,602 Modeled Games)
+              </h2>
             </div>
-            <span className="text-xs text-emerald-400 font-semibold">AUC 0.7665 (+0.1895 vs Baseline)</span>
-          </button>
 
-          {openSection === 'survival' && (
-            <div className="px-4 pb-4 border-t border-[#243044] pt-3 grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div>
-                <h4 className="text-xs font-bold uppercase text-slate-300 mb-2">Subgroup ROC-AUC (2026 Out-of-Sample)</h4>
-                <div className="space-y-2">
-                  {surv.subgroups.map((sg) => (
-                    <div key={sg.name} className="bg-[#0B0F17] border border-[#243044] rounded-lg p-2.5">
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="font-semibold text-slate-200">{sg.name} <span className="text-slate-500">({sg.n.toLocaleString()})</span></span>
-                        <span className="font-mono font-bold text-[#00AEEF] tabular-nums">{sg.ens_auc.toFixed(4)} <span className="text-emerald-400">(+{sg.delta.toFixed(4)})</span></span>
-                      </div>
-                      <div className="h-2 bg-[#1B2434] rounded-full overflow-hidden flex">
-                        <div className="h-full bg-slate-600" style={{ width: `${sg.base_auc * 100}%` }} title={`Baseline ${sg.base_auc}`} />
-                        <div className="h-full bg-[#00AEEF]" style={{ width: `${sg.delta * 100}%` }} title={`Gain +${sg.delta}`} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h4 className="text-xs font-bold uppercase text-slate-300 mb-2">Probability Calibration Bins (Mean ECE = {surv.ece_10bin})</h4>
-                <div className="space-y-1.5">
-                  {surv.calibration_bins.map((b) => (
-                    <div key={b.bin} className="flex items-center gap-2 text-xs tabular-nums bg-[#0B0F17] px-2.5 py-1.5 rounded border border-[#243044]">
-                      <span className="w-14 font-mono text-slate-400">{b.bin}</span>
-                      <div className="flex-1 h-2 bg-[#1B2434] rounded-full overflow-hidden relative">
-                        <div className="h-full bg-[#00AEEF]/60 rounded-full" style={{ width: `${b.emp * 100}%` }} />
-                      </div>
-                      <span className="w-24 text-right text-slate-300">Pred {(b.pred * 100).toFixed(1)}%</span>
-                      <span className="w-24 text-right font-bold text-emerald-400">Emp {(b.emp * 100).toFixed(1)}%</span>
-                      <span className="w-14 text-right text-slate-500">n={b.n}</span>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-[11px] text-slate-500 mt-2">{surv.ece_note}</p>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Panel 3: Data Reconciliation (1,741 -> 1,602) */}
-        <div className="bg-[#131A26] border border-[#243044] rounded-xl overflow-hidden">
-          <button
-            onClick={() => toggle('reconciliation')}
-            className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#1B2434]/50 cursor-pointer"
-          >
-            <div className="flex items-center gap-2">
-              {openSection === 'reconciliation' ? <ChevronDown className="w-4 h-4 text-[#00AEEF]" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
-              <Database className="w-4 h-4 text-slate-400" />
-              <span className="text-sm font-bold text-slate-100">
-                3. Complete GRID Data Reconciliation Audit (1,741 Official Games → 1,602 Modeled Games)
-              </span>
-            </div>
-          </button>
-
-          {openSection === 'reconciliation' && (
-            <div className="px-4 pb-4 border-t border-[#243044] pt-3 overflow-x-auto">
+            <div className="overflow-x-auto">
               <table className="w-full text-xs text-left border-collapse tabular-nums">
                 <thead>
-                  <tr className="border-b border-[#243044] text-[10px] uppercase text-slate-400">
+                  <tr className="border-b border-[#243044] text-[10px] font-bold uppercase tracking-wider text-slate-400">
                     <th className="py-2 pr-3">Pipeline Stage</th>
                     <th className="py-2 px-2 text-right">Series</th>
                     <th className="py-2 px-2 text-right">Total Games</th>
@@ -198,45 +491,62 @@ export const BacktestLab: React.FC<Props> = ({ audit }) => {
                 </thead>
                 <tbody className="divide-y divide-[#1B2434]">
                   {audit.data_reconciliation.map((r) => (
-                    <tr key={r.stage} className={r.stage.includes('Final') ? 'bg-emerald-500/10 font-bold' : ''}>
-                      <td className="py-2 pr-3 text-slate-100">{r.stage}</td>
-                      <td className="py-2 px-2 text-right">{r.series}</td>
-                      <td className="py-2 px-2 text-right">{r.games_total}</td>
-                      <td className="py-2 px-2 text-right text-slate-400">{r.games_2025 ?? '—'}</td>
-                      <td className="py-2 px-2 text-right text-slate-400">{r.games_2026 ?? '—'}</td>
-                      <td className="py-2 pl-3 text-slate-400 font-normal">{r.note}</td>
+                    <tr
+                      key={r.stage}
+                      className={
+                        r.stage.includes('Final')
+                          ? 'bg-[#10B981]/10 font-bold'
+                          : ''
+                      }
+                    >
+                      <td className="py-2.5 pr-3 text-slate-100">{r.stage}</td>
+                      <td className="py-2.5 px-2 text-right text-slate-200">
+                        {r.series}
+                      </td>
+                      <td className="py-2.5 px-2 text-right text-slate-200">
+                        {r.games_total}
+                      </td>
+                      <td className="py-2.5 px-2 text-right text-slate-400">
+                        {r.games_2025 ?? '—'}
+                      </td>
+                      <td className="py-2.5 px-2 text-right text-slate-400">
+                        {r.games_2026 ?? '—'}
+                      </td>
+                      <td className="py-2.5 pl-3 text-slate-400 font-normal">
+                        {r.note}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          )}
-        </div>
+          </div>
 
-        {/* Panel 4: Honest Scientific Caveats & License Compliance */}
-        <div className="bg-[#131A26] border border-[#243044] rounded-xl overflow-hidden">
-          <button
-            onClick={() => toggle('caveats')}
-            className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#1B2434]/50 cursor-pointer"
-          >
-            <div className="flex items-center gap-2">
-              {openSection === 'caveats' ? <ChevronDown className="w-4 h-4 text-[#00AEEF]" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
-              <span className="text-sm font-bold text-slate-100">4. Scientific Methodology Caveats & GRID Data Compliance</span>
-            </div>
-          </button>
-
-          {openSection === 'caveats' && (
-            <div className="px-4 pb-4 border-t border-[#243044] pt-3 space-y-2">
-              {audit.scientific_caveats.map((c, i) => (
-                <div key={i} className="flex items-start gap-2 text-xs text-slate-300 bg-[#0B0F17] p-2.5 rounded-lg border border-[#243044]">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>{c}</span>
+          {/* Scientific Caveats & Compliance */}
+          <div className="rounded-xl border border-[#243044] bg-[#131A26] p-5 space-y-3">
+            <h2 className="text-sm font-bold text-slate-100">
+              Scientific Caveats &amp; Methodology Notes
+            </h2>
+            <div className="space-y-2">
+              {audit.scientific_caveats.map((caveat, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-start gap-2.5 rounded-lg border border-[#243044] bg-[#0B0F17] p-3 text-xs text-slate-300 leading-relaxed"
+                >
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981] mt-0.5" />
+                  <span>{caveat}</span>
                 </div>
               ))}
+              {surv.ece_note && (
+                <div className="flex items-start gap-2.5 rounded-lg border border-[#243044] bg-[#0B0F17] p-3 text-xs text-slate-300 leading-relaxed">
+                  <Info className="h-4 w-4 shrink-0 text-[#00AEEF] mt-0.5" />
+                  <span>{surv.ece_note}</span>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

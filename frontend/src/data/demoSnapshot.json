@@ -471,7 +471,11 @@
       "decision_seq": 9,
       "c9_wins": 2,
       "opp_wins": 1,
-      "headline": "FLY locked Taliyah (MID) at seq 7 -> Aurora survival 98.4% (DELAYABLE), yet C9 locked Aurora at seq 9 and lost Corki at seq 10.",
+      "practice_prompt": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
+      "headline": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
+      "post_review_summary": "Recorded draft · Cloud9 selected Aurora and FlyQuest took Corki on the next turn.",
+      "featured_champ": "Corki",
+      "revisit_champion": "Aurora",
       "actual_c9_pick": "Aurora",
       "recommended_pick": "Corki",
       "comparison_note": "Model-estimated counterfactual at seq 9 comparing Locking Corki vs Actual Aurora (accounting for seq 10-11 FLY responses)."
@@ -485,7 +489,11 @@
       "decision_seq": 9,
       "c9_wins": 2,
       "opp_wins": 2,
-      "headline": "40 champs locked in Game 5: Validates C9's ACTUAL Sejuani denial (blocking Inspired's 6/6 comfort pick) vs passing for Aurora.",
+      "practice_prompt": "40 champions locked in Game 5 decider vs FlyQuest. Which contested jungler/carry must be locked now?",
+      "headline": "40 champions locked in Game 5 decider vs FlyQuest. Which contested jungler/carry must be locked now?",
+      "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (denying Inspired) and FlyQuest answered with Ziggs + Tristana.",
+      "featured_champ": "Sejuani",
+      "revisit_champion": "Aurora",
       "actual_c9_pick": "Sejuani",
       "recommended_pick": "Sejuani",
       "comparison_note": "Validation case: compares Actual C9 Sejuani denial vs Passing Sejuani -> Aurora at seq 9."
@@ -499,7 +507,11 @@
       "decision_seq": 9,
       "c9_wins": 2,
       "opp_wins": 2,
-      "headline": "Game 5 decider: Locking Yone (denying Quid) at seq 9 vs Actual Leona (which let 100T snatch Yone + Gwen).",
+      "practice_prompt": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
+      "headline": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
+      "post_review_summary": "Recorded draft · Cloud9 selected Leona at R2 and 100 Thieves took Yone + Gwen on the next turn.",
+      "featured_champ": "Yone",
+      "revisit_champion": "Leona",
       "actual_c9_pick": "Leona",
       "recommended_pick": "Yone",
       "comparison_note": "Model-estimated counterfactual at seq 9 comparing Locking Yone vs Actual Leona."
@@ -516,7 +528,11 @@
         "decision_seq": 9,
         "c9_wins": 2,
         "opp_wins": 1,
-        "headline": "FLY locked Taliyah (MID) at seq 7 -> Aurora survival 98.4% (DELAYABLE), yet C9 locked Aurora at seq 9 and lost Corki at seq 10.",
+        "practice_prompt": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
+        "headline": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
+        "post_review_summary": "Recorded draft · Cloud9 selected Aurora and FlyQuest took Corki on the next turn.",
+        "featured_champ": "Corki",
+        "revisit_champion": "Aurora",
         "actual_c9_pick": "Aurora",
         "recommended_pick": "Corki",
         "comparison_note": "Model-estimated counterfactual at seq 9 comparing Locking Corki vs Actual Aurora (accounting for seq 10-11 FLY responses)."
@@ -524,6 +540,7 @@
       "my_team": {
         "id": "47351",
         "name": "Cloud9 Kia",
+        "abbr": "C9",
         "side": "red",
         "roster_names": {
           "SUP": "Vulcan",
@@ -537,6 +554,7 @@
       "opp_team": {
         "id": "340",
         "name": "FlyQuest",
+        "abbr": "FLY",
         "side": "blue",
         "roster_names": {
           "SUP": "Busio",
@@ -562,7 +580,24 @@
             "Kai'Sa",
             "Renekton",
             "Azir"
-          ]
+          ],
+          "c9_picks": [
+            "Rell",
+            "Varus",
+            "Wukong",
+            "Rumble",
+            "Sylas"
+          ],
+          "opp_picks": [
+            "Neeko",
+            "Sejuani",
+            "Kai'Sa",
+            "Renekton",
+            "Azir"
+          ],
+          "winner_name": "FlyQuest",
+          "winner_abbr": "FLY",
+          "winner_side": "blue"
         },
         {
           "game": 2,
@@ -577,7 +612,24 @@
             "Lucian",
             "Aatrox",
             "Annie"
-          ]
+          ],
+          "c9_picks": [
+            "Karma",
+            "Ezreal",
+            "Maokai",
+            "Ambessa",
+            "Yone"
+          ],
+          "opp_picks": [
+            "Nami",
+            "Trundle",
+            "Lucian",
+            "Aatrox",
+            "Annie"
+          ],
+          "winner_name": "Cloud9 Kia",
+          "winner_abbr": "C9",
+          "winner_side": "blue"
         },
         {
           "game": 3,
@@ -592,7 +644,24 @@
             "Smolder",
             "Sion",
             "Ryze"
-          ]
+          ],
+          "c9_picks": [
+            "Alistar",
+            "Senna",
+            "Poppy",
+            "Gnar",
+            "Orianna"
+          ],
+          "opp_picks": [
+            "Rakan",
+            "Xin Zhao",
+            "Smolder",
+            "Sion",
+            "Ryze"
+          ],
+          "winner_name": "Cloud9 Kia",
+          "winner_abbr": "C9",
+          "winner_side": "red"
         }
       ],
       "locked_prior": [
@@ -642,6 +711,139 @@
       },
       "opp_picks_map": {
         "MID": "Taliyah"
+      },
+      "turn_timeline": [
+        {
+          "seq": 7,
+          "slot_label": "B1",
+          "team_abbr": "FLY",
+          "header": "FLY/B1",
+          "detail": "Taliyah",
+          "champion": "Taliyah",
+          "status": "completed",
+          "is_my_turn": false
+        },
+        {
+          "seq": 8,
+          "slot_label": "R1",
+          "team_abbr": "C9",
+          "header": "C9/R1",
+          "detail": "Pantheon",
+          "champion": "Pantheon",
+          "status": "completed",
+          "is_my_turn": true
+        },
+        {
+          "seq": 9,
+          "slot_label": "R2",
+          "team_abbr": "C9",
+          "header": "C9/R2",
+          "detail": "PREVIEW",
+          "champion": null,
+          "status": "current",
+          "is_my_turn": true
+        },
+        {
+          "seq": 10,
+          "seq_end": 11,
+          "slot_label": "B2+B3",
+          "team_abbr": "FLY",
+          "header": "FLY/B2+B3",
+          "detail": "Two picks",
+          "champion": null,
+          "status": "upcoming_opp",
+          "is_my_turn": false
+        },
+        {
+          "seq": 12,
+          "slot_label": "R3",
+          "team_abbr": "C9",
+          "header": "C9/R3",
+          "detail": "Next turn",
+          "champion": null,
+          "status": "next_my_turn",
+          "is_my_turn": true
+        }
+      ],
+      "review_sequence": {
+        "post_review_summary": "Recorded draft · Cloud9 selected Aurora and FlyQuest took Corki on the next turn.",
+        "turns": [
+          {
+            "seq": 9,
+            "slot_label": "R2",
+            "team_id": "47351",
+            "team_name": "Cloud9 Kia",
+            "team_abbr": "C9",
+            "side": "red",
+            "is_my_team": true,
+            "champion": "Aurora",
+            "role": "MID"
+          },
+          {
+            "seq": 10,
+            "slot_label": "B2",
+            "team_id": "340",
+            "team_name": "FlyQuest",
+            "team_abbr": "FLY",
+            "side": "blue",
+            "is_my_team": false,
+            "champion": "Corki",
+            "role": "BOT"
+          },
+          {
+            "seq": 11,
+            "slot_label": "B3",
+            "team_id": "340",
+            "team_name": "FlyQuest",
+            "team_abbr": "FLY",
+            "side": "blue",
+            "is_my_team": false,
+            "champion": "Nautilus",
+            "role": "SUP"
+          },
+          {
+            "seq": 12,
+            "slot_label": "R3",
+            "team_id": "47351",
+            "team_name": "Cloud9 Kia",
+            "team_abbr": "C9",
+            "side": "red",
+            "is_my_team": true,
+            "champion": "Jayce",
+            "role": "TOP"
+          }
+        ],
+        "what_was_at_risk": {
+          "recommended_pick": {
+            "champion": "Corki",
+            "role": "BOT",
+            "p_survive": 90.4,
+            "p_lost": 9.6,
+            "urgency": "CONTESTED",
+            "delay_risk_ev": 0.153,
+            "loss_if_lost_ev": 1.6,
+            "est_bo5_ev": 66.76,
+            "est_game_wr": 36.88,
+            "my_player": "Zven",
+            "opp_player": "Massu",
+            "opp_games": 5
+          },
+          "actual_c9_pick": {
+            "champion": "Aurora",
+            "role": "MID",
+            "p_survive": 97.4,
+            "p_lost": 2.6,
+            "urgency": "DELAYABLE",
+            "delay_risk_ev": 0.0,
+            "loss_if_lost_ev": 0.0,
+            "est_bo5_ev": 63.34,
+            "est_game_wr": 34.8,
+            "my_player": "Loki",
+            "opp_player": "Quad",
+            "opp_games": 0
+          },
+          "is_validation_case": false
+        }
       },
       "actual_draft_remaining": [
         {
@@ -736,23 +938,37 @@
         "blue_has_first_pick": true,
         "intervening_opp_picks": 2,
         "intervening_opp_bans": 0,
+        "focus_candidate": "Corki",
+        "compare_candidate": "K'Sante",
+        "revisit_info": {
+          "champion": "Aurora",
+          "role": "MID",
+          "p_survive": 97.4,
+          "p_lost": 2.6,
+          "urgency": "DELAYABLE",
+          "delay_risk_ev": 0.0,
+          "loss_if_lost_ev": 0.0,
+          "est_bo5_ev": 63.34,
+          "est_game_wr": 34.8,
+          "my_player": "Loki"
+        },
         "recommendations": [
           {
             "champion": "Corki",
             "role": "BOT",
             "p_survive": 90.4,
             "p_lost": 9.6,
-            "loss_if_lost_ev": 1.54,
-            "delay_risk_ev": 0.147,
+            "loss_if_lost_ev": 1.6,
+            "delay_risk_ev": 0.153,
             "urgency": "CONTESTED",
             "est_game_wr": 36.88,
-            "est_bo5_ev": 66.68,
+            "est_bo5_ev": 66.76,
             "crn_ci95": [
-              1.2,
-              1.88
+              1.25,
+              1.95
             ],
-            "crn_paired_se": 0.174,
-            "runtime_ms": 6.52,
+            "crn_paired_se": 0.177,
+            "runtime_ms": 1.59,
             "my_player": "Zven",
             "my_games": 4,
             "my_bayesian_wr": 60.2,
@@ -771,13 +987,13 @@
             "delay_risk_ev": 0.058,
             "urgency": "DELAYABLE",
             "est_game_wr": 35.64,
-            "est_bo5_ev": 65.48,
+            "est_bo5_ev": 65.54,
             "crn_ci95": [
               0.72,
               1.28
             ],
             "crn_paired_se": 0.141,
-            "runtime_ms": 6.34,
+            "runtime_ms": 1.55,
             "my_player": "Thanatos",
             "my_games": 1,
             "my_bayesian_wr": 59.8,
@@ -796,13 +1012,13 @@
             "delay_risk_ev": 0.18,
             "urgency": "CONTESTED",
             "est_game_wr": 34.62,
-            "est_bo5_ev": 65.08,
+            "est_bo5_ev": 65.14,
             "crn_ci95": [
               1.15,
               1.81
             ],
             "crn_paired_se": 0.171,
-            "runtime_ms": 6.23,
+            "runtime_ms": 1.62,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 48.6,
@@ -817,17 +1033,17 @@
             "role": "BOT",
             "p_survive": 93.3,
             "p_lost": 6.7,
-            "loss_if_lost_ev": 0.24,
-            "delay_risk_ev": 0.016,
+            "loss_if_lost_ev": 0.28,
+            "delay_risk_ev": 0.019,
             "urgency": "DELAYABLE",
             "est_game_wr": 35.84,
-            "est_bo5_ev": 65.32,
+            "est_bo5_ev": 65.38,
             "crn_ci95": [
-              0.02,
-              0.46
+              0.05,
+              0.51
             ],
-            "crn_paired_se": 0.113,
-            "runtime_ms": 6.18,
+            "crn_paired_se": 0.117,
+            "runtime_ms": 1.6,
             "my_player": "Zven",
             "my_games": 2,
             "my_bayesian_wr": 69.6,
@@ -842,17 +1058,17 @@
             "role": "MID",
             "p_survive": 98.0,
             "p_lost": 2.0,
-            "loss_if_lost_ev": 2.88,
+            "loss_if_lost_ev": 2.9,
             "delay_risk_ev": 0.057,
             "urgency": "DELAYABLE",
             "est_game_wr": 36.46,
-            "est_bo5_ev": 65.16,
+            "est_bo5_ev": 65.24,
             "crn_ci95": [
-              2.42,
-              3.34
+              2.43,
+              3.37
             ],
             "crn_paired_se": 0.237,
-            "runtime_ms": 6.13,
+            "runtime_ms": 1.59,
             "my_player": "Loki",
             "my_games": 2,
             "my_bayesian_wr": 69.4,
@@ -860,31 +1076,6 @@
             "opp_games": 2,
             "opp_comfort_left_after": 2,
             "flex_entropy": 0.72,
-            "sup_bot_risk_signal": false
-          },
-          {
-            "champion": "Bard",
-            "role": "SUP",
-            "p_survive": 95.2,
-            "p_lost": 4.8,
-            "loss_if_lost_ev": 0.0,
-            "delay_risk_ev": 0.0,
-            "urgency": "DELAYABLE",
-            "est_game_wr": 34.38,
-            "est_bo5_ev": 64.64,
-            "crn_ci95": [
-              -0.16,
-              -0.0
-            ],
-            "crn_paired_se": 0.04,
-            "runtime_ms": 6.34,
-            "my_player": "Vulcan",
-            "my_games": 3,
-            "my_bayesian_wr": 70.3,
-            "opp_player": "Busio",
-            "opp_games": 2,
-            "opp_comfort_left_after": 4,
-            "flex_entropy": -0.0,
             "sup_bot_risk_signal": false
           },
           {
@@ -896,13 +1087,13 @@
             "delay_risk_ev": 0.0,
             "urgency": "CONTESTED",
             "est_game_wr": 35.16,
-            "est_bo5_ev": 64.62,
+            "est_bo5_ev": 64.66,
             "crn_ci95": [
               -0.06,
               0.02
             ],
             "crn_paired_se": 0.02,
-            "runtime_ms": 6.9,
+            "runtime_ms": 1.63,
             "my_player": "Vulcan",
             "my_games": 3,
             "my_bayesian_wr": 38.1,
@@ -917,17 +1108,17 @@
             "role": "TOP",
             "p_survive": 96.3,
             "p_lost": 3.7,
-            "loss_if_lost_ev": 1.24,
+            "loss_if_lost_ev": 1.22,
             "delay_risk_ev": 0.046,
             "urgency": "DELAYABLE",
             "est_game_wr": 34.92,
-            "est_bo5_ev": 64.44,
+            "est_bo5_ev": 64.48,
             "crn_ci95": [
-              0.93,
-              1.55
+              0.92,
+              1.52
             ],
-            "crn_paired_se": 0.157,
-            "runtime_ms": 5.49,
+            "crn_paired_se": 0.155,
+            "runtime_ms": 1.87,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 78.8,
@@ -938,21 +1129,46 @@
             "sup_bot_risk_signal": false
           },
           {
+            "champion": "Bard",
+            "role": "SUP",
+            "p_survive": 95.2,
+            "p_lost": 4.8,
+            "loss_if_lost_ev": 0.0,
+            "delay_risk_ev": 0.0,
+            "urgency": "DELAYABLE",
+            "est_game_wr": 34.38,
+            "est_bo5_ev": 64.34,
+            "crn_ci95": [
+              -0.16,
+              -0.0
+            ],
+            "crn_paired_se": 0.04,
+            "runtime_ms": 1.61,
+            "my_player": "Vulcan",
+            "my_games": 3,
+            "my_bayesian_wr": 70.3,
+            "opp_player": "Busio",
+            "opp_games": 2,
+            "opp_comfort_left_after": 4,
+            "flex_entropy": -0.0,
+            "sup_bot_risk_signal": false
+          },
+          {
             "champion": "Braum",
             "role": "SUP",
             "p_survive": 85.8,
             "p_lost": 14.2,
-            "loss_if_lost_ev": 0.24,
-            "delay_risk_ev": 0.034,
+            "loss_if_lost_ev": 0.44,
+            "delay_risk_ev": 0.062,
             "urgency": "CONTESTED",
             "est_game_wr": 33.84,
-            "est_bo5_ev": 64.02,
+            "est_bo5_ev": 64.04,
             "crn_ci95": [
-              0.04,
-              0.44
+              0.26,
+              0.62
             ],
-            "crn_paired_se": 0.102,
-            "runtime_ms": 6.91,
+            "crn_paired_se": 0.094,
+            "runtime_ms": 1.56,
             "my_player": "Vulcan",
             "my_games": 3,
             "my_bayesian_wr": 75.7,
@@ -967,17 +1183,17 @@
             "role": "TOP",
             "p_survive": 96.4,
             "p_lost": 3.6,
-            "loss_if_lost_ev": 1.76,
-            "delay_risk_ev": 0.063,
+            "loss_if_lost_ev": 1.88,
+            "delay_risk_ev": 0.067,
             "urgency": "DELAYABLE",
             "est_game_wr": 34.44,
-            "est_bo5_ev": 63.7,
+            "est_bo5_ev": 63.82,
             "crn_ci95": [
-              1.4,
-              2.12
+              1.5,
+              2.26
             ],
-            "crn_paired_se": 0.186,
-            "runtime_ms": 6.27,
+            "crn_paired_se": 0.192,
+            "runtime_ms": 1.56,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 66.1,
@@ -996,13 +1212,13 @@
             "delay_risk_ev": 0.0,
             "urgency": "DELAYABLE",
             "est_game_wr": 33.78,
-            "est_bo5_ev": 63.32,
+            "est_bo5_ev": 63.38,
             "crn_ci95": [
               -0.1,
               0.02
             ],
             "crn_paired_se": 0.028,
-            "runtime_ms": 6.35,
+            "runtime_ms": 1.57,
             "my_player": "Zven",
             "my_games": 4,
             "my_bayesian_wr": 65.3,
@@ -1021,13 +1237,13 @@
             "delay_risk_ev": 0.0,
             "urgency": "DELAYABLE",
             "est_game_wr": 34.8,
-            "est_bo5_ev": 63.28,
+            "est_bo5_ev": 63.34,
             "crn_ci95": [
-              -0.84,
-              -0.4
+              -0.81,
+              -0.39
             ],
-            "crn_paired_se": 0.111,
-            "runtime_ms": 6.15,
+            "crn_paired_se": 0.109,
+            "runtime_ms": 1.61,
             "my_player": "Loki",
             "my_games": 4,
             "my_bayesian_wr": 77.1,
@@ -1048,58 +1264,59 @@
             ],
             "branch_a_pick": "Corki (BOT)",
             "branch_b_pick": "K'Sante (TOP)",
-            "branch_a_bo5_ev": 64.44,
-            "branch_b_bo5_ev": 63.76,
-            "delta_bo5_ev": 0.68,
+            "branch_a_bo5_ev": 64.48,
+            "branch_b_bo5_ev": 63.78,
+            "delta_bo5_ev": 0.7,
             "ci95": [
-              0.45,
-              0.91
+              0.47,
+              0.93
             ],
-            "crn_paired_se": 0.116,
-            "vrf": 68.1,
-            "runtime_ms": 6.78
+            "crn_paired_se": 0.118,
+            "vrf": 66.2,
+            "runtime_ms": 1.51
           },
           {
             "id": "resp_2",
             "label": "Deny K'Sante",
             "opp_response": [
               "K'Sante (TOP)",
-              "Jhin (BOT)"
+              "Ivern (JGL)"
             ],
             "branch_a_pick": "Corki (BOT)",
             "branch_b_pick": "K'Sante (TOP)",
-            "branch_a_bo5_ev": 66.48,
-            "branch_b_bo5_ev": 65.74,
-            "delta_bo5_ev": 0.74,
+            "branch_a_bo5_ev": 66.54,
+            "branch_b_bo5_ev": 65.78,
+            "delta_bo5_ev": 0.76,
             "ci95": [
-              0.5,
-              0.98
+              0.52,
+              1.0
             ],
-            "crn_paired_se": 0.121,
-            "vrf": 61.0,
-            "runtime_ms": 5.65
+            "crn_paired_se": 0.123,
+            "vrf": 59.4,
+            "runtime_ms": 1.54
           },
           {
             "id": "resp_3",
             "label": "Alt Fallback",
             "opp_response": [
-              "K'Sante (TOP)",
+              "Nidalee (TOP)",
               "Ivern (JGL)"
             ],
             "branch_a_pick": "Corki (BOT)",
             "branch_b_pick": "K'Sante (TOP)",
-            "branch_a_bo5_ev": 66.94,
+            "branch_a_bo5_ev": 66.92,
             "branch_b_bo5_ev": 66.36,
-            "delta_bo5_ev": 0.58,
+            "delta_bo5_ev": 0.56,
             "ci95": [
-              0.37,
-              0.79
+              0.35,
+              0.77
             ],
-            "crn_paired_se": 0.107,
-            "vrf": 77.1,
-            "runtime_ms": 5.45
+            "crn_paired_se": 0.106,
+            "vrf": 79.8,
+            "runtime_ms": 1.54
           }
         ],
+        "branches_runtime_ms": 4.82,
         "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
       },
       "scouting": {
@@ -1134,6 +1351,14 @@
             "n": 37
           }
         },
+        "banned_now": [
+          "Ahri",
+          "Gwen",
+          "Kalista",
+          "Sivir",
+          "Vi",
+          "Yorick"
+        ],
         "roster_matrix": [
           {
             "role": "TOP",
@@ -1141,6 +1366,8 @@
             "player_name": "Bwipo",
             "pool_depth_pct": 79,
             "comfort_count": 8,
+            "available_comfort_count": 7,
+            "banned_comfort_count": 1,
             "risk_level": "HEALTHY",
             "top_champions": [
               {
@@ -1149,7 +1376,8 @@
                 "recent_games": 3,
                 "wr": 0.732,
                 "role": "TOP",
-                "flex_entropy": 0.69
+                "flex_entropy": 0.69,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Nidalee",
@@ -1157,7 +1385,8 @@
                 "recent_games": 3,
                 "wr": 0.6346,
                 "role": "JGL",
-                "flex_entropy": 1.01
+                "flex_entropy": 1.01,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Gragas",
@@ -1165,7 +1394,8 @@
                 "recent_games": 2,
                 "wr": 0.7059,
                 "role": "TOP",
-                "flex_entropy": 1.44
+                "flex_entropy": 1.44,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Volibear",
@@ -1173,7 +1403,120 @@
                 "recent_games": 2,
                 "wr": 0.7,
                 "role": "TOP",
-                "flex_entropy": 0.92
+                "flex_entropy": 0.92,
+                "status": "AVAILABLE"
+              }
+            ],
+            "familiar_picks": [
+              {
+                "champion": "K'Sante",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.732,
+                "role": "TOP",
+                "flex_entropy": 0.69,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Nidalee",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.6346,
+                "role": "JGL",
+                "flex_entropy": 1.01,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Gragas",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.7059,
+                "role": "TOP",
+                "flex_entropy": 1.44,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Volibear",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.7,
+                "role": "TOP",
+                "flex_entropy": 0.92,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Garen",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.4625,
+                "role": "TOP",
+                "flex_entropy": 0.65,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Galio",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.4606,
+                "role": "MID",
+                "flex_entropy": 1.52,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Urgot",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.425,
+                "role": "TOP",
+                "flex_entropy": 0.65,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Yorick",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.4151,
+                "role": "TOP",
+                "flex_entropy": 0.64,
+                "status": "BANNED"
+              }
+            ],
+            "locked_familiar_picks": [
+              {
+                "champion": "Renekton",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.8041,
+                "role": "TOP",
+                "flex_entropy": 0.53,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Sion",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.5811,
+                "role": "TOP",
+                "flex_entropy": 0.57,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Ambessa",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.6656,
+                "role": "TOP",
+                "flex_entropy": 0.8,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Rumble",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.5239,
+                "role": "TOP",
+                "flex_entropy": 0.77,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": false
@@ -1184,6 +1527,8 @@
             "player_name": "Inspired",
             "pool_depth_pct": 84,
             "comfort_count": 7,
+            "available_comfort_count": 6,
+            "banned_comfort_count": 1,
             "risk_level": "HEALTHY",
             "top_champions": [
               {
@@ -1192,7 +1537,8 @@
                 "recent_games": 4,
                 "wr": 0.6282,
                 "role": "JGL",
-                "flex_entropy": 0.73
+                "flex_entropy": 0.73,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Vi",
@@ -1200,7 +1546,8 @@
                 "recent_games": 3,
                 "wr": 0.7515,
                 "role": "JGL",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "BANNED"
               },
               {
                 "champion": "Ivern",
@@ -1208,7 +1555,8 @@
                 "recent_games": 3,
                 "wr": 0.4298,
                 "role": "JGL",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Lillia",
@@ -1216,7 +1564,93 @@
                 "recent_games": 2,
                 "wr": 0.7217,
                 "role": "JGL",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              }
+            ],
+            "familiar_picks": [
+              {
+                "champion": "Pantheon",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.6282,
+                "role": "JGL",
+                "flex_entropy": 0.73,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Vi",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.7515,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "BANNED"
+              },
+              {
+                "champion": "Ivern",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.4298,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Lillia",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.7217,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Naafiri",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.5026,
+                "role": "JGL",
+                "flex_entropy": 0.08,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Zyra",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.4852,
+                "role": "JGL",
+                "flex_entropy": 0.14,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Skarner",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.4842,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              }
+            ],
+            "locked_familiar_picks": [
+              {
+                "champion": "Xin Zhao",
+                "games": 8,
+                "recent_games": 8,
+                "wr": 0.8714,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Sejuani",
+                "games": 6,
+                "recent_games": 6,
+                "wr": 0.8204,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": false
@@ -1227,6 +1661,8 @@
             "player_name": "Quad",
             "pool_depth_pct": 99,
             "comfort_count": 4,
+            "available_comfort_count": 4,
+            "banned_comfort_count": 0,
             "risk_level": "NARROW",
             "top_champions": [
               {
@@ -1235,7 +1671,8 @@
                 "recent_games": 5,
                 "wr": 0.8594,
                 "role": "MID",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Taliyah",
@@ -1243,7 +1680,8 @@
                 "recent_games": 4,
                 "wr": 0.6815,
                 "role": "MID",
-                "flex_entropy": 0.79
+                "flex_entropy": 0.79,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Viktor",
@@ -1251,7 +1689,8 @@
                 "recent_games": 4,
                 "wr": 0.336,
                 "role": "MID",
-                "flex_entropy": 0.63
+                "flex_entropy": 0.63,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Hwei",
@@ -1259,7 +1698,93 @@
                 "recent_games": 2,
                 "wr": 0.6939,
                 "role": "MID",
-                "flex_entropy": 0.72
+                "flex_entropy": 0.72,
+                "status": "AVAILABLE"
+              }
+            ],
+            "familiar_picks": [
+              {
+                "champion": "Cassiopeia",
+                "games": 5,
+                "recent_games": 5,
+                "wr": 0.8594,
+                "role": "MID",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Taliyah",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.6815,
+                "role": "MID",
+                "flex_entropy": 0.79,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Viktor",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.336,
+                "role": "MID",
+                "flex_entropy": 0.63,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Hwei",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.6939,
+                "role": "MID",
+                "flex_entropy": 0.72,
+                "status": "AVAILABLE"
+              }
+            ],
+            "locked_familiar_picks": [
+              {
+                "champion": "Azir",
+                "games": 6,
+                "recent_games": 6,
+                "wr": 0.8311,
+                "role": "MID",
+                "flex_entropy": 0.85,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Yone",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.6239,
+                "role": "MID",
+                "flex_entropy": 0.83,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Sylas",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.6813,
+                "role": "MID",
+                "flex_entropy": 0.88,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Annie",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.67,
+                "role": "MID",
+                "flex_entropy": 0.98,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Orianna",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.4516,
+                "role": "MID",
+                "flex_entropy": 0.74,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": false
@@ -1270,6 +1795,8 @@
             "player_name": "Massu",
             "pool_depth_pct": 94,
             "comfort_count": 4,
+            "available_comfort_count": 3,
+            "banned_comfort_count": 1,
             "risk_level": "NARROW",
             "top_champions": [
               {
@@ -1278,7 +1805,8 @@
                 "recent_games": 5,
                 "wr": 0.7766,
                 "role": "BOT",
-                "flex_entropy": 1.25
+                "flex_entropy": 1.25,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Jhin",
@@ -1286,7 +1814,8 @@
                 "recent_games": 4,
                 "wr": 0.6307,
                 "role": "BOT",
-                "flex_entropy": 0.37
+                "flex_entropy": 0.37,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Kalista",
@@ -1294,7 +1823,8 @@
                 "recent_games": 2,
                 "wr": 0.7437,
                 "role": "BOT",
-                "flex_entropy": 0.42
+                "flex_entropy": 0.42,
+                "status": "BANNED"
               },
               {
                 "champion": "Ashe",
@@ -1302,7 +1832,75 @@
                 "recent_games": 2,
                 "wr": 0.51,
                 "role": "BOT",
-                "flex_entropy": 0.47
+                "flex_entropy": 0.47,
+                "status": "AVAILABLE"
+              }
+            ],
+            "familiar_picks": [
+              {
+                "champion": "Corki",
+                "games": 5,
+                "recent_games": 5,
+                "wr": 0.7766,
+                "role": "BOT",
+                "flex_entropy": 1.25,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Jhin",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.6307,
+                "role": "BOT",
+                "flex_entropy": 0.37,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Kalista",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.7437,
+                "role": "BOT",
+                "flex_entropy": 0.42,
+                "status": "BANNED"
+              },
+              {
+                "champion": "Ashe",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.51,
+                "role": "BOT",
+                "flex_entropy": 0.47,
+                "status": "AVAILABLE"
+              }
+            ],
+            "locked_familiar_picks": [
+              {
+                "champion": "Varus",
+                "games": 9,
+                "recent_games": 9,
+                "wr": 0.8015,
+                "role": "BOT",
+                "flex_entropy": 0.33,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Ezreal",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.3439,
+                "role": "BOT",
+                "flex_entropy": 0.26,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Kai'Sa",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.52,
+                "role": "BOT",
+                "flex_entropy": 0.21,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": false
@@ -1313,6 +1911,8 @@
             "player_name": "Busio",
             "pool_depth_pct": 73,
             "comfort_count": 5,
+            "available_comfort_count": 5,
+            "banned_comfort_count": 0,
             "risk_level": "HEALTHY",
             "top_champions": [
               {
@@ -1321,7 +1921,8 @@
                 "recent_games": 3,
                 "wr": 0.5904,
                 "role": "SUP",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Leona",
@@ -1329,7 +1930,8 @@
                 "recent_games": 3,
                 "wr": 0.548,
                 "role": "SUP",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Nautilus",
@@ -1337,7 +1939,8 @@
                 "recent_games": 3,
                 "wr": 0.3974,
                 "role": "SUP",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Renata Glasc",
@@ -1345,7 +1948,93 @@
                 "recent_games": 2,
                 "wr": 0.7,
                 "role": "SUP",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              }
+            ],
+            "familiar_picks": [
+              {
+                "champion": "Braum",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.5904,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Leona",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.548,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Nautilus",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.3974,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Renata Glasc",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.7,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Bard",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.2432,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              }
+            ],
+            "locked_familiar_picks": [
+              {
+                "champion": "Neeko",
+                "games": 6,
+                "recent_games": 6,
+                "wr": 0.8449,
+                "role": "SUP",
+                "flex_entropy": 0.39,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Alistar",
+                "games": 6,
+                "recent_games": 6,
+                "wr": 0.7326,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Rell",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.7945,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Rakan",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.5746,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": true
@@ -1355,6 +2044,7 @@
           {
             "champion": "Braum",
             "role": "SUP",
+            "status": "AVAILABLE",
             "target_player": "Busio",
             "opp_games": 3,
             "opp_comfort_remaining_after": 4,
@@ -1364,6 +2054,7 @@
           {
             "champion": "Leona",
             "role": "SUP",
+            "status": "AVAILABLE",
             "target_player": "Busio",
             "opp_games": 3,
             "opp_comfort_remaining_after": 4,
@@ -1373,19 +2064,21 @@
           {
             "champion": "Jhin",
             "role": "BOT",
+            "status": "AVAILABLE",
             "target_player": "Massu",
             "opp_games": 4,
-            "opp_comfort_remaining_after": 3,
-            "pinch_score": 0.038,
+            "opp_comfort_remaining_after": 2,
+            "pinch_score": 0.064,
             "note": "BOT secondary Fearless comfort-cliff risk signal."
           },
           {
             "champion": "Corki",
             "role": "BOT",
+            "status": "AVAILABLE",
             "target_player": "Massu",
             "opp_games": 5,
-            "opp_comfort_remaining_after": 3,
-            "pinch_score": 0.006,
+            "opp_comfort_remaining_after": 2,
+            "pinch_score": 0.034,
             "note": "BOT secondary Fearless comfort-cliff risk signal."
           }
         ],
@@ -1402,7 +2095,11 @@
         "decision_seq": 9,
         "c9_wins": 2,
         "opp_wins": 2,
-        "headline": "40 champs locked in Game 5: Validates C9's ACTUAL Sejuani denial (blocking Inspired's 6/6 comfort pick) vs passing for Aurora.",
+        "practice_prompt": "40 champions locked in Game 5 decider vs FlyQuest. Which contested jungler/carry must be locked now?",
+        "headline": "40 champions locked in Game 5 decider vs FlyQuest. Which contested jungler/carry must be locked now?",
+        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (denying Inspired) and FlyQuest answered with Ziggs + Tristana.",
+        "featured_champ": "Sejuani",
+        "revisit_champion": "Aurora",
         "actual_c9_pick": "Sejuani",
         "recommended_pick": "Sejuani",
         "comparison_note": "Validation case: compares Actual C9 Sejuani denial vs Passing Sejuani -> Aurora at seq 9."
@@ -1410,6 +2107,7 @@
       "my_team": {
         "id": "47351",
         "name": "Cloud9 Kia",
+        "abbr": "C9",
         "side": "red",
         "roster_names": {
           "SUP": "Vulcan",
@@ -1423,6 +2121,7 @@
       "opp_team": {
         "id": "340",
         "name": "FlyQuest",
+        "abbr": "FLY",
         "side": "blue",
         "roster_names": {
           "SUP": "Busio",
@@ -1448,7 +2147,24 @@
             "Pantheon",
             "Yorick",
             "Ryze"
-          ]
+          ],
+          "c9_picks": [
+            "Rell",
+            "Senna",
+            "Pantheon",
+            "Yorick",
+            "Ryze"
+          ],
+          "opp_picks": [
+            "Alistar",
+            "Xin Zhao",
+            "Varus",
+            "Cho'Gath",
+            "Cassiopeia"
+          ],
+          "winner_name": "FlyQuest",
+          "winner_abbr": "FLY",
+          "winner_side": "blue"
         },
         {
           "game": 2,
@@ -1463,7 +2179,24 @@
             "Maokai",
             "Gwen",
             "Corki"
-          ]
+          ],
+          "c9_picks": [
+            "Milio",
+            "Lucian",
+            "Maokai",
+            "Gwen",
+            "Corki"
+          ],
+          "opp_picks": [
+            "Renata Glasc",
+            "Wukong",
+            "Kalista",
+            "Sett",
+            "Annie"
+          ],
+          "winner_name": "FlyQuest",
+          "winner_abbr": "FLY",
+          "winner_side": "red"
         },
         {
           "game": 3,
@@ -1478,7 +2211,24 @@
             "Trundle",
             "Renekton",
             "Azir"
-          ]
+          ],
+          "c9_picks": [
+            "Nautilus",
+            "Kai'Sa",
+            "Trundle",
+            "Renekton",
+            "Azir"
+          ],
+          "opp_picks": [
+            "Bard",
+            "Poppy",
+            "Ezreal",
+            "Nidalee",
+            "Taliyah"
+          ],
+          "winner_name": "Cloud9 Kia",
+          "winner_abbr": "C9",
+          "winner_side": "blue"
         },
         {
           "game": 4,
@@ -1493,7 +2243,24 @@
             "Skarner",
             "Ambessa",
             "Sylas"
-          ]
+          ],
+          "c9_picks": [
+            "Rakan",
+            "Sivir",
+            "Skarner",
+            "Ambessa",
+            "Sylas"
+          ],
+          "opp_picks": [
+            "Braum",
+            "Naafiri",
+            "Kog'Maw",
+            "Shen",
+            "Viktor"
+          ],
+          "winner_name": "Cloud9 Kia",
+          "winner_abbr": "C9",
+          "winner_side": "red"
         }
       ],
       "locked_prior": [
@@ -1553,6 +2320,139 @@
       },
       "opp_picks_map": {
         "SUP": "Leona"
+      },
+      "turn_timeline": [
+        {
+          "seq": 7,
+          "slot_label": "B1",
+          "team_abbr": "FLY",
+          "header": "FLY/B1",
+          "detail": "Leona",
+          "champion": "Leona",
+          "status": "completed",
+          "is_my_turn": false
+        },
+        {
+          "seq": 8,
+          "slot_label": "R1",
+          "team_abbr": "C9",
+          "header": "C9/R1",
+          "detail": "Gnar",
+          "champion": "Gnar",
+          "status": "completed",
+          "is_my_turn": true
+        },
+        {
+          "seq": 9,
+          "slot_label": "R2",
+          "team_abbr": "C9",
+          "header": "C9/R2",
+          "detail": "PREVIEW",
+          "champion": null,
+          "status": "current",
+          "is_my_turn": true
+        },
+        {
+          "seq": 10,
+          "seq_end": 11,
+          "slot_label": "B2+B3",
+          "team_abbr": "FLY",
+          "header": "FLY/B2+B3",
+          "detail": "Two picks",
+          "champion": null,
+          "status": "upcoming_opp",
+          "is_my_turn": false
+        },
+        {
+          "seq": 12,
+          "slot_label": "R3",
+          "team_abbr": "C9",
+          "header": "C9/R3",
+          "detail": "Next turn",
+          "champion": null,
+          "status": "next_my_turn",
+          "is_my_turn": true
+        }
+      ],
+      "review_sequence": {
+        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (denying Inspired) and FlyQuest answered with Ziggs + Tristana.",
+        "turns": [
+          {
+            "seq": 9,
+            "slot_label": "R2",
+            "team_id": "47351",
+            "team_name": "Cloud9 Kia",
+            "team_abbr": "C9",
+            "side": "red",
+            "is_my_team": true,
+            "champion": "Sejuani",
+            "role": "JGL"
+          },
+          {
+            "seq": 10,
+            "slot_label": "B2",
+            "team_id": "340",
+            "team_name": "FlyQuest",
+            "team_abbr": "FLY",
+            "side": "blue",
+            "is_my_team": false,
+            "champion": "Ziggs",
+            "role": "BOT"
+          },
+          {
+            "seq": 11,
+            "slot_label": "B3",
+            "team_id": "340",
+            "team_name": "FlyQuest",
+            "team_abbr": "FLY",
+            "side": "blue",
+            "is_my_team": false,
+            "champion": "Tristana",
+            "role": "MID"
+          },
+          {
+            "seq": 12,
+            "slot_label": "R3",
+            "team_id": "47351",
+            "team_name": "Cloud9 Kia",
+            "team_abbr": "C9",
+            "side": "red",
+            "is_my_team": true,
+            "champion": "Akali",
+            "role": "MID"
+          }
+        ],
+        "what_was_at_risk": {
+          "recommended_pick": {
+            "champion": "Sejuani",
+            "role": "JGL",
+            "p_survive": 71.5,
+            "p_lost": 28.5,
+            "urgency": "LOCK NOW",
+            "delay_risk_ev": 0.319,
+            "loss_if_lost_ev": 1.12,
+            "est_bo5_ev": 30.8,
+            "est_game_wr": 30.8,
+            "my_player": "Blaber",
+            "opp_player": "Inspired",
+            "opp_games": 6
+          },
+          "actual_c9_pick": {
+            "champion": "Sejuani",
+            "role": "JGL",
+            "p_survive": 71.5,
+            "p_lost": 28.5,
+            "urgency": "LOCK NOW",
+            "delay_risk_ev": 0.319,
+            "loss_if_lost_ev": 1.12,
+            "est_bo5_ev": 30.8,
+            "est_game_wr": 30.8,
+            "my_player": "Blaber",
+            "opp_player": "Inspired",
+            "opp_games": 6
+          },
+          "is_validation_case": true
+        }
       },
       "actual_draft_remaining": [
         {
@@ -1647,6 +2547,20 @@
         "blue_has_first_pick": true,
         "intervening_opp_picks": 2,
         "intervening_opp_bans": 0,
+        "focus_candidate": "Hwei",
+        "compare_candidate": "Jhin",
+        "revisit_info": {
+          "champion": "Aurora",
+          "role": "MID",
+          "p_survive": 93.1,
+          "p_lost": 6.9,
+          "urgency": "DELAYABLE",
+          "delay_risk_ev": 0.0,
+          "loss_if_lost_ev": 0.0,
+          "est_bo5_ev": 30.98,
+          "est_game_wr": 30.98,
+          "my_player": "Loki"
+        },
         "recommendations": [
           {
             "champion": "Hwei",
@@ -1663,7 +2577,7 @@
               2.41
             ],
             "crn_paired_se": 0.199,
-            "runtime_ms": 2.19,
+            "runtime_ms": 1.08,
             "my_player": "Loki",
             "my_games": 2,
             "my_bayesian_wr": 69.4,
@@ -1688,7 +2602,7 @@
               1.48
             ],
             "crn_paired_se": 0.153,
-            "runtime_ms": 2.21,
+            "runtime_ms": 1.05,
             "my_player": "Zven",
             "my_games": 2,
             "my_bayesian_wr": 68.7,
@@ -1713,7 +2627,7 @@
               1.97
             ],
             "crn_paired_se": 0.179,
-            "runtime_ms": 2.34,
+            "runtime_ms": 1.11,
             "my_player": "Zven",
             "my_games": 1,
             "my_bayesian_wr": 67.1,
@@ -1738,7 +2652,7 @@
               1.7
             ],
             "crn_paired_se": 0.165,
-            "runtime_ms": 2.43,
+            "runtime_ms": 1.08,
             "my_player": "Loki",
             "my_games": 0,
             "my_bayesian_wr": 39.7,
@@ -1763,7 +2677,7 @@
               1.79
             ],
             "crn_paired_se": 0.17,
-            "runtime_ms": 2.19,
+            "runtime_ms": 1.14,
             "my_player": "Zven",
             "my_games": 2,
             "my_bayesian_wr": 70.0,
@@ -1788,7 +2702,7 @@
               1.41
             ],
             "crn_paired_se": 0.149,
-            "runtime_ms": 2.56,
+            "runtime_ms": 1.22,
             "my_player": "Blaber",
             "my_games": 7,
             "my_bayesian_wr": 54.1,
@@ -1813,7 +2727,7 @@
               0.84
             ],
             "crn_paired_se": 0.111,
-            "runtime_ms": 2.55,
+            "runtime_ms": 1.05,
             "my_player": "Loki",
             "my_games": 2,
             "my_bayesian_wr": 28.6,
@@ -1838,7 +2752,7 @@
               0.02
             ],
             "crn_paired_se": 0.028,
-            "runtime_ms": 2.58,
+            "runtime_ms": 1.07,
             "my_player": "Loki",
             "my_games": 4,
             "my_bayesian_wr": 76.6,
@@ -1863,7 +2777,7 @@
               -0.02
             ],
             "crn_paired_se": 0.049,
-            "runtime_ms": 2.33,
+            "runtime_ms": 1.09,
             "my_player": "Blaber",
             "my_games": 1,
             "my_bayesian_wr": 60.7,
@@ -1888,7 +2802,7 @@
               -0.12
             ],
             "crn_paired_se": 0.072,
-            "runtime_ms": 2.31,
+            "runtime_ms": 1.03,
             "my_player": "Blaber",
             "my_games": 1,
             "my_bayesian_wr": 32.5,
@@ -1913,7 +2827,7 @@
               1.25
             ],
             "crn_paired_se": 0.139,
-            "runtime_ms": 2.25,
+            "runtime_ms": 1.03,
             "my_player": "Zven",
             "my_games": 3,
             "my_bayesian_wr": 58.3,
@@ -1938,7 +2852,7 @@
               0.1
             ],
             "crn_paired_se": 0.028,
-            "runtime_ms": 2.17,
+            "runtime_ms": 1.06,
             "my_player": "Blaber",
             "my_games": 2,
             "my_bayesian_wr": 72.2,
@@ -1968,34 +2882,34 @@
             ],
             "crn_paired_se": 0.094,
             "vrf": 97.8,
-            "runtime_ms": 2.39
+            "runtime_ms": 1.05
           },
           {
             "id": "resp_2",
             "label": "Deny Jhin",
             "opp_response": [
               "Jhin (BOT)",
-              "Sejuani (JGL)"
+              "K'Sante (TOP)"
             ],
             "branch_a_pick": "Hwei (MID)",
             "branch_b_pick": "Jhin (BOT)",
-            "branch_a_bo5_ev": 31.44,
+            "branch_a_bo5_ev": 32.54,
             "branch_b_bo5_ev": 31.74,
-            "delta_bo5_ev": -0.3,
+            "delta_bo5_ev": 0.8,
             "ci95": [
-              -0.45,
-              -0.15
+              0.55,
+              1.05
             ],
-            "crn_paired_se": 0.077,
-            "vrf": 144.5,
-            "runtime_ms": 2.35
+            "crn_paired_se": 0.126,
+            "vrf": 55.0,
+            "runtime_ms": 1.01
           },
           {
             "id": "resp_3",
             "label": "Alt Fallback",
             "opp_response": [
-              "Jhin (BOT)",
-              "K'Sante (TOP)"
+              "K'Sante (TOP)",
+              "Ivern (JGL)"
             ],
             "branch_a_pick": "Hwei (MID)",
             "branch_b_pick": "Jhin (BOT)",
@@ -2008,9 +2922,10 @@
             ],
             "crn_paired_se": 0.106,
             "vrf": 78.6,
-            "runtime_ms": 2.16
+            "runtime_ms": 0.99
           }
         ],
+        "branches_runtime_ms": 3.25,
         "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
       },
       "scouting": {
@@ -2045,6 +2960,14 @@
             "n": 32
           }
         },
+        "banned_now": [
+          "Jayce",
+          "Neeko",
+          "Rumble",
+          "Sion",
+          "Vi",
+          "Yone"
+        ],
         "roster_matrix": [
           {
             "role": "TOP",
@@ -2052,6 +2975,8 @@
             "player_name": "Bwipo",
             "pool_depth_pct": 77,
             "comfort_count": 7,
+            "available_comfort_count": 5,
+            "banned_comfort_count": 2,
             "risk_level": "HEALTHY",
             "top_champions": [
               {
@@ -2060,7 +2985,8 @@
                 "recent_games": 3,
                 "wr": 0.7269,
                 "role": "TOP",
-                "flex_entropy": 0.71
+                "flex_entropy": 0.71,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Sion",
@@ -2068,7 +2994,8 @@
                 "recent_games": 3,
                 "wr": 0.5761,
                 "role": "TOP",
-                "flex_entropy": 0.61
+                "flex_entropy": 0.61,
+                "status": "BANNED"
               },
               {
                 "champion": "Volibear",
@@ -2076,7 +3003,8 @@
                 "recent_games": 2,
                 "wr": 0.7,
                 "role": "TOP",
-                "flex_entropy": 0.92
+                "flex_entropy": 0.92,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Rumble",
@@ -2084,7 +3012,111 @@
                 "recent_games": 2,
                 "wr": 0.5265,
                 "role": "TOP",
-                "flex_entropy": 0.78
+                "flex_entropy": 0.78,
+                "status": "BANNED"
+              }
+            ],
+            "familiar_picks": [
+              {
+                "champion": "K'Sante",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.7269,
+                "role": "TOP",
+                "flex_entropy": 0.71,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Sion",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.5761,
+                "role": "TOP",
+                "flex_entropy": 0.61,
+                "status": "BANNED"
+              },
+              {
+                "champion": "Volibear",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.7,
+                "role": "TOP",
+                "flex_entropy": 0.92,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Rumble",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.5265,
+                "role": "TOP",
+                "flex_entropy": 0.78,
+                "status": "BANNED"
+              },
+              {
+                "champion": "Galio",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.4681,
+                "role": "MID",
+                "flex_entropy": 1.5,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Garen",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.4625,
+                "role": "TOP",
+                "flex_entropy": 0.65,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Urgot",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.425,
+                "role": "TOP",
+                "flex_entropy": 0.65,
+                "status": "AVAILABLE"
+              }
+            ],
+            "locked_familiar_picks": [
+              {
+                "champion": "Renekton",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.8009,
+                "role": "TOP",
+                "flex_entropy": 0.56,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Nidalee",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.7711,
+                "role": "JGL",
+                "flex_entropy": 0.96,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Ambessa",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.6645,
+                "role": "TOP",
+                "flex_entropy": 0.8,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Yorick",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.4267,
+                "role": "TOP",
+                "flex_entropy": 0.66,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": false
@@ -2095,6 +3127,8 @@
             "player_name": "Inspired",
             "pool_depth_pct": 100,
             "comfort_count": 5,
+            "available_comfort_count": 4,
+            "banned_comfort_count": 1,
             "risk_level": "HEALTHY",
             "top_champions": [
               {
@@ -2103,7 +3137,8 @@
                 "recent_games": 6,
                 "wr": 0.8231,
                 "role": "JGL",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Vi",
@@ -2111,7 +3146,8 @@
                 "recent_games": 3,
                 "wr": 0.753,
                 "role": "JGL",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "BANNED"
               },
               {
                 "champion": "Ivern",
@@ -2119,7 +3155,8 @@
                 "recent_games": 3,
                 "wr": 0.4369,
                 "role": "JGL",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Lillia",
@@ -2127,7 +3164,84 @@
                 "recent_games": 2,
                 "wr": 0.7224,
                 "role": "JGL",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              }
+            ],
+            "familiar_picks": [
+              {
+                "champion": "Sejuani",
+                "games": 6,
+                "recent_games": 6,
+                "wr": 0.8231,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Vi",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.753,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "BANNED"
+              },
+              {
+                "champion": "Ivern",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.4369,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Lillia",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.7224,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Zyra",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.4852,
+                "role": "JGL",
+                "flex_entropy": 0.14,
+                "status": "AVAILABLE"
+              }
+            ],
+            "locked_familiar_picks": [
+              {
+                "champion": "Xin Zhao",
+                "games": 7,
+                "recent_games": 7,
+                "wr": 0.8576,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Pantheon",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.6321,
+                "role": "JGL",
+                "flex_entropy": 0.76,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Skarner",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.481,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": false
@@ -2138,6 +3252,8 @@
             "player_name": "Quad",
             "pool_depth_pct": 66,
             "comfort_count": 3,
+            "available_comfort_count": 2,
+            "banned_comfort_count": 1,
             "risk_level": "NARROW",
             "top_champions": [
               {
@@ -2146,7 +3262,8 @@
                 "recent_games": 3,
                 "wr": 0.625,
                 "role": "MID",
-                "flex_entropy": 0.82
+                "flex_entropy": 0.82,
+                "status": "BANNED"
               },
               {
                 "champion": "Hwei",
@@ -2154,7 +3271,8 @@
                 "recent_games": 2,
                 "wr": 0.6939,
                 "role": "MID",
-                "flex_entropy": 0.72
+                "flex_entropy": 0.72,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Orianna",
@@ -2162,7 +3280,8 @@
                 "recent_games": 2,
                 "wr": 0.4379,
                 "role": "MID",
-                "flex_entropy": 0.74
+                "flex_entropy": 0.74,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Galio",
@@ -2170,7 +3289,84 @@
                 "recent_games": 1,
                 "wr": 0.5851,
                 "role": "MID",
-                "flex_entropy": 1.5
+                "flex_entropy": 1.5,
+                "status": "AVAILABLE"
+              }
+            ],
+            "familiar_picks": [
+              {
+                "champion": "Yone",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.625,
+                "role": "MID",
+                "flex_entropy": 0.82,
+                "status": "BANNED"
+              },
+              {
+                "champion": "Hwei",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.6939,
+                "role": "MID",
+                "flex_entropy": 0.72,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Orianna",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.4379,
+                "role": "MID",
+                "flex_entropy": 0.74,
+                "status": "AVAILABLE"
+              }
+            ],
+            "locked_familiar_picks": [
+              {
+                "champion": "Azir",
+                "games": 6,
+                "recent_games": 6,
+                "wr": 0.831,
+                "role": "MID",
+                "flex_entropy": 0.84,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Cassiopeia",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.8163,
+                "role": "MID",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Taliyah",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.7959,
+                "role": "MID",
+                "flex_entropy": 0.82,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Viktor",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.4022,
+                "role": "MID",
+                "flex_entropy": 0.62,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Sylas",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.68,
+                "role": "MID",
+                "flex_entropy": 0.84,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": false
@@ -2181,6 +3377,8 @@
             "player_name": "Massu",
             "pool_depth_pct": 67,
             "comfort_count": 2,
+            "available_comfort_count": 2,
+            "banned_comfort_count": 0,
             "risk_level": "CRITICAL",
             "top_champions": [
               {
@@ -2189,7 +3387,8 @@
                 "recent_games": 4,
                 "wr": 0.6337,
                 "role": "BOT",
-                "flex_entropy": 0.38
+                "flex_entropy": 0.38,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Ashe",
@@ -2197,7 +3396,8 @@
                 "recent_games": 2,
                 "wr": 0.5126,
                 "role": "BOT",
-                "flex_entropy": 0.47
+                "flex_entropy": 0.47,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Xayah",
@@ -2205,7 +3405,8 @@
                 "recent_games": 1,
                 "wr": 0.6709,
                 "role": "BOT",
-                "flex_entropy": 0.48
+                "flex_entropy": 0.48,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Caitlyn",
@@ -2213,7 +3414,66 @@
                 "recent_games": 1,
                 "wr": 0.6562,
                 "role": "BOT",
-                "flex_entropy": 0.4
+                "flex_entropy": 0.4,
+                "status": "AVAILABLE"
+              }
+            ],
+            "familiar_picks": [
+              {
+                "champion": "Jhin",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.6337,
+                "role": "BOT",
+                "flex_entropy": 0.38,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Ashe",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.5126,
+                "role": "BOT",
+                "flex_entropy": 0.47,
+                "status": "AVAILABLE"
+              }
+            ],
+            "locked_familiar_picks": [
+              {
+                "champion": "Varus",
+                "games": 8,
+                "recent_games": 8,
+                "wr": 0.7796,
+                "role": "BOT",
+                "flex_entropy": 0.3,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Corki",
+                "games": 5,
+                "recent_games": 5,
+                "wr": 0.7786,
+                "role": "BOT",
+                "flex_entropy": 1.24,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Ezreal",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.407,
+                "role": "BOT",
+                "flex_entropy": 0.26,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Kai'Sa",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.5152,
+                "role": "BOT",
+                "flex_entropy": 0.21,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": false
@@ -2224,6 +3484,8 @@
             "player_name": "Busio",
             "pool_depth_pct": 82,
             "comfort_count": 2,
+            "available_comfort_count": 1,
+            "banned_comfort_count": 1,
             "risk_level": "CRITICAL",
             "top_champions": [
               {
@@ -2232,7 +3494,8 @@
                 "recent_games": 6,
                 "wr": 0.8459,
                 "role": "SUP",
-                "flex_entropy": 0.28
+                "flex_entropy": 0.28,
+                "status": "BANNED"
               },
               {
                 "champion": "Leona",
@@ -2240,7 +3503,8 @@
                 "recent_games": 2,
                 "wr": 0.4561,
                 "role": "SUP",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Nami",
@@ -2248,7 +3512,8 @@
                 "recent_games": 1,
                 "wr": 0.6638,
                 "role": "SUP",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Janna",
@@ -2256,7 +3521,75 @@
                 "recent_games": 1,
                 "wr": 0.6591,
                 "role": "SUP",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              }
+            ],
+            "familiar_picks": [
+              {
+                "champion": "Neeko",
+                "games": 6,
+                "recent_games": 6,
+                "wr": 0.8459,
+                "role": "SUP",
+                "flex_entropy": 0.28,
+                "status": "BANNED"
+              },
+              {
+                "champion": "Leona",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.4561,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              }
+            ],
+            "locked_familiar_picks": [
+              {
+                "champion": "Alistar",
+                "games": 5,
+                "recent_games": 5,
+                "wr": 0.6979,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Rell",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.7949,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Rakan",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.5663,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Nautilus",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.398,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Braum",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.7066,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": true
@@ -2264,26 +3597,19 @@
         ],
         "sup_bot_pinch_signals": [
           {
-            "champion": "Neeko",
-            "role": "SUP",
-            "target_player": "Busio",
-            "opp_games": 6,
-            "opp_comfort_remaining_after": 1,
-            "pinch_score": 0.686,
-            "note": "SUP unfamiliar picks historically correlate with -1,848G in G3-G5 (risk signal, not causal guarantee)."
-          },
-          {
             "champion": "Leona",
             "role": "SUP",
+            "status": "AVAILABLE",
             "target_player": "Busio",
             "opp_games": 2,
-            "opp_comfort_remaining_after": 1,
-            "pinch_score": 0.397,
+            "opp_comfort_remaining_after": 0,
+            "pinch_score": 0.855,
             "note": "SUP unfamiliar picks historically correlate with -1,848G in G3-G5 (risk signal, not causal guarantee)."
           },
           {
             "champion": "Jhin",
             "role": "BOT",
+            "status": "AVAILABLE",
             "target_player": "Massu",
             "opp_games": 4,
             "opp_comfort_remaining_after": 1,
@@ -2293,6 +3619,7 @@
           {
             "champion": "Ashe",
             "role": "BOT",
+            "status": "AVAILABLE",
             "target_player": "Massu",
             "opp_games": 2,
             "opp_comfort_remaining_after": 1,
@@ -2313,7 +3640,11 @@
         "decision_seq": 9,
         "c9_wins": 2,
         "opp_wins": 2,
-        "headline": "Game 5 decider: Locking Yone (denying Quid) at seq 9 vs Actual Leona (which let 100T snatch Yone + Gwen).",
+        "practice_prompt": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
+        "headline": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
+        "post_review_summary": "Recorded draft · Cloud9 selected Leona at R2 and 100 Thieves took Yone + Gwen on the next turn.",
+        "featured_champ": "Yone",
+        "revisit_champion": "Leona",
         "actual_c9_pick": "Leona",
         "recommended_pick": "Yone",
         "comparison_note": "Model-estimated counterfactual at seq 9 comparing Locking Yone vs Actual Leona."
@@ -2321,6 +3652,7 @@
       "my_team": {
         "id": "47351",
         "name": "Cloud9 Kia",
+        "abbr": "C9",
         "side": "red",
         "roster_names": {
           "SUP": "Vulcan",
@@ -2334,6 +3666,7 @@
       "opp_team": {
         "id": "47497",
         "name": "100 Thieves",
+        "abbr": "100T",
         "side": "blue",
         "roster_names": {
           "MID": "Quid",
@@ -2359,7 +3692,24 @@
             "Nocturne",
             "Galio",
             "Orianna"
-          ]
+          ],
+          "c9_picks": [
+            "Nautilus",
+            "Corki",
+            "Nocturne",
+            "Galio",
+            "Orianna"
+          ],
+          "opp_picks": [
+            "Akali",
+            "Ezreal",
+            "Vi",
+            "Rell",
+            "Rumble"
+          ],
+          "winner_name": "100 Thieves",
+          "winner_abbr": "100T",
+          "winner_side": "red"
         },
         {
           "game": 2,
@@ -2374,7 +3724,24 @@
             "Poppy",
             "Renekton",
             "Aurora"
-          ]
+          ],
+          "c9_picks": [
+            "Neeko",
+            "Yunara",
+            "Poppy",
+            "Renekton",
+            "Aurora"
+          ],
+          "opp_picks": [
+            "Ryze",
+            "Varus",
+            "Wukong",
+            "Bard",
+            "K'Sante"
+          ],
+          "winner_name": "Cloud9 Kia",
+          "winner_abbr": "C9",
+          "winner_side": "blue"
         },
         {
           "game": 3,
@@ -2389,7 +3756,24 @@
             "Skarner",
             "Gnar",
             "Taliyah"
-          ]
+          ],
+          "c9_picks": [
+            "Alistar",
+            "Lucian",
+            "Skarner",
+            "Gnar",
+            "Taliyah"
+          ],
+          "opp_picks": [
+            "Viktor",
+            "Aphelios",
+            "Jarvan IV",
+            "Braum",
+            "Ambessa"
+          ],
+          "winner_name": "100 Thieves",
+          "winner_abbr": "100T",
+          "winner_side": "blue"
         },
         {
           "game": 4,
@@ -2404,7 +3788,24 @@
             "Xin Zhao",
             "Sion",
             "Sylas"
-          ]
+          ],
+          "c9_picks": [
+            "Renata Glasc",
+            "Sivir",
+            "Xin Zhao",
+            "Sion",
+            "Sylas"
+          ],
+          "opp_picks": [
+            "Viego",
+            "Kai'Sa",
+            "Sejuani",
+            "Rakan",
+            "Aatrox"
+          ],
+          "winner_name": "Cloud9 Kia",
+          "winner_abbr": "C9",
+          "winner_side": "blue"
         }
       ],
       "locked_prior": [
@@ -2464,6 +3865,139 @@
       },
       "opp_picks_map": {
         "JGL": "Pantheon"
+      },
+      "turn_timeline": [
+        {
+          "seq": 7,
+          "slot_label": "B1",
+          "team_abbr": "100T",
+          "header": "100T/B1",
+          "detail": "Pantheon",
+          "champion": "Pantheon",
+          "status": "completed",
+          "is_my_turn": false
+        },
+        {
+          "seq": 8,
+          "slot_label": "R1",
+          "team_abbr": "C9",
+          "header": "C9/R1",
+          "detail": "Trundle",
+          "champion": "Trundle",
+          "status": "completed",
+          "is_my_turn": true
+        },
+        {
+          "seq": 9,
+          "slot_label": "R2",
+          "team_abbr": "C9",
+          "header": "C9/R2",
+          "detail": "PREVIEW",
+          "champion": null,
+          "status": "current",
+          "is_my_turn": true
+        },
+        {
+          "seq": 10,
+          "seq_end": 11,
+          "slot_label": "B2+B3",
+          "team_abbr": "100T",
+          "header": "100T/B2+B3",
+          "detail": "Two picks",
+          "champion": null,
+          "status": "upcoming_opp",
+          "is_my_turn": false
+        },
+        {
+          "seq": 12,
+          "slot_label": "R3",
+          "team_abbr": "C9",
+          "header": "C9/R3",
+          "detail": "Next turn",
+          "champion": null,
+          "status": "next_my_turn",
+          "is_my_turn": true
+        }
+      ],
+      "review_sequence": {
+        "post_review_summary": "Recorded draft · Cloud9 selected Leona at R2 and 100 Thieves took Yone + Gwen on the next turn.",
+        "turns": [
+          {
+            "seq": 9,
+            "slot_label": "R2",
+            "team_id": "47351",
+            "team_name": "Cloud9 Kia",
+            "team_abbr": "C9",
+            "side": "red",
+            "is_my_team": true,
+            "champion": "Leona",
+            "role": "SUP"
+          },
+          {
+            "seq": 10,
+            "slot_label": "B2",
+            "team_id": "47497",
+            "team_name": "100 Thieves",
+            "team_abbr": "100T",
+            "side": "blue",
+            "is_my_team": false,
+            "champion": "Yone",
+            "role": "MID"
+          },
+          {
+            "seq": 11,
+            "slot_label": "B3",
+            "team_id": "47497",
+            "team_name": "100 Thieves",
+            "team_abbr": "100T",
+            "side": "blue",
+            "is_my_team": false,
+            "champion": "Gwen",
+            "role": "TOP"
+          },
+          {
+            "seq": 12,
+            "slot_label": "R3",
+            "team_id": "47351",
+            "team_name": "Cloud9 Kia",
+            "team_abbr": "C9",
+            "side": "red",
+            "is_my_team": true,
+            "champion": "Vladimir",
+            "role": "TOP"
+          }
+        ],
+        "what_was_at_risk": {
+          "recommended_pick": {
+            "champion": "Yone",
+            "role": "MID",
+            "p_survive": 74.1,
+            "p_lost": 25.9,
+            "urgency": "LOCK NOW",
+            "delay_risk_ev": 0.374,
+            "loss_if_lost_ev": 1.44,
+            "est_bo5_ev": 69.14,
+            "est_game_wr": 69.14,
+            "my_player": "Loki",
+            "opp_player": "Quid",
+            "opp_games": 4
+          },
+          "actual_c9_pick": {
+            "champion": "Leona",
+            "role": "SUP",
+            "p_survive": 85.4,
+            "p_lost": 14.6,
+            "urgency": "CONTESTED",
+            "delay_risk_ev": 0.114,
+            "loss_if_lost_ev": 0.78,
+            "est_bo5_ev": 68.04,
+            "est_game_wr": 68.04,
+            "my_player": "Vulcan",
+            "opp_player": "Eyla",
+            "opp_games": 5
+          },
+          "is_validation_case": false
+        }
       },
       "actual_draft_remaining": [
         {
@@ -2558,6 +4092,20 @@
         "blue_has_first_pick": true,
         "intervening_opp_picks": 2,
         "intervening_opp_bans": 0,
+        "focus_candidate": "Yone",
+        "compare_candidate": "Ziggs",
+        "revisit_info": {
+          "champion": "Leona",
+          "role": "SUP",
+          "p_survive": 85.4,
+          "p_lost": 14.6,
+          "urgency": "CONTESTED",
+          "delay_risk_ev": 0.114,
+          "loss_if_lost_ev": 0.78,
+          "est_bo5_ev": 68.04,
+          "est_game_wr": 68.04,
+          "my_player": "Vulcan"
+        },
         "recommendations": [
           {
             "champion": "Yone",
@@ -2574,7 +4122,7 @@
               1.77
             ],
             "crn_paired_se": 0.168,
-            "runtime_ms": 2.55,
+            "runtime_ms": 1.03,
             "my_player": "Loki",
             "my_games": 7,
             "my_bayesian_wr": 67.3,
@@ -2599,7 +4147,7 @@
               1.84
             ],
             "crn_paired_se": 0.172,
-            "runtime_ms": 2.63,
+            "runtime_ms": 1.03,
             "my_player": "Zven",
             "my_games": 5,
             "my_bayesian_wr": 58.6,
@@ -2624,7 +4172,7 @@
               2.04
             ],
             "crn_paired_se": 0.182,
-            "runtime_ms": 2.35,
+            "runtime_ms": 1.04,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 76.4,
@@ -2649,7 +4197,7 @@
               1.09
             ],
             "crn_paired_se": 0.129,
-            "runtime_ms": 2.64,
+            "runtime_ms": 1.03,
             "my_player": "Zven",
             "my_games": 4,
             "my_bayesian_wr": 62.6,
@@ -2674,7 +4222,7 @@
               0.27
             ],
             "crn_paired_se": 0.057,
-            "runtime_ms": 2.9,
+            "runtime_ms": 1.27,
             "my_player": "Thanatos",
             "my_games": 5,
             "my_bayesian_wr": 56.8,
@@ -2699,7 +4247,7 @@
               1.02
             ],
             "crn_paired_se": 0.124,
-            "runtime_ms": 2.5,
+            "runtime_ms": 1.03,
             "my_player": "Zven",
             "my_games": 5,
             "my_bayesian_wr": 68.5,
@@ -2724,7 +4272,7 @@
               1.34
             ],
             "crn_paired_se": 0.145,
-            "runtime_ms": 2.69,
+            "runtime_ms": 1.01,
             "my_player": "Thanatos",
             "my_games": 3,
             "my_bayesian_wr": 40.1,
@@ -2749,7 +4297,7 @@
               1.02
             ],
             "crn_paired_se": 0.124,
-            "runtime_ms": 2.39,
+            "runtime_ms": 1.07,
             "my_player": "Vulcan",
             "my_games": 4,
             "my_bayesian_wr": 47.5,
@@ -2774,7 +4322,7 @@
               -0.37
             ],
             "crn_paired_se": 0.107,
-            "runtime_ms": 2.33,
+            "runtime_ms": 1.03,
             "my_player": "Loki",
             "my_games": 2,
             "my_bayesian_wr": 26.5,
@@ -2799,7 +4347,7 @@
               0.65
             ],
             "crn_paired_se": 0.096,
-            "runtime_ms": 2.46,
+            "runtime_ms": 1.06,
             "my_player": "Vulcan",
             "my_games": 2,
             "my_bayesian_wr": 68.5,
@@ -2824,7 +4372,7 @@
               -0.26
             ],
             "crn_paired_se": 0.094,
-            "runtime_ms": 3.58,
+            "runtime_ms": 1.03,
             "my_player": "Loki",
             "my_games": 4,
             "my_bayesian_wr": 48.4,
@@ -2849,7 +4397,7 @@
               -0.19
             ],
             "crn_paired_se": 0.085,
-            "runtime_ms": 2.26,
+            "runtime_ms": 1.03,
             "my_player": "Vulcan",
             "my_games": 2,
             "my_bayesian_wr": 22.5,
@@ -2879,7 +4427,7 @@
             ],
             "crn_paired_se": 0.08,
             "vrf": 140.1,
-            "runtime_ms": 2.18
+            "runtime_ms": 0.99
           },
           {
             "id": "resp_2",
@@ -2899,7 +4447,7 @@
             ],
             "crn_paired_se": 0.111,
             "vrf": 71.5,
-            "runtime_ms": 2.14
+            "runtime_ms": 0.98
           },
           {
             "id": "resp_3",
@@ -2919,9 +4467,10 @@
             ],
             "crn_paired_se": 0.04,
             "vrf": 554.6,
-            "runtime_ms": 2.32
+            "runtime_ms": 0.99
           }
         ],
+        "branches_runtime_ms": 3.13,
         "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
       },
       "scouting": {
@@ -2956,6 +4505,14 @@
             "n": 47
           }
         },
+        "banned_now": [
+          "Annie",
+          "Azir",
+          "Maokai",
+          "Yorick",
+          "Zeri",
+          "Zyra"
+        ],
         "roster_matrix": [
           {
             "role": "TOP",
@@ -2963,6 +4520,8 @@
             "player_name": "Dhokla",
             "pool_depth_pct": 25,
             "comfort_count": 0,
+            "available_comfort_count": 0,
+            "banned_comfort_count": 0,
             "risk_level": "CRITICAL",
             "top_champions": [
               {
@@ -2971,7 +4530,8 @@
                 "recent_games": 1,
                 "wr": 0.6778,
                 "role": "TOP",
-                "flex_entropy": 0.98
+                "flex_entropy": 0.98,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Garen",
@@ -2979,7 +4539,47 @@
                 "recent_games": 1,
                 "wr": 0.3088,
                 "role": "TOP",
-                "flex_entropy": 0.59
+                "flex_entropy": 0.59,
+                "status": "AVAILABLE"
+              }
+            ],
+            "familiar_picks": [],
+            "locked_familiar_picks": [
+              {
+                "champion": "Rumble",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.7219,
+                "role": "TOP",
+                "flex_entropy": 0.77,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "K'Sante",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.67,
+                "role": "TOP",
+                "flex_entropy": 0.63,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Renekton",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.5503,
+                "role": "TOP",
+                "flex_entropy": 0.51,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Sion",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.4798,
+                "role": "TOP",
+                "flex_entropy": 0.61,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": false
@@ -2990,6 +4590,8 @@
             "player_name": "River",
             "pool_depth_pct": 89,
             "comfort_count": 4,
+            "available_comfort_count": 3,
+            "banned_comfort_count": 1,
             "risk_level": "NARROW",
             "top_champions": [
               {
@@ -2998,7 +4600,8 @@
                 "recent_games": 7,
                 "wr": 0.5513,
                 "role": "JGL",
-                "flex_entropy": 0.08
+                "flex_entropy": 0.08,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Maokai",
@@ -3006,7 +4609,8 @@
                 "recent_games": 3,
                 "wr": 0.6739,
                 "role": "JGL",
-                "flex_entropy": 0.51
+                "flex_entropy": 0.51,
+                "status": "BANNED"
               },
               {
                 "champion": "Trundle",
@@ -3014,7 +4618,8 @@
                 "recent_games": 3,
                 "wr": 0.5614,
                 "role": "JGL",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Pantheon",
@@ -3022,7 +4627,111 @@
                 "recent_games": 2,
                 "wr": 0.2852,
                 "role": "JGL",
-                "flex_entropy": 0.62
+                "flex_entropy": 0.62,
+                "status": "AVAILABLE"
+              }
+            ],
+            "familiar_picks": [
+              {
+                "champion": "Naafiri",
+                "games": 7,
+                "recent_games": 7,
+                "wr": 0.5513,
+                "role": "JGL",
+                "flex_entropy": 0.08,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Maokai",
+                "games": 4,
+                "recent_games": 3,
+                "wr": 0.6739,
+                "role": "JGL",
+                "flex_entropy": 0.51,
+                "status": "BANNED"
+              },
+              {
+                "champion": "Trundle",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.5614,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Pantheon",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.2852,
+                "role": "JGL",
+                "flex_entropy": 0.62,
+                "status": "AVAILABLE"
+              }
+            ],
+            "locked_familiar_picks": [
+              {
+                "champion": "Sejuani",
+                "games": 7,
+                "recent_games": 5,
+                "wr": 0.5428,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Xin Zhao",
+                "games": 4,
+                "recent_games": 3,
+                "wr": 0.6491,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Wukong",
+                "games": 4,
+                "recent_games": 3,
+                "wr": 0.6484,
+                "role": "JGL",
+                "flex_entropy": 0.08,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Jarvan IV",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.505,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Nocturne",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.2065,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Vi",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.5746,
+                "role": "JGL",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Viego",
+                "games": 2,
+                "recent_games": 1,
+                "wr": 0.6613,
+                "role": "JGL",
+                "flex_entropy": 0.27,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": false
@@ -3033,6 +4742,8 @@
             "player_name": "Quid",
             "pool_depth_pct": 80,
             "comfort_count": 4,
+            "available_comfort_count": 3,
+            "banned_comfort_count": 1,
             "risk_level": "NARROW",
             "top_champions": [
               {
@@ -3041,7 +4752,8 @@
                 "recent_games": 7,
                 "wr": 0.3468,
                 "role": "MID",
-                "flex_entropy": 0.85
+                "flex_entropy": 0.85,
+                "status": "BANNED"
               },
               {
                 "champion": "Yone",
@@ -3049,7 +4761,8 @@
                 "recent_games": 3,
                 "wr": 0.6762,
                 "role": "MID",
-                "flex_entropy": 0.82
+                "flex_entropy": 0.82,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Ahri",
@@ -3057,7 +4770,8 @@
                 "recent_games": 3,
                 "wr": 0.3879,
                 "role": "MID",
-                "flex_entropy": 0.98
+                "flex_entropy": 0.98,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Jayce",
@@ -3065,7 +4779,120 @@
                 "recent_games": 1,
                 "wr": 0.4807,
                 "role": "TOP",
-                "flex_entropy": 0.91
+                "flex_entropy": 0.91,
+                "status": "AVAILABLE"
+              }
+            ],
+            "familiar_picks": [
+              {
+                "champion": "Azir",
+                "games": 7,
+                "recent_games": 7,
+                "wr": 0.3468,
+                "role": "MID",
+                "flex_entropy": 0.85,
+                "status": "BANNED"
+              },
+              {
+                "champion": "Yone",
+                "games": 4,
+                "recent_games": 3,
+                "wr": 0.6762,
+                "role": "MID",
+                "flex_entropy": 0.82,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Ahri",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.3879,
+                "role": "MID",
+                "flex_entropy": 0.98,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Jayce",
+                "games": 2,
+                "recent_games": 1,
+                "wr": 0.4807,
+                "role": "TOP",
+                "flex_entropy": 0.91,
+                "status": "AVAILABLE"
+              }
+            ],
+            "locked_familiar_picks": [
+              {
+                "champion": "Viktor",
+                "games": 6,
+                "recent_games": 5,
+                "wr": 0.5917,
+                "role": "MID",
+                "flex_entropy": 0.61,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Taliyah",
+                "games": 5,
+                "recent_games": 5,
+                "wr": 0.5922,
+                "role": "MID",
+                "flex_entropy": 0.82,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Orianna",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.5135,
+                "role": "MID",
+                "flex_entropy": 0.85,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Sylas",
+                "games": 4,
+                "recent_games": 3,
+                "wr": 0.4925,
+                "role": "MID",
+                "flex_entropy": 1.01,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Ryze",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.3497,
+                "role": "MID",
+                "flex_entropy": 0.82,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Akali",
+                "games": 3,
+                "recent_games": 2,
+                "wr": 0.7015,
+                "role": "MID",
+                "flex_entropy": 0.72,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Galio",
+                "games": 2,
+                "recent_games": 1,
+                "wr": 0.6943,
+                "role": "MID",
+                "flex_entropy": 1.45,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Aurora",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.4908,
+                "role": "MID",
+                "flex_entropy": 1.15,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": false
@@ -3076,6 +4903,8 @@
             "player_name": "FBI",
             "pool_depth_pct": 86,
             "comfort_count": 7,
+            "available_comfort_count": 7,
+            "banned_comfort_count": 0,
             "risk_level": "HEALTHY",
             "top_champions": [
               {
@@ -3084,7 +4913,8 @@
                 "recent_games": 5,
                 "wr": 0.4972,
                 "role": "BOT",
-                "flex_entropy": 0.13
+                "flex_entropy": 0.13,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Jhin",
@@ -3092,7 +4922,8 @@
                 "recent_games": 5,
                 "wr": 0.4225,
                 "role": "BOT",
-                "flex_entropy": 0.36
+                "flex_entropy": 0.36,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Kalista",
@@ -3100,7 +4931,8 @@
                 "recent_games": 4,
                 "wr": 0.3818,
                 "role": "BOT",
-                "flex_entropy": 0.39
+                "flex_entropy": 0.39,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Xayah",
@@ -3108,7 +4940,111 @@
                 "recent_games": 3,
                 "wr": 0.4433,
                 "role": "BOT",
-                "flex_entropy": 0.44
+                "flex_entropy": 0.44,
+                "status": "AVAILABLE"
+              }
+            ],
+            "familiar_picks": [
+              {
+                "champion": "Miss Fortune",
+                "games": 6,
+                "recent_games": 5,
+                "wr": 0.4972,
+                "role": "BOT",
+                "flex_entropy": 0.13,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Jhin",
+                "games": 5,
+                "recent_games": 5,
+                "wr": 0.4225,
+                "role": "BOT",
+                "flex_entropy": 0.36,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Kalista",
+                "games": 4,
+                "recent_games": 4,
+                "wr": 0.3818,
+                "role": "BOT",
+                "flex_entropy": 0.39,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Xayah",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.4433,
+                "role": "BOT",
+                "flex_entropy": 0.44,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Ziggs",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.7375,
+                "role": "BOT",
+                "flex_entropy": 1.22,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Ashe",
+                "games": 2,
+                "recent_games": 0,
+                "wr": 0.5073,
+                "role": "BOT",
+                "flex_entropy": 0.46,
+                "status": "AVAILABLE"
+              },
+              {
+                "champion": "Smolder",
+                "games": 2,
+                "recent_games": 2,
+                "wr": 0.2684,
+                "role": "MID",
+                "flex_entropy": 1.37,
+                "status": "AVAILABLE"
+              }
+            ],
+            "locked_familiar_picks": [
+              {
+                "champion": "Varus",
+                "games": 5,
+                "recent_games": 4,
+                "wr": 0.8256,
+                "role": "BOT",
+                "flex_entropy": 0.33,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Kai'Sa",
+                "games": 5,
+                "recent_games": 4,
+                "wr": 0.5743,
+                "role": "BOT",
+                "flex_entropy": 0.25,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Corki",
+                "games": 5,
+                "recent_games": 4,
+                "wr": 0.5415,
+                "role": "BOT",
+                "flex_entropy": 1.13,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Ezreal",
+                "games": 3,
+                "recent_games": 2,
+                "wr": 0.7421,
+                "role": "BOT",
+                "flex_entropy": 0.24,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": false
@@ -3119,6 +5055,8 @@
             "player_name": "Eyla",
             "pool_depth_pct": 57,
             "comfort_count": 1,
+            "available_comfort_count": 1,
+            "banned_comfort_count": 0,
             "risk_level": "CRITICAL",
             "top_champions": [
               {
@@ -3127,7 +5065,8 @@
                 "recent_games": 5,
                 "wr": 0.416,
                 "role": "SUP",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Elise",
@@ -3135,7 +5074,8 @@
                 "recent_games": 0,
                 "wr": 0.6125,
                 "role": "SUP",
-                "flex_entropy": -0.0
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Pantheon",
@@ -3143,7 +5083,8 @@
                 "recent_games": 1,
                 "wr": 0.6066,
                 "role": "JGL",
-                "flex_entropy": 0.62
+                "flex_entropy": 0.62,
+                "status": "AVAILABLE"
               },
               {
                 "champion": "Karma",
@@ -3151,7 +5092,93 @@
                 "recent_games": 1,
                 "wr": 0.6066,
                 "role": "SUP",
-                "flex_entropy": 0.24
+                "flex_entropy": 0.24,
+                "status": "AVAILABLE"
+              }
+            ],
+            "familiar_picks": [
+              {
+                "champion": "Leona",
+                "games": 5,
+                "recent_games": 5,
+                "wr": 0.416,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "AVAILABLE"
+              }
+            ],
+            "locked_familiar_picks": [
+              {
+                "champion": "Rakan",
+                "games": 9,
+                "recent_games": 7,
+                "wr": 0.5483,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Renata Glasc",
+                "games": 5,
+                "recent_games": 5,
+                "wr": 0.5625,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Nautilus",
+                "games": 5,
+                "recent_games": 5,
+                "wr": 0.5384,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Alistar",
+                "games": 5,
+                "recent_games": 5,
+                "wr": 0.3247,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Poppy",
+                "games": 4,
+                "recent_games": 1,
+                "wr": 0.8286,
+                "role": "SUP",
+                "flex_entropy": 1.27,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Rell",
+                "games": 4,
+                "recent_games": 3,
+                "wr": 0.506,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Braum",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.4036,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
+              },
+              {
+                "champion": "Bard",
+                "games": 3,
+                "recent_games": 3,
+                "wr": 0.397,
+                "role": "SUP",
+                "flex_entropy": -0.0,
+                "status": "LOCKED"
               }
             ],
             "is_sup_risk_role": true
@@ -3161,6 +5188,7 @@
           {
             "champion": "Leona",
             "role": "SUP",
+            "status": "AVAILABLE",
             "target_player": "Eyla",
             "opp_games": 5,
             "opp_comfort_remaining_after": 0,
@@ -3170,6 +5198,7 @@
           {
             "champion": "Miss Fortune",
             "role": "BOT",
+            "status": "AVAILABLE",
             "target_player": "FBI",
             "opp_games": 6,
             "opp_comfort_remaining_after": 6,
@@ -3179,6 +5208,7 @@
           {
             "champion": "Jhin",
             "role": "BOT",
+            "status": "AVAILABLE",
             "target_player": "FBI",
             "opp_games": 5,
             "opp_comfort_remaining_after": 6,

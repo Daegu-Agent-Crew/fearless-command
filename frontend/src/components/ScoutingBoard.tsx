@@ -1,269 +1,494 @@
-import React from 'react';
-import { AlertTriangle, ArrowRight, History, ShieldAlert, TrendingUp } from 'lucide-react';
-import type { PresetMeta, ScoutingData } from '../types';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, ArrowRight, ChevronDown, Info } from 'lucide-react';
+import type { FamiliarPick, PresetDetail, PresetMeta, RosterRow } from '../types';
+import { ChampPortrait, ChampSplashBg } from './ChampArt';
 
 interface Props {
-  scouting: ScoutingData;
+  presetDetail: PresetDetail;
   presets: PresetMeta[];
   activePresetId: string;
   onSelectPreset: (id: string) => void;
-  onLaunchDraft: () => void;
+  onOpenDraftRoom: () => void;
 }
 
-const MACRO_AXES = [
-  { key: 'gd_k', label: 'Gold Diff (k)', max: 8, offset: 4 },
-  { key: 'fb', label: 'First Blood', max: 1, offset: 0 },
-  { key: 'ft', label: 'First Tower', max: 1, offset: 0 },
-  { key: 'grubs3', label: 'Grubs (3-Norm)', max: 3, offset: 0 },
-  { key: 'wr20', label: 'Recent 20G WR', max: 1, offset: 0 },
-] as const;
+function formatEventShort(title: string): string {
+  return title.split('—')[0]?.trim() || title;
+}
 
-function MacroRadar({ my, opp, myName, oppName }: { my: ScoutingData['my_team']['macro']; opp: ScoutingData['opp_team']['macro']; myName: string; oppName: string }) {
-  const cx = 130, cy = 118, rMax = 82;
-  const toPt = (idx: number, ratio: number) => {
-    const angle = (-Math.PI / 2) + (idx * 2 * Math.PI) / MACRO_AXES.length;
-    const rr = Math.max(0.12, Math.min(1.0, ratio)) * rMax;
-    return [cx + rr * Math.cos(angle), cy + rr * Math.sin(angle)];
-  };
-  const poly = (m: ScoutingData['my_team']['macro']) =>
-    MACRO_AXES.map((a, i) => {
-      const val = (m[a.key] + a.offset) / a.max;
-      return toPt(i, val).join(',');
-    }).join(' ');
+function formatOptionLabel(p: PresetMeta): string {
+  const afterDash = p.title.includes('—') ? p.title.split('—')[1] : p.title;
+  const matchup = (afterDash.split('(')[0]?.trim() || afterDash.trim())
+    .replace(/Cloud9\s+Kia/gi, 'C9')
+    .replace(/Cloud9/gi, 'C9');
+  return `${matchup} · Game ${p.game_number} (${p.date})`;
+}
 
-  return (
-    <div className="flex flex-col items-center">
-      <svg viewBox="0 0 260 240" className="w-full max-w-[260px]">
-        {[0.25, 0.5, 0.75, 1.0].map((lvl) => (
-          <polygon
-            key={lvl}
-            points={MACRO_AXES.map((_, i) => toPt(i, lvl).join(',')).join(' ')}
-            fill="none"
-            stroke="#243044"
-            strokeWidth="1"
-          />
-        ))}
-        {MACRO_AXES.map((a, i) => {
-          const [lx, ly] = toPt(i, 1.22);
-          const [ex, ey] = toPt(i, 1.0);
-          return (
-            <g key={a.key}>
-              <line x1={cx} y1={cy} x2={ex} y2={ey} stroke="#243044" strokeWidth="1" />
-              <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fill="#94A3B8" fontSize="9.5" fontWeight="600">
-                {a.label}
-              </text>
-            </g>
-          );
-        })}
-        <polygon points={poly(opp)} fill="rgba(239,68,68,0.20)" stroke="#EF4444" strokeWidth="2" />
-        <polygon points={poly(my)} fill="rgba(0,174,239,0.22)" stroke="#00AEEF" strokeWidth="2" />
-      </svg>
-      <div className="flex items-center gap-5 text-xs mt-1">
-        <span className="flex items-center gap-1.5 text-sky-300 font-medium">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#00AEEF]" /> {myName}
-        </span>
-        <span className="flex items-center gap-1.5 text-red-300 font-medium">
-          <span className="w-2.5 h-2.5 rounded-full bg-red-500" /> {oppName}
-        </span>
-      </div>
-    </div>
+function getRowFamiliarPicks(row: RosterRow): FamiliarPick[] {
+  if (row.familiar_picks && row.familiar_picks.length > 0) {
+    return row.familiar_picks;
+  }
+  return row.top_champions.map((ch) => ({
+    champion: ch.champion,
+    games: ch.games,
+    recent_games: ch.recent_games,
+    wr: ch.wr,
+    role: ch.role,
+    flex_entropy: ch.flex_entropy,
+    status: ch.status === 'BANNED' ? 'BANNED' : ch.status === 'LOCKED' ? 'LOCKED' : 'AVAILABLE',
+  }));
+}
+
+function getDefaultSelectedRole(roster: RosterRow[]): string {
+  if (roster.length === 0) return 'BOT';
+  const botRow = roster.find((r) => r.role === 'BOT');
+  if (botRow) {
+    const botCount = botRow.familiar_picks ? botRow.familiar_picks.length : botRow.comfort_count;
+    if (botCount <= 4) return 'BOT';
+  }
+  const sorted = [...roster].sort((a, b) => {
+    if (a.comfort_count !== b.comfort_count) return a.comfort_count - b.comfort_count;
+    const availA = a.available_comfort_count ?? a.comfort_count;
+    const availB = b.available_comfort_count ?? b.comfort_count;
+    if (availA !== availB) return availA - availB;
+    return a.pool_depth_pct - b.pool_depth_pct;
+  });
+  return sorted[0]?.role ?? 'BOT';
+}
+
+function getDepthBadgeStyle(risk: RosterRow['risk_level']): string {
+  if (risk === 'CRITICAL') {
+    return 'bg-red-500/15 text-red-300 border-red-500/35';
+  }
+  if (risk === 'NARROW') {
+    return 'bg-amber-500/15 text-amber-300 border-amber-500/35';
+  }
+  return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+}
+
+export const ScoutingBoard: React.FC<Props> = ({
+  presetDetail,
+  presets,
+  activePresetId,
+  onSelectPreset,
+  onOpenDraftRoom,
+}) => {
+  const { preset, my_team, opp_team, locked_prior, scouting } = presetDetail;
+  const roster = scouting.roster_matrix;
+
+  const [selectedRole, setSelectedRole] = useState<string>(() => getDefaultSelectedRole(roster));
+
+  useEffect(() => {
+    setSelectedRole(getDefaultSelectedRole(roster));
+  }, [activePresetId, roster]);
+
+  const selectedRow = useMemo(
+    () => roster.find((r) => r.role === selectedRole) ?? roster[0] ?? null,
+    [roster, selectedRole],
   );
-}
 
-export const ScoutingBoard: React.FC<Props> = ({ scouting, presets, activePresetId, onSelectPreset, onLaunchDraft }) => {
-  const { my_team, opp_team, roster_matrix, sup_bot_pinch_signals } = scouting;
-  const criticalRoles = roster_matrix.filter((r) => r.risk_level !== 'HEALTHY');
+  const selectedPicks = useMemo(
+    () => (selectedRow ? getRowFamiliarPicks(selectedRow) : []),
+    [selectedRow],
+  );
+
+  const spotlightChamp = useMemo(() => {
+    const firstAvail = selectedPicks.find((p) => p.status === 'AVAILABLE');
+    return firstAvail ?? selectedPicks[0] ?? null;
+  }, [selectedPicks]);
+
+  const availablePicks = useMemo(
+    () => selectedPicks.filter((p) => p.status === 'AVAILABLE'),
+    [selectedPicks],
+  );
+  const bannedPicksCount = useMemo(
+    () => selectedPicks.filter((p) => p.status === 'BANNED').length,
+    [selectedPicks],
+  );
+
+  const lockedCount = locked_prior?.length ?? Math.max(0, (preset.game_number - 1) * 10);
+  const priorGamesRange =
+    preset.game_number > 2
+      ? `Games 1–${preset.game_number - 1}`
+      : preset.game_number === 2
+        ? 'Game 1'
+        : 'pre-series';
+
+  const remainingIfTopTaken = Math.max(0, availablePicks.length - 1);
+  const isBotOrSup = selectedRow?.role === 'BOT' || selectedRow?.role === 'SUP';
 
   return (
-    <div className="space-y-4">
-      {/* Top 4 KPI Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-[#131A26] border border-[#243044] rounded-xl p-4">
-          <div className="text-xs uppercase tracking-wider text-slate-400">Opponent Series Record</div>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tabular-nums text-slate-100">{opp_team.series_wr}%</span>
-            <span className="text-xs text-slate-400 tabular-nums">({opp_team.series_wins}W - {opp_team.series_losses}L)</span>
-          </div>
-          <div className="mt-1 text-xs text-slate-400">Elo {opp_team.elo} vs {my_team.name} {my_team.elo}</div>
+    <div className="space-y-5">
+      {/* Match Context Strip */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#131A26] border border-[#243044]">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-300">
+          <span className="font-bold text-slate-100 tabular-nums">
+            {my_team.name}{' '}
+            <span className="text-[#00AEEF]">
+              {preset.c9_wins} - {preset.opp_wins}
+            </span>{' '}
+            {opp_team.name}
+          </span>
+          <span className="text-slate-600">·</span>
+          <span className="px-2 py-0.5 rounded bg-[#0B0F17] border border-[#243044] text-[11px] font-bold tracking-wider text-slate-200 tabular-nums">
+            GAME {preset.game_number}
+          </span>
+          <span className="text-slate-600">·</span>
+          <span className="text-slate-400">
+            {formatEventShort(preset.title)} · <span className="tabular-nums">{preset.date}</span>
+          </span>
         </div>
 
-        <div className="bg-[#131A26] border border-[#243044] rounded-xl p-4">
-          <div className="text-xs uppercase tracking-wider text-slate-400">Fearless Pool Pressure</div>
-          <div className="mt-1.5 flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-amber-400" />
-            <span className="text-2xl font-bold text-amber-400">
-              {criticalRoles.length >= 2 ? 'HIGH' : criticalRoles.length === 1 ? 'MEDIUM' : 'MODERATE'}
-            </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <label htmlFor="scouting-match-select" className="text-[11px] font-semibold text-slate-400">
+            Change match
+          </label>
+          <div className="relative">
+            <select
+              id="scouting-match-select"
+              value={activePresetId}
+              onChange={(e) => onSelectPreset(e.target.value)}
+              className="appearance-none pl-3 pr-8 py-1.5 rounded-lg bg-[#0B0F17] border border-[#243044] hover:border-[#00AEEF] focus:border-[#00AEEF] focus:outline-none text-xs font-semibold text-slate-100 cursor-pointer transition"
+            >
+              {presets.map((p) => (
+                <option key={p.id} value={p.id} className="bg-[#0B0F17] text-slate-100">
+                  {formatOptionLabel(p)}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
           </div>
-          <div className="mt-1 text-xs text-slate-400">
-            {criticalRoles.length > 0 ? criticalRoles.map((r) => `${r.role} (${r.comfort_count} left)`).join(' · ') : 'Balanced remaining pools'}
-          </div>
-        </div>
-
-        <div className="bg-[#131A26] border border-[#243044] rounded-xl p-4">
-          <div className="text-xs uppercase tracking-wider text-slate-400">Macro Profile (Patch 15.9 Norm)</div>
-          <div className="mt-1.5 flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-emerald-400" />
-            <span className="text-xl font-bold text-emerald-400 tabular-nums">
-              {opp_team.macro.gd_k >= 0 ? '+' : ''}{opp_team.macro.gd_k.toFixed(1)}k GD
-            </span>
-          </div>
-          <div className="mt-1 text-xs text-slate-400 tabular-nums">
-            Grubs(3-scale) {opp_team.macro.grubs3.toFixed(2)} · First Tower {(opp_team.macro.ft * 100).toFixed(0)}%
-          </div>
-        </div>
-
-        <div className="bg-[#131A26] border border-[#243044] rounded-xl p-4">
-          <div className="text-xs uppercase tracking-wider text-slate-400">SUP / BOT Pinch Risk Signals</div>
-          <div className="mt-1.5 flex items-center gap-2">
-            <ShieldAlert className="w-5 h-5 text-red-400" />
-            <span className="text-2xl font-bold text-red-400 tabular-nums">{sup_bot_pinch_signals.length} Targets</span>
-          </div>
-          <div className="mt-1 text-xs text-slate-400">Empirically validated SUP comfort-cliff indicator</div>
         </div>
       </div>
 
-      {/* Main Split: Left 65% Roster Matrix + Right 35% Macro Radar & Time-Machine Presets */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left: Opponent Roster Pool & Threat Matrix */}
-        <div className="lg:col-span-8 bg-[#131A26] border border-[#243044] rounded-xl p-4 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">
-                  Opponent Roster Pool & Fearless Depletion Matrix — {opp_team.name}
-                </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Remaining comfort picks (≥2 pro games) excluding active Fearless lockouts
-                </p>
-              </div>
-              <span className="text-[11px] px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 font-medium">
-                100% Causal Role Inference
-              </span>
+      {/* Header Row */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-100">
+            {opp_team.name} scouting
+          </h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Champion pools after {priorGamesRange}. The current draft is shown separately.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenDraftRoom}
+          className="self-start sm:self-auto px-5 py-2.5 rounded-xl bg-[#00AEEF] hover:bg-sky-400 text-[#0B0F17] font-bold text-sm inline-flex items-center gap-2 shadow-lg shadow-[#00AEEF]/20 transition cursor-pointer shrink-0"
+        >
+          Open draft room
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Main 2-Column Split */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* Left Column (7-8 cols): Comfort picks by player */}
+        <section className="lg:col-span-7 xl:col-span-8 bg-[#131A26] border border-[#243044] rounded-2xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#243044] flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-slate-100">Comfort picks by player</h2>
+            <span className="px-2.5 py-1 rounded-full bg-[#0B0F17] border border-[#243044] text-xs font-semibold text-slate-300 tabular-nums">
+              {lockedCount} prior picks excluded
+            </span>
+          </div>
+
+          <div className="p-4 space-y-2">
+            {/* Table Header */}
+            <div className="hidden md:grid md:grid-cols-12 gap-3 px-3.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="col-span-3">Player</div>
+              <div className="col-span-6">Remaining comfort pool</div>
+              <div className="col-span-1 text-right">Pool</div>
+              <div className="col-span-2 text-right">Depth</div>
             </div>
 
-            <div className="space-y-2.5">
-              {roster_matrix.map((row) => {
-                const barColor =
-                  row.risk_level === 'CRITICAL' ? 'bg-red-500' : row.risk_level === 'NARROW' ? 'bg-amber-400' : 'bg-emerald-400';
-                const badgeStyle =
-                  row.risk_level === 'CRITICAL'
-                    ? 'bg-red-500/15 text-red-300 border-red-500/40'
-                    : row.risk_level === 'NARROW'
-                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
-                    : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
-                return (
-                  <div key={row.role} className="bg-[#0B0F17] border border-[#243044] rounded-lg p-3 flex flex-col sm:flex-row sm:items-center gap-3">
-                    <div className="sm:w-36 shrink-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#1B2434] text-[#00AEEF]">{row.role}</span>
-                        <span className="font-semibold text-sm text-slate-100 truncate">{row.player_name}</span>
-                      </div>
-                      <div className="mt-1.5 flex items-center gap-2">
-                        <div className="flex-1 h-1.5 bg-[#1B2434] rounded-full overflow-hidden">
-                          <div className={`h-full ${barColor} rounded-full`} style={{ width: `${Math.min(100, row.pool_depth_pct)}%` }} />
-                        </div>
-                        <span className="text-[11px] tabular-nums text-slate-400">{row.comfort_count} comf</span>
-                      </div>
-                    </div>
+            {/* 5 Opponent Player Rows */}
+            {roster.map((row) => {
+              const isSelected = selectedRow?.role === row.role;
+              const previewChamps = getRowFamiliarPicks(row).slice(0, 4);
 
-                    <div className="flex-1 flex flex-wrap gap-1.5">
-                      {row.top_champions.length === 0 ? (
-                        <span className="text-xs text-red-400 font-semibold">NO COMFORT PICKS LEFT (CLIFF!)</span>
-                      ) : (
-                        row.top_champions.map((ch) => (
-                          <div key={ch.champion} className="px-2.5 py-1 rounded-md bg-[#131A26] border border-[#243044] text-xs flex items-center gap-1.5">
-                            <span className="font-semibold text-slate-100">{ch.champion}</span>
-                            <span className="text-[11px] tabular-nums text-emerald-400">{Math.round(ch.wr * 100)}%</span>
-                            <span className="text-[11px] tabular-nums text-slate-400">· {ch.games}G</span>
-                            {ch.flex_entropy >= 0.7 && (
-                              <span className="text-[10px] px-1 rounded bg-sky-500/15 text-sky-300">FLEX</span>
-                            )}
+              return (
+                <button
+                  key={row.role}
+                  type="button"
+                  onClick={() => setSelectedRole(row.role)}
+                  className={[
+                    'w-full text-left rounded-xl border px-3.5 py-3 grid grid-cols-1 md:grid-cols-12 items-center gap-3 transition cursor-pointer',
+                    isSelected
+                      ? 'bg-[#00AEEF]/[0.08] border-[#00AEEF] ring-1 ring-[#00AEEF]/35'
+                      : 'bg-[#0B0F17]/80 border-[#243044] hover:border-slate-500 hover:bg-[#0B0F17]',
+                  ].join(' ')}
+                >
+                  {/* Role + Player */}
+                  <div className="md:col-span-3 flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={[
+                        'inline-flex items-center justify-center w-10 py-0.5 rounded-md text-[11px] font-bold tracking-wider shrink-0 border',
+                        isSelected
+                          ? 'bg-[#00AEEF] text-[#0B0F17] border-[#00AEEF]'
+                          : 'bg-[#131A26] text-[#00AEEF] border-[#243044]',
+                      ].join(' ')}
+                    >
+                      {row.role}
+                    </span>
+                    <span className="font-bold text-sm text-slate-100 truncate">
+                      {row.player_name}
+                    </span>
+                  </div>
+
+                  {/* 4 Champion Portraits + Games */}
+                  <div className="md:col-span-6 flex items-center flex-wrap gap-2">
+                    {previewChamps.length === 0 ? (
+                      <span className="text-xs font-semibold text-red-400">
+                        No comfort picks remaining
+                      </span>
+                    ) : (
+                      previewChamps.map((ch) => {
+                        const isBanned = ch.status === 'BANNED';
+                        return (
+                          <div
+                            key={ch.champion}
+                            title={`${ch.champion} · ${ch.games}G${isBanned ? ' (Banned)' : ''}`}
+                            className={[
+                              'inline-flex items-center gap-1.5 pr-2 pl-1 py-1 rounded-lg border bg-[#131A26]',
+                              isBanned
+                                ? 'border-red-500/35 opacity-75'
+                                : 'border-[#243044]',
+                            ].join(' ')}
+                          >
+                            <ChampPortrait name={ch.champion} size="sm" dimmed={isBanned} />
+                            <span
+                              className={[
+                                'text-[11px] font-semibold tabular-nums',
+                                isBanned ? 'text-red-300 line-through' : 'text-slate-200',
+                              ].join(' ')}
+                            >
+                              {ch.games} G
+                            </span>
                           </div>
-                        ))
-                      )}
+                        );
+                      })
+                    )}
+                  </div>
+
+                  {/* Pool Count & Depth Pill */}
+                  <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-4">
+                    <div className="flex items-baseline gap-1.5 md:block md:text-right">
+                      <span className="md:hidden text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Pool
+                      </span>
+                      <span className="text-base font-extrabold text-slate-100 tabular-nums">
+                        {row.comfort_count}
+                      </span>
                     </div>
 
-                    <div className="sm:w-24 flex sm:justify-end shrink-0">
-                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded border ${badgeStyle}`}>
+                    <div className="w-24 flex justify-end">
+                      <span
+                        className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-md border text-[10px] font-bold tracking-wider uppercase ${getDepthBadgeStyle(
+                          row.risk_level,
+                        )}`}
+                      >
                         {row.risk_level}
                       </span>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Empirical SUP/BOT Pinch Finder Box */}
-          <div className="mt-4 pt-3 border-t border-[#243044]">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                Deep Fearless SUP / BOT Pinch Risk Signals (Empirical Association)
-              </span>
-              <span className="text-[11px] text-slate-400">SUP unfamiliar picks correlate with -1,848G in G3-G5 (p=0.034)</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {sup_bot_pinch_signals.slice(0, 3).map((sig) => (
-                <div key={`${sig.role}_${sig.champion}`} className="bg-[#0B0F17] border border-amber-500/25 rounded-lg p-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-100">{sig.champion}</span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">{sig.role} PINCH</span>
-                  </div>
-                  <div className="text-[11px] text-slate-400 mt-1">
-                    {sig.target_player} ({sig.opp_games}G) → {sig.opp_comfort_remaining_after} comfort left
+          {/* Footnote */}
+          <div className="px-5 py-3 border-t border-[#243044] bg-[#0B0F17]/40 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <span>
+              Pool counts use a two-game minimum. Game {preset.game_number} bans still apply.
+            </span>
+            <span className="text-[11px] text-slate-500">Select a player to inspect</span>
+          </div>
+        </section>
+
+        {/* Right Column (4-5 cols): Selected Player Spotlight Card */}
+        <aside className="lg:col-span-5 xl:col-span-4 bg-[#131A26] border border-[#243044] rounded-2xl overflow-hidden flex flex-col">
+          {selectedRow ? (
+            <>
+              {/* Top Splash Header */}
+              <div className="relative min-h-[176px] p-5 flex flex-col justify-between border-b border-[#243044] overflow-hidden bg-[#0B0F17]">
+                <ChampSplashBg
+                  name={spotlightChamp?.champion || 'Corki'}
+                  overlayClassName="from-[#0B0F17] via-[#0B0F17]/80 to-[#0B0F17]/25"
+                />
+
+                <div className="relative z-10 flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#00AEEF]">
+                    {selectedRow.role} · {selectedRow.player_name.toUpperCase()}
+                  </span>
+                  {spotlightChamp && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#0B0F17]/85 border border-[#243044] text-[11px] font-bold uppercase tracking-wider text-slate-200 tabular-nums backdrop-blur-sm">
+                      {spotlightChamp.games} {spotlightChamp.games === 1 ? 'GAME' : 'GAMES'}
+                    </span>
+                  )}
+                </div>
+
+                <div className="relative z-10 pt-8">
+                  <h3 className="text-3xl sm:text-4xl font-black tracking-tight text-white leading-none uppercase">
+                    {spotlightChamp ? spotlightChamp.champion : 'NO COMFORT'}
+                  </h3>
+                  <div className="mt-2 flex items-center gap-2 text-xs text-slate-300 tabular-nums">
+                    <span>
+                      {availablePicks.length} available
+                      {bannedPicksCount > 0 ? ` · ${bannedPicksCount} banned` : ''}
+                    </span>
+                    <span className="text-slate-600">·</span>
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${getDepthBadgeStyle(
+                        selectedRow.risk_level,
+                      )}`}
+                    >
+                      {selectedRow.risk_level}
+                    </span>
                   </div>
                 </div>
-              ))}
-            </div>
-            <p className="text-[11px] text-slate-500 mt-2">{scouting.risk_signal_disclaimer}</p>
-          </div>
-        </div>
+              </div>
 
-        {/* Right: Macro Radar + Time-Machine Presets */}
-        <div className="lg:col-span-4 space-y-4">
-          <div className="bg-[#131A26] border border-[#243044] rounded-xl p-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200 mb-1">Macro Tendencies Radar</h2>
-            <p className="text-xs text-slate-400 mb-2">Rolling 20-game .zst telemetry (Patch 15.9 Grubs normalized)</p>
-            <MacroRadar my={my_team.macro} opp={opp_team.macro} myName={my_team.name} oppName={opp_team.name} />
-          </div>
+              {/* Familiar Picks List */}
+              <div className="p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
+                    Familiar picks
+                  </span>
+                  <span className="text-[11px] font-medium text-slate-400 tabular-nums">
+                    Game {preset.game_number} status
+                  </span>
+                </div>
 
-          <div className="bg-[#131A26] border border-[#243044] rounded-xl p-4 space-y-3">
-            <div className="flex items-center gap-2">
-              <History className="w-4 h-4 text-[#00AEEF]" />
-              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">Cloud9 Kia Bo5 Time-Machine</h2>
-            </div>
-            <div className="space-y-2">
-              {presets.map((p) => {
-                const active = p.id === activePresetId;
-                return (
-                  <button
-                    key={p.id}
-                    onClick={() => onSelectPreset(p.id)}
-                    className={`w-full text-left p-2.5 rounded-lg border transition cursor-pointer ${
-                      active
-                        ? 'bg-[#00AEEF]/10 border-[#00AEEF] text-slate-100'
-                        : 'bg-[#0B0F17] border-[#243044] text-slate-300 hover:border-slate-500'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between text-xs font-bold">
-                      <span>{p.title.split('—')[1]?.trim() || p.title}</span>
-                      <span className="text-[10px] text-slate-400 tabular-nums">{p.date}</span>
+                {selectedPicks.length === 0 ? (
+                  <div className="rounded-xl bg-[#0B0F17] border border-[#243044] p-4 text-xs text-slate-400">
+                    No remaining familiar picks (≥2 pro games) outside Fearless locks.
+                  </div>
+                ) : (
+                  <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                    {selectedPicks.map((pick) => {
+                      const isBanned = pick.status === 'BANNED';
+                      const isLocked = pick.status === 'LOCKED';
+                      const pillClass = isBanned
+                        ? 'bg-red-500/15 text-red-300 border-red-500/35'
+                        : isLocked
+                          ? 'bg-slate-700/40 text-slate-300 border-slate-600/40'
+                          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+
+                      return (
+                        <div
+                          key={pick.champion}
+                          className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#0B0F17] border border-[#243044]"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <ChampPortrait name={pick.champion} size="sm" dimmed={isBanned || isLocked} />
+                            <div className="min-w-0">
+                              <div
+                                className={[
+                                  'text-sm font-semibold truncate',
+                                  isBanned ? 'text-slate-400 line-through' : 'text-slate-100',
+                                ].join(' ')}
+                              >
+                                {pick.champion}
+                              </div>
+                              <div className="text-[11px] text-slate-400 tabular-nums">
+                                {pick.games} {pick.games === 1 ? 'game' : 'games'}
+                              </div>
+                            </div>
+                          </div>
+
+                          <span
+                            className={`shrink-0 px-2.5 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wider ${pillClass}`}
+                          >
+                            {pick.status}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {selectedRow.locked_familiar_picks && selectedRow.locked_familiar_picks.length > 0 && (
+                  <div className="pt-1 text-[11px] text-slate-400 leading-relaxed">
+                    <span className="font-semibold text-slate-300">
+                      Locked in {priorGamesRange}:
+                    </span>{' '}
+                    {selectedRow.locked_familiar_picks
+                      .slice(0, 5)
+                      .map((p) => p.champion)
+                      .join(', ')}
+                    {selectedRow.locked_familiar_picks.length > 5
+                      ? ` +${selectedRow.locked_familiar_picks.length - 5} more`
+                      : ''}
+                  </div>
+                )}
+              </div>
+
+              {/* Bottom Coach Insight Callout Box */}
+              <div className="px-5 pb-5">
+                <div
+                  className={[
+                    'rounded-xl p-3.5 border text-xs leading-relaxed space-y-1.5',
+                    isBotOrSup && selectedRow.risk_level !== 'HEALTHY'
+                      ? 'bg-amber-500/[0.06] border-amber-500/30 text-slate-200'
+                      : 'bg-[#0B0F17] border-[#243044] text-slate-300',
+                  ].join(' ')}
+                >
+                  <div className="flex items-start gap-2">
+                    {isBotOrSup ? (
+                      <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    ) : (
+                      <Info className="w-4 h-4 text-[#00AEEF] shrink-0 mt-0.5" />
+                    )}
+                    <div className="space-y-1">
+                      <p className="font-semibold text-slate-100">
+                        {spotlightChamp && spotlightChamp.status === 'AVAILABLE' ? (
+                          <>
+                            Taking {spotlightChamp.champion} leaves {selectedRow.player_name} with{' '}
+                            <span className="text-[#00AEEF] tabular-nums">
+                              {remainingIfTopTaken}
+                            </span>{' '}
+                            available comfort {remainingIfTopTaken === 1 ? 'pick' : 'picks'} in Game{' '}
+                            {preset.game_number}.
+                          </>
+                        ) : (
+                          <>
+                            {selectedRow.player_name} has{' '}
+                            <span className="text-red-300 tabular-nums">
+                              {availablePicks.length}
+                            </span>{' '}
+                            available comfort picks remaining in Game {preset.game_number}.
+                          </>
+                        )}
+                      </p>
+
+                      {isBotOrSup ? (
+                        <p className="text-[11px] text-slate-400">
+                          Empirical note: SUP unfamiliar picks correlate with{' '}
+                          <span className="text-amber-300 font-semibold tabular-nums">−1,848G</span>{' '}
+                          in Games 3–5 (correlational risk signal, not a causal guarantee).
+                        </p>
+                      ) : (
+                        <p className="text-[11px] text-slate-400">
+                          {selectedRow.player_name} enters Game {preset.game_number} with{' '}
+                          <span className="tabular-nums font-semibold text-slate-300">
+                            {selectedRow.comfort_count}
+                          </span>{' '}
+                          comfort {selectedRow.comfort_count === 1 ? 'pick' : 'picks'} (
+                          {selectedRow.risk_level.toLowerCase()} depth) outside prior Fearless locks.
+                        </p>
+                      )}
                     </div>
-                    <p className="text-[11px] text-slate-400 mt-1 line-clamp-2">{p.headline}</p>
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              onClick={onLaunchDraft}
-              className="w-full py-2.5 px-4 rounded-lg bg-[#00AEEF] hover:bg-sky-400 text-[#0B0F17] font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
-            >
-              Launch Fearless Command Room <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="p-6 text-sm text-slate-400">No opponent roster data available.</div>
+          )}
+        </aside>
       </div>
     </div>
   );
 };
+
+export default ScoutingBoard;

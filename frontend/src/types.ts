@@ -17,6 +17,10 @@ export interface PresetMeta {
   c9_wins: number;
   opp_wins: number;
   headline: string;
+  practice_prompt?: string;
+  post_review_summary?: string;
+  featured_champ?: string;
+  revisit_champion?: string;
   actual_c9_pick: string;
   recommended_pick: string;
   comparison_note: string;
@@ -60,6 +64,19 @@ export interface ResponseBranch {
   runtime_ms: number;
 }
 
+export interface RevisitInfo {
+  champion: string;
+  role: string;
+  p_survive: number;
+  p_lost: number;
+  urgency: string;
+  delay_risk_ev: number;
+  loss_if_lost_ev: number;
+  est_bo5_ev: number;
+  est_game_wr: number;
+  my_player: string;
+}
+
 export interface DraftAnalysis {
   seq: number;
   game_number: number;
@@ -69,7 +86,21 @@ export interface DraftAnalysis {
   intervening_opp_bans: number;
   recommendations: Recommendation[];
   response_branches: ResponseBranch[];
+  revisit_info?: RevisitInfo | null;
+  focus_candidate?: string | null;
+  compare_candidate?: string | null;
+  branches_runtime_ms?: number;
   disclaimer: string;
+}
+
+export interface FamiliarPick {
+  champion: string;
+  games: number;
+  recent_games?: number;
+  wr: number;
+  role?: string;
+  flex_entropy?: number;
+  status: 'AVAILABLE' | 'BANNED' | 'LOCKED';
 }
 
 export interface RosterRow {
@@ -78,8 +109,12 @@ export interface RosterRow {
   player_name: string;
   pool_depth_pct: number;
   comfort_count: number;
+  available_comfort_count?: number;
+  banned_comfort_count?: number;
   risk_level: 'CRITICAL' | 'NARROW' | 'HEALTHY';
-  top_champions: { champion: string; games: number; recent_games: number; wr: number; role: string; flex_entropy: number }[];
+  top_champions: { champion: string; games: number; recent_games: number; wr: number; role: string; flex_entropy: number; status?: string }[];
+  familiar_picks?: FamiliarPick[];
+  locked_familiar_picks?: FamiliarPick[];
   is_sup_risk_role: boolean;
 }
 
@@ -90,6 +125,7 @@ export interface PinchSignal {
   opp_games: number;
   opp_comfort_remaining_after: number;
   pinch_score: number;
+  status?: string;
   note: string;
 }
 
@@ -106,22 +142,81 @@ export interface MacroStats {
 export interface ScoutingData {
   my_team: { id: string; name: string; elo: number; macro: MacroStats };
   opp_team: { id: string; name: string; elo: number; series_wins: number; series_losses: number; series_wr: number; macro: MacroStats };
+  banned_now?: string[];
   roster_matrix: RosterRow[];
   sup_bot_pinch_signals: PinchSignal[];
   risk_signal_disclaimer: string;
 }
 
+export interface TurnTimelineItem {
+  seq: number;
+  seq_end?: number;
+  slot_label: string;
+  team_abbr: string;
+  header: string;
+  detail: string;
+  champion: string | null;
+  status: 'done' | 'active' | 'opp' | 'next';
+  is_my_turn?: boolean;
+}
+
+export interface ReviewTurnItem {
+  seq: number;
+  slot_label: string;
+  team_id: string;
+  team_name: string;
+  team_abbr: string;
+  side: string;
+  is_my_team: boolean;
+  champion: string;
+  role: string;
+}
+
+export interface RiskItem {
+  champion: string;
+  role: string;
+  p_survive: number;
+  p_lost: number;
+  urgency: string;
+  delay_risk_ev: number;
+  loss_if_lost_ev: number;
+  est_bo5_ev: number;
+  est_game_wr: number;
+}
+
+export interface ReviewSequence {
+  post_review_summary: string;
+  turns: ReviewTurnItem[];
+  what_was_at_risk: {
+    recommended_pick: RiskItem;
+    actual_c9_pick: RiskItem;
+    is_validation_case: boolean;
+  };
+}
+
+export interface LockedGameEntry {
+  game: number;
+  champions: string[];
+  c9_picks?: string[];
+  opp_picks?: string[];
+  winner_name?: string;
+  winner_abbr?: string;
+  winner_side?: string;
+}
+
 export interface PresetDetail {
   preset: PresetMeta;
-  my_team: { id: string; name: string; side: string; roster_names: Record<string, string>; elo: number };
-  opp_team: { id: string; name: string; side: string; roster_names: Record<string, string>; elo: number };
+  my_team: { id: string; name: string; abbr?: string; side: string; roster_names: Record<string, string>; elo: number };
+  opp_team: { id: string; name: string; abbr?: string; side: string; roster_names: Record<string, string>; elo: number };
   blue_has_first_pick: boolean;
-  locked_by_game: { game: number; champions: string[] }[];
+  locked_by_game: LockedGameEntry[];
   locked_prior: string[];
   bans_my: string[];
   bans_opp: string[];
   my_picks_map: Record<string, string>;
   opp_picks_map: Record<string, string>;
+  turn_timeline?: TurnTimelineItem[];
+  review_sequence?: ReviewSequence;
   actual_draft_remaining: { seq: number; type: string; team_id: string; champion: string }[];
   analysis: DraftAnalysis;
   scouting: ScoutingData;

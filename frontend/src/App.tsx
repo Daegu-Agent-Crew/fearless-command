@@ -1,5 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Activity, BarChart3, Crosshair, Radio, Shield } from 'lucide-react';
+import {
+  BarChart3,
+  Crosshair,
+  Database,
+  History,
+  Layers,
+  LayoutGrid,
+  Radio,
+  Shield,
+  Swords,
+} from 'lucide-react';
 import {
   analyzeDraftLive,
   checkBackendHealth,
@@ -10,18 +20,41 @@ import {
 } from './api';
 import { BacktestLab } from './components/BacktestLab';
 import { CommandRoom } from './components/CommandRoom';
+import { ComparePaths } from './components/ComparePaths';
+import { FearlessPool } from './components/FearlessPool';
+import { ReviewScreen } from './components/ReviewScreen';
 import { ScoutingBoard } from './components/ScoutingBoard';
-import type { AuditSummary, PresetDetail, PresetMeta } from './types';
+import { SeriesDesk } from './components/SeriesDesk';
+import type { AuditSummary, DraftAnalysis, PresetDetail, PresetMeta } from './types';
 
-type Tab = 'command' | 'scouting' | 'audit';
+type Tab = 'desk' | 'scouting' | 'draft' | 'pool' | 'review' | 'checks';
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<Tab>('command');
+  const [activeTab, setActiveTab] = useState<Tab>('draft');
+  const [showComparePaths, setShowComparePaths] = useState(false);
   const [backendMode, setBackendMode] = useState<'live' | 'demo'>('demo');
   const [presets, setPresets] = useState<PresetMeta[]>([]);
   const [activePresetId, setActivePresetId] = useState<string>('c9_fly_finals_2796222_g4_s9');
   const [presetDetail, setPresetDetail] = useState<PresetDetail | null>(null);
+  const [analysis, setAnalysis] = useState<DraftAnalysis | null>(null);
   const [audit, setAudit] = useState<AuditSummary | null>(null);
+
+  // Synchronized practice state across Draft room, Fearless pool, and Review
+  const [selectedChamp, setSelectedChamp] = useState<string>('Corki');
+  const [practicePick, setPracticePick] = useState<string | null>(null);
+  const [hasDecided, setHasDecided] = useState<boolean>(false);
+  const [blueFirstPick, setBlueFirstPick] = useState<boolean>(true);
+  const [simulatingReply, setSimulatingReply] = useState<boolean>(false);
+
+  const hydratePreset = (det: PresetDetail) => {
+    setPresetDetail(det);
+    setAnalysis(det.analysis);
+    setSelectedChamp(det.analysis.recommendations[0]?.champion ?? det.preset.recommended_pick);
+    setPracticePick(null);
+    setHasDecided(false);
+    setBlueFirstPick(det.blue_has_first_pick);
+    setShowComparePaths(false);
+  };
 
   useEffect(() => {
     (async () => {
@@ -33,20 +66,35 @@ export function App() {
       const firstId = ps[0]?.id ?? 'c9_fly_finals_2796222_g4_s9';
       setActivePresetId(firstId);
       const det = await fetchPresetDetail(firstId);
-      setPresetDetail(det);
+      hydratePreset(det);
     })();
   }, []);
 
   const handleSelectPreset = async (id: string) => {
     setActivePresetId(id);
     const det = await fetchPresetDetail(id);
-    setPresetDetail(det);
+    hydratePreset(det);
   };
 
-  const handleLiveRecompute = async (opts: {
+  const handleResumeDraft = async (id: string) => {
+    if (id !== activePresetId) {
+      await handleSelectPreset(id);
+    }
+    setShowComparePaths(false);
+    setActiveTab('draft');
+  };
+
+  const handleScoutOpponent = async (id: string) => {
+    if (id !== activePresetId) {
+      await handleSelectPreset(id);
+    }
+    setActiveTab('scouting');
+  };
+
+  const runLiveAnalyze = async (opts: {
     blueHasFirstPick: boolean;
+    focusCandidate?: string | null;
     forcedOppResponse?: string[] | null;
-    myPicksOverride?: Record<string, string>;
   }) => {
     if (!presetDetail) return null;
     return analyzeDraftLive({
@@ -60,74 +108,104 @@ export function App() {
       blue_has_first_pick: opts.blueHasFirstPick,
       locked_prior: presetDetail.locked_prior,
       bans_now: [...presetDetail.bans_my, ...presetDetail.bans_opp],
-      my_picks_map: opts.myPicksOverride ?? presetDetail.my_picks_map,
+      my_picks_map: presetDetail.my_picks_map,
       opp_picks_map: presetDetail.opp_picks_map,
       forced_opp_response: opts.forcedOppResponse ?? null,
+      focus_candidate: opts.focusCandidate ?? null,
+      revisit_champion: presetDetail.preset.revisit_champion ?? null,
       cutoff_date: presetDetail.preset.date,
       n_rollouts: 5000,
     });
   };
 
+  const handleToggleFirstSelection = async () => {
+    const nextVal = !blueFirstPick;
+    setBlueFirstPick(nextVal);
+    if (backendMode === 'live') {
+      setSimulatingReply(true);
+      const updated = await runLiveAnalyze({ blueHasFirstPick: nextVal, focusCandidate: selectedChamp });
+      if (updated) setAnalysis(updated);
+      setSimulatingReply(false);
+    }
+  };
+
+  const handleSimulateReply = async (champ: string) => {
+    if (backendMode !== 'live') return;
+    setSimulatingReply(true);
+    const updated = await runLiveAnalyze({ blueHasFirstPick: blueFirstPick, focusCandidate: champ });
+    if (updated) setAnalysis(updated);
+    setSimulatingReply(false);
+  };
+
+  const handleLockDecision = (champ: string) => {
+    setPracticePick(champ);
+    setHasDecided(true);
+    setShowComparePaths(false);
+    setActiveTab('review');
+  };
+
+  const navItems: { id: Tab; label: string; icon: React.ReactNode }[] = [
+    { id: 'desk', label: 'Series desk', icon: <LayoutGrid className="w-3.5 h-3.5" /> },
+    { id: 'scouting', label: 'Scouting', icon: <Crosshair className="w-3.5 h-3.5" /> },
+    { id: 'draft', label: 'Draft room', icon: <Swords className="w-3.5 h-3.5" /> },
+    { id: 'pool', label: 'Fearless pool', icon: <Layers className="w-3.5 h-3.5" /> },
+    { id: 'review', label: 'Review', icon: <History className="w-3.5 h-3.5" /> },
+    { id: 'checks', label: 'Model checks', icon: <BarChart3 className="w-3.5 h-3.5" /> },
+  ];
+
   return (
     <div className="min-h-screen bg-[#0B0F17] text-slate-100 flex flex-col">
-      {/* TOP NAVIGATION HEADER */}
+      {/* SLEEK 6-TAB TOP NAVIGATION BAR (Matches PDF 1920x1080 Design System) */}
       <header className="sticky top-0 z-30 bg-[#0B0F17]/95 backdrop-blur border-b border-[#243044]">
-        <div className="max-w-[1440px] mx-auto px-4 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-[1440px] mx-auto px-4 h-15 flex items-center justify-between gap-3">
           {/* Brand */}
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#00AEEF]/15 border border-[#00AEEF]/50 flex items-center justify-center">
-              <Shield className="w-5 h-5 text-[#00AEEF]" />
+          <button
+            onClick={() => { setShowComparePaths(false); setActiveTab('desk'); }}
+            className="flex items-center gap-2.5 cursor-pointer shrink-0"
+          >
+            <div className="w-8 h-8 rounded-lg bg-[#00AEEF]/15 border border-[#00AEEF]/50 flex items-center justify-center">
+              <Shield className="w-4 h-4 text-[#00AEEF]" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-black tracking-tight text-base text-slate-100">FEARLESS COMMAND</span>
-                <span className="hidden sm:inline text-[10px] font-bold px-2 py-0.5 rounded bg-[#131A26] border border-[#243044] text-slate-300">
-                  GRID 728 Valid Series
-                </span>
-              </div>
-              <div className="text-[11px] text-slate-400">Find the pick you can&apos;t afford to pass</div>
-            </div>
-          </div>
+            <span className="font-black tracking-tight text-sm sm:text-base text-slate-100">
+              FEARLESS <span className="text-[#00AEEF]">COMMAND</span>
+            </span>
+          </button>
 
-          {/* 3-Screen Navigation Tabs */}
-          <nav className="flex items-center gap-1 bg-[#131A26] p-1 rounded-xl border border-[#243044]">
-            <button
-              onClick={() => setActiveTab('scouting')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                activeTab === 'scouting' ? 'bg-[#00AEEF] text-[#0B0F17]' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Crosshair className="w-3.5 h-3.5" /> Scouting Board
-            </button>
-            <button
-              onClick={() => setActiveTab('command')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                activeTab === 'command' ? 'bg-[#00AEEF] text-[#0B0F17]' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Activity className="w-3.5 h-3.5" /> Fearless Command Room
-            </button>
-            <button
-              onClick={() => setActiveTab('audit')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                activeTab === 'audit' ? 'bg-[#00AEEF] text-[#0B0F17]' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <BarChart3 className="w-3.5 h-3.5" /> Backtest &amp; Audit Lab
-            </button>
+          {/* 6 Tabs */}
+          <nav className="flex items-center gap-0.5 overflow-x-auto no-scrollbar">
+            {navItems.map((item) => {
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setShowComparePaths(false);
+                    setActiveTab(item.id);
+                  }}
+                  className={`px-3 py-2 text-xs font-semibold flex items-center gap-1.5 border-b-2 transition whitespace-nowrap cursor-pointer ${
+                    active
+                      ? 'border-[#00AEEF] text-[#00AEEF] bg-[#00AEEF]/8'
+                      : 'border-transparent text-slate-400 hover:text-slate-100'
+                  }`}
+                >
+                  {item.icon}
+                  {item.label}
+                </button>
+              );
+            })}
           </nav>
 
-          {/* Runtime Mode Pill */}
-          <div className="hidden md:flex items-center gap-2">
+          {/* Right Runtime Mode Badge */}
+          <div className="hidden lg:flex items-center shrink-0">
             <span
-              className={`text-[11px] font-bold px-2.5 py-1 rounded-full border flex items-center gap-1.5 ${
+              className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border flex items-center gap-1.5 ${
                 backendMode === 'live'
-                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                  : 'bg-sky-500/15 border-sky-500/40 text-sky-300'
+                  ? 'bg-emerald-500/12 border-emerald-500/40 text-emerald-300'
+                  : 'bg-[#131A26] border-[#243044] text-slate-300'
               }`}
             >
-              <Radio className="w-3 h-3" />
-              {backendMode === 'live' ? 'LIVE LOCAL GRID ENGINE' : 'PUBLIC DEMO SNAPSHOT'}
+              {backendMode === 'live' ? <Radio className="w-3 h-3" /> : <Database className="w-3 h-3 text-slate-400" />}
+              {backendMode === 'live' ? 'LIVE GRID ENGINE' : 'SAVED ANALYSIS'}
             </span>
           </div>
         </div>
@@ -135,35 +213,76 @@ export function App() {
 
       {/* MAIN VIEWPORT */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 py-4">
-        {!presetDetail || !audit ? (
+        {!presetDetail || !analysis || !audit ? (
           <div className="h-64 flex items-center justify-center text-sm text-slate-400">
-            Loading FEARLESS COMMAND causal draft engine...
+            Loading FEARLESS COMMAND causal draft workbench...
           </div>
-        ) : activeTab === 'command' ? (
-          <CommandRoom
+        ) : activeTab === 'desk' ? (
+          <SeriesDesk
+            presets={presets}
+            activePresetId={activePresetId}
+            activePresetDetail={presetDetail}
+            onSelectPreset={handleSelectPreset}
+            onResumeDraft={handleResumeDraft}
+            onScoutOpponent={handleScoutOpponent}
+          />
+        ) : activeTab === 'scouting' ? (
+          <ScoutingBoard
             presetDetail={presetDetail}
             presets={presets}
             activePresetId={activePresetId}
             onSelectPreset={handleSelectPreset}
-            backendMode={backendMode}
-            onLiveRecompute={handleLiveRecompute}
+            onOpenDraftRoom={() => { setShowComparePaths(false); setActiveTab('draft'); }}
           />
-        ) : activeTab === 'scouting' ? (
-          <ScoutingBoard
-            scouting={presetDetail.scouting}
-            presets={presets}
-            activePresetId={activePresetId}
-            onSelectPreset={handleSelectPreset}
-            onLaunchDraft={() => setActiveTab('command')}
+        ) : activeTab === 'draft' ? (
+          showComparePaths ? (
+            <ComparePaths
+              presetDetail={presetDetail}
+              analysis={analysis}
+              onReturnToDraft={() => setShowComparePaths(false)}
+            />
+          ) : (
+            <CommandRoom
+              presetDetail={presetDetail}
+              analysis={analysis}
+              selectedChamp={selectedChamp}
+              onSelectChamp={setSelectedChamp}
+              onLockDecision={handleLockDecision}
+              onOpenComparePaths={() => setShowComparePaths(true)}
+              onSimulateReply={handleSimulateReply}
+              simulatingReply={simulatingReply}
+              blueFirstPick={blueFirstPick}
+              onToggleFirstSelection={handleToggleFirstSelection}
+              backendMode={backendMode}
+            />
+          )
+        ) : activeTab === 'pool' ? (
+          <FearlessPool
+            presetDetail={presetDetail}
+            selectedChamp={selectedChamp}
+            onCheckAnotherPick={() => { setShowComparePaths(false); setActiveTab('draft'); }}
+          />
+        ) : activeTab === 'review' ? (
+          <ReviewScreen
+            presetDetail={presetDetail}
+            practicePick={practicePick}
+            hasDecided={hasDecided}
+            onReplayFromTurn={() => {
+              setHasDecided(false);
+              setPracticePick(null);
+              setShowComparePaths(false);
+              setActiveTab('draft');
+            }}
+            onGoToDraft={() => { setShowComparePaths(false); setActiveTab('draft'); }}
           />
         ) : (
           <BacktestLab audit={audit} />
         )}
       </main>
 
-      {/* FOOTER: GRID License Notice */}
+      {/* FOOTER */}
       <footer className="border-t border-[#243044] py-3 px-4 text-center text-[11px] text-slate-500">
-        {getLicenseNotice()} · Cloud9 × JetBrains: Sky&apos;s The Limit Hackathon 2026 (Category 2: League of Legends) · Not endorsed by Riot Games.
+        {getLicenseNotice()} · Cloud9 × JetBrains: Sky&apos;s The Limit Hackathon 2026 (Category 2: League of Legends) · Champion assets © Riot Games · Not endorsed by Riot Games.
       </footer>
     </div>
   );

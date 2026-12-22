@@ -146,8 +146,45 @@ class DraftAnalyzeRequest(BaseModel):
     my_picks_map: dict[str, str] = Field(default_factory=dict)
     opp_picks_map: dict[str, str] = Field(default_factory=dict)
     forced_opp_response: list[str] | None = None
+    revisit_champion: str | None = None
+    focus_candidate: str | None = None
     cutoff_date: str | None = None
     n_rollouts: int = Field(default=4000, ge=500, le=10000)
+
+
+def _team_abbr(name: str) -> str:
+    low = name.lower()
+    if "cloud9" in low:
+        return "C9"
+    if "flyquest" in low:
+        return "FLY"
+    if "100 thieves" in low:
+        return "100T"
+    if "team liquid" in low:
+        return "TL"
+    if "shopify" in low:
+        return "SR"
+    if "dignitas" in low:
+        return "DIG"
+    words = [w for w in name.replace("-", " ").split() if w]
+    if len(words) >= 2:
+        return "".join(w[0].upper() for w in words[:3])
+    return name[:3].upper()
+
+
+def _build_pick_slot_labels(blue_has_fp: bool) -> dict[int, str]:
+    """Map pick sequence number (7..20) -> exact side-aware pick slot label (B1, R1, R2, B2, ...)."""
+    p_side = "B" if blue_has_fp else "R"
+    s_side = "R" if blue_has_fp else "B"
+    counts = {"B": 0, "R": 0}
+    labels: dict[int, str] = {}
+    for seq_n, act_type, actor in DRAFT_TEMPLATE_20:
+        if act_type != "pick":
+            continue
+        side_char = p_side if actor == "P" else s_side
+        counts[side_char] += 1
+        labels[seq_n] = f"{side_char}{counts[side_char]}"
+    return labels
 
 
 @app.get("/api/health")
@@ -184,12 +221,13 @@ def list_teams():
 
 
 @app.get("/api/scouting")
-def scouting(my_team_id: str, opp_team_id: str, locked: str = ""):
+def scouting(my_team_id: str, opp_team_id: str, locked: str = "", banned: str = ""):
     eng = get_full_engine()
     if my_team_id not in eng.team_name or opp_team_id not in eng.team_name:
         raise HTTPException(status_code=404, detail="Unknown team ID")
     locked_set = {x.strip() for x in locked.split(",") if x.strip()}
-    return eng.get_team_scouting(my_team_id, opp_team_id, locked_set)
+    banned_set = {x.strip() for x in banned.split(",") if x.strip()}
+    return eng.get_team_scouting(my_team_id, opp_team_id, locked_set, banned_now=banned_set)
 
 
 @app.get("/api/presets")
@@ -228,7 +266,18 @@ def load_preset(preset_id: str, n_rollouts: int = 5000):
     for g in games:
         if g["game_number"] < preset["game_number"]:
             picks = [p["champion"] for t in g["teams"] for p in t["players"]]
-            locked_by_game.append({"game": g["game_number"], "champions": picks})
+            g_c9 = next((t for t in g["teams"] if "cloud9" in t["name"].lower()), g["teams"][0])
+            g_opp = next((t for t in g["teams"] if t["team_id"] != g_c9["team_id"]), g["teams"][1])
+            winner_t = g_c9 if g_c9.get("won") else g_opp
+            locked_by_game.append({
+                "game": g["game_number"],
+                "champions": picks,
+                "c9_picks": [p["champion"] for p in g_c9["players"]],
+                "opp_picks": [p["champion"] for p in g_opp["players"]],
+                "winner_name": winner_t["name"],
+                "winner_abbr": _team_abbr(winner_t["name"]),
+                "winner_side": winner_t.get("side"),
+            })
             locked_prior.update(picks)
 
     # Reconstruct exact state strictly BEFORE decision_seq
@@ -259,7 +308,9 @@ def load_preset(preset_id: str, n_rollouts: int = 5000):
     fp_tid = draft[6]["team_id"] if len(draft) >= 7 else blue_t["team_id"]
     blue_has_fp = fp_tid == blue_t["team_id"]
     my_is_blue = c9_t["side"] == "blue"
+    banned_now_set = set(bans_c9) | set(bans_opp)
 
+    extra_champs = [c for c in (preset.get("recommended_pick"), preset.get("actual_c9_pick")) if c]
     analysis = eng.analyze_decision_turn(
         my_tid=c9_t["team_id"],
         opp_tid=opp_t["team_id"],
@@ -272,17 +323,156 @@ def load_preset(preset_id: str, n_rollouts: int = 5000):
         my_is_blue=my_is_blue,
         blue_has_first_pick=blue_has_fp,
         locked_prior=locked_prior,
-        bans_now=set(bans_c9) | set(bans_opp),
+        bans_now=banned_now_set,
         my_picks_map=my_picks_map,
         opp_picks_map=opp_picks_map,
         n_rollouts=n_rollouts,
+        revisit_champion=preset.get("revisit_champion"),
+        extra_champions=extra_champs,
     )
-    scouting_data = eng.get_team_scouting(c9_t["team_id"], opp_t["team_id"], locked_prior)
+    scouting_data = eng.get_team_scouting(
+        c9_t["team_id"],
+        opp_t["team_id"],
+        locked_prior,
+        banned_now=banned_now_set,
+        my_roster_override=c9_roster,
+        opp_roster_override=opp_roster,
+    )
+
+    # Build 5-step zero-spoiler turn_timeline around dec_seq (e.g. FLY/B1, C9/R1, C9/R2 PREVIEW, FLY/B2+B3, C9/R3)
+    slot_labels = _build_pick_slot_labels(blue_has_fp)
+    c9_abbr = _team_abbr(c9_t["name"])
+    opp_abbr = _team_abbr(opp_t["name"])
+    draft_by_seq = {a["seq"]: a for a in draft}
+
+    def _abbr_for_tid(tid: str) -> str:
+        return c9_abbr if tid == c9_t["team_id"] else opp_abbr
+
+    turn_timeline = []
+    # Completed prior picks before dec_seq (seq 7, 8)
+    for s_prev in (dec_seq - 2, dec_seq - 1):
+        act_prev = draft_by_seq.get(s_prev)
+        if act_prev and act_prev["type"] == "pick":
+            t_abbr = _abbr_for_tid(act_prev["team_id"])
+            s_lbl = slot_labels.get(s_prev, f"P{s_prev}")
+            turn_timeline.append({
+                "seq": s_prev,
+                "slot_label": s_lbl,
+                "team_abbr": t_abbr,
+                "header": f"{t_abbr}/{s_lbl}",
+                "detail": act_prev["champion"],
+                "champion": act_prev["champion"],
+                "status": "completed",
+                "is_my_turn": act_prev["team_id"] == c9_t["team_id"],
+            })
+    # Current decision turn (dec_seq, zero spoiler!)
+    cur_slot = slot_labels.get(dec_seq, f"P{dec_seq}")
+    turn_timeline.append({
+        "seq": dec_seq,
+        "slot_label": cur_slot,
+        "team_abbr": c9_abbr,
+        "header": f"{c9_abbr}/{cur_slot}",
+        "detail": "PREVIEW",
+        "champion": None,
+        "status": "current",
+        "is_my_turn": True,
+    })
+    # Intervening opponent response window (seq 10+11 for dec_seq=9)
+    opp_slot_a = slot_labels.get(dec_seq + 1, "B2")
+    opp_slot_b = slot_labels.get(dec_seq + 2, "B3")
+    turn_timeline.append({
+        "seq": dec_seq + 1,
+        "seq_end": dec_seq + 2,
+        "slot_label": f"{opp_slot_a}+{opp_slot_b}",
+        "team_abbr": opp_abbr,
+        "header": f"{opp_abbr}/{opp_slot_a}+{opp_slot_b}",
+        "detail": "Two picks",
+        "champion": None,
+        "status": "upcoming_opp",
+        "is_my_turn": False,
+    })
+    # Next acting team turn (seq 12 for dec_seq=9)
+    next_my_seq = dec_seq + 3
+    next_slot = slot_labels.get(next_my_seq, "R3")
+    turn_timeline.append({
+        "seq": next_my_seq,
+        "slot_label": next_slot,
+        "team_abbr": c9_abbr,
+        "header": f"{c9_abbr}/{next_slot}",
+        "detail": "Next turn",
+        "champion": None,
+        "status": "next_my_turn",
+        "is_my_turn": True,
+    })
+
+    # Build post-decision review_sequence (exact recorded turns seq 9..12 + single-source what_was_at_risk)
+    review_turns = []
+    for a in draft:
+        if dec_seq <= a["seq"] <= dec_seq + 3 and a["type"] == "pick":
+            is_my = a["team_id"] == c9_t["team_id"]
+            role_map = actual_c9_role_by_champ if is_my else actual_opp_role_by_champ
+            review_turns.append({
+                "seq": a["seq"],
+                "slot_label": slot_labels.get(a["seq"], f"P{a['seq']}"),
+                "team_id": a["team_id"],
+                "team_name": c9_t["name"] if is_my else opp_t["name"],
+                "team_abbr": c9_abbr if is_my else opp_abbr,
+                "side": c9_t["side"] if is_my else opp_t["side"],
+                "is_my_team": is_my,
+                "champion": a["champion"],
+                "role": role_map.get(a["champion"], eng.get_champ_primary_role(a["champion"])),
+            })
+
+    rec_by_champ = {r["champion"]: r for r in analysis["recommendations"]}
+
+    def _risk_snapshot(ch_name: str) -> dict[str, Any] | None:
+        entry = rec_by_champ.get(ch_name)
+        if entry:
+            return {
+                "champion": entry["champion"],
+                "role": entry["role"],
+                "p_survive": entry["p_survive"],
+                "p_lost": entry["p_lost"],
+                "urgency": entry["urgency"],
+                "delay_risk_ev": entry["delay_risk_ev"],
+                "loss_if_lost_ev": entry["loss_if_lost_ev"],
+                "est_bo5_ev": entry["est_bo5_ev"],
+                "est_game_wr": entry["est_game_wr"],
+                "my_player": entry["my_player"],
+                "opp_player": entry["opp_player"],
+                "opp_games": entry["opp_games"],
+            }
+        # Fallback using exact same survival model if champion was somehow unavailable
+        sf = eng.extract_survival_features(
+            ch_name, dec_seq, c9_t["team_id"], opp_t["team_id"], c9_roster, opp_roster,
+            list(my_picks_map.values()), list(opp_picks_map.values()),
+            locked_prior | banned_now_set | set(my_picks_map.values()) | set(opp_picks_map.values()),
+            preset["game_number"], int(blue_has_fp),
+        )
+        ps = eng.predict_survival_prob(sf)
+        ps_pct = round(100.0 * ps, 1)
+        return {
+            "champion": ch_name,
+            "role": eng.get_champ_primary_role(ch_name),
+            "p_survive": ps_pct,
+            "p_lost": round(100.0 - ps_pct, 1),
+            "urgency": "LOCK NOW" if ps < 0.82 else ("CONTESTED" if ps < 0.92 else "DELAYABLE"),
+        }
+
+    review_sequence = {
+        "post_review_summary": preset["post_review_summary"],
+        "turns": review_turns,
+        "what_was_at_risk": {
+            "recommended_pick": _risk_snapshot(preset["recommended_pick"]),
+            "actual_c9_pick": _risk_snapshot(preset["actual_c9_pick"]),
+            "is_validation_case": preset["recommended_pick"] == preset["actual_c9_pick"],
+        },
+    }
 
     return {
         "preset": preset,
-        "my_team": {"id": c9_t["team_id"], "name": c9_t["name"], "side": c9_t["side"], "roster_names": c9_names, "elo": round(eng.team_elo[c9_t["team_id"]], 1)},
-        "opp_team": {"id": opp_t["team_id"], "name": opp_t["name"], "side": opp_t["side"], "roster_names": opp_names, "elo": round(eng.team_elo[opp_t["team_id"]], 1)},
+        "my_team": {"id": c9_t["team_id"], "name": c9_t["name"], "abbr": c9_abbr, "side": c9_t["side"], "roster_names": c9_names, "elo": round(eng.team_elo[c9_t["team_id"]], 1)},
+        "opp_team": {"id": opp_t["team_id"], "name": opp_t["name"], "abbr": opp_abbr, "side": opp_t["side"], "roster_names": opp_names, "elo": round(eng.team_elo[opp_t["team_id"]], 1)},
         "blue_has_first_pick": blue_has_fp,
         "locked_by_game": locked_by_game,
         "locked_prior": sorted(locked_prior),
@@ -290,6 +480,8 @@ def load_preset(preset_id: str, n_rollouts: int = 5000):
         "bans_opp": bans_opp,
         "my_picks_map": my_picks_map,
         "opp_picks_map": opp_picks_map,
+        "turn_timeline": turn_timeline,
+        "review_sequence": review_sequence,
         "actual_draft_remaining": [a for a in draft if a["seq"] >= dec_seq],
         "analysis": analysis,
         "scouting": scouting_data,
@@ -318,6 +510,8 @@ def analyze_draft(req: DraftAnalyzeRequest):
         opp_picks_map=req.opp_picks_map,
         forced_opp_response=req.forced_opp_response,
         n_rollouts=req.n_rollouts,
+        revisit_champion=req.revisit_champion,
+        focus_candidate=req.focus_candidate,
     )
 
 

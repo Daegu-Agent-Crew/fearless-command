@@ -77,6 +77,8 @@ export async function analyzeDraftLive(payload: {
   my_picks_map: Record<string, string>;
   opp_picks_map: Record<string, string>;
   forced_opp_response?: string[] | null;
+  focus_candidate?: string | null;
+  revisit_champion?: string | null;
   cutoff_date?: string | null;
   n_rollouts?: number;
 }): Promise<DraftAnalysis | null> {

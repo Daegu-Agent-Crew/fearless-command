@@ -65,7 +65,11 @@ TIME_MACHINE_PRESETS = [
         "decision_seq": 9,
         "c9_wins": 2,
         "opp_wins": 1,
-        "headline": "FLY locked Taliyah (MID) at seq 7 -> Aurora survival 98.4% (DELAYABLE), yet C9 locked Aurora at seq 9 and lost Corki at seq 10.",
+        "practice_prompt": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
+        "headline": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
+        "post_review_summary": "Recorded draft · Cloud9 selected Aurora and FlyQuest took Corki on the next turn.",
+        "featured_champ": "Corki",
+        "revisit_champion": "Aurora",
         "actual_c9_pick": "Aurora",
         "recommended_pick": "Corki",
         "comparison_note": "Model-estimated counterfactual at seq 9 comparing Locking Corki vs Actual Aurora (accounting for seq 10-11 FLY responses).",
@@ -79,7 +83,11 @@ TIME_MACHINE_PRESETS = [
         "decision_seq": 9,
         "c9_wins": 2,
         "opp_wins": 2,
-        "headline": "40 champs locked in Game 5: Validates C9's ACTUAL Sejuani denial (blocking Inspired's 6/6 comfort pick) vs passing for Aurora.",
+        "practice_prompt": "40 champions locked in Game 5 decider vs FlyQuest. Which contested jungler/carry must be locked now?",
+        "headline": "40 champions locked in Game 5 decider vs FlyQuest. Which contested jungler/carry must be locked now?",
+        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (denying Inspired) and FlyQuest answered with Ziggs + Tristana.",
+        "featured_champ": "Sejuani",
+        "revisit_champion": "Aurora",
         "actual_c9_pick": "Sejuani",
         "recommended_pick": "Sejuani",
         "comparison_note": "Validation case: compares Actual C9 Sejuani denial vs Passing Sejuani -> Aurora at seq 9.",
@@ -93,7 +101,11 @@ TIME_MACHINE_PRESETS = [
         "decision_seq": 9,
         "c9_wins": 2,
         "opp_wins": 2,
-        "headline": "Game 5 decider: Locking Yone (denying Quid) at seq 9 vs Actual Leona (which let 100T snatch Yone + Gwen).",
+        "practice_prompt": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
+        "headline": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
+        "post_review_summary": "Recorded draft · Cloud9 selected Leona at R2 and 100 Thieves took Yone + Gwen on the next turn.",
+        "featured_champ": "Yone",
+        "revisit_champion": "Leona",
         "actual_c9_pick": "Leona",
         "recommended_pick": "Yone",
         "comparison_note": "Model-estimated counterfactual at seq 9 comparing Locking Yone vs Actual Leona.",
@@ -272,16 +284,28 @@ class FearlessCommandEngine:
         out.sort(key=lambda x: (-x["games"], -x["wr"]))
         return out
 
-    def get_player_pool_strength(self, pid: str, locked: set[str]) -> float:
-        pool = self.get_player_pool(pid, locked, min_games=1)
-        if not pool:
-            return 0.15
-        weights = [0.40, 0.28, 0.18, 0.14]
+    def _fast_pool_metrics(self, pid: str, locked: set[str]) -> tuple[str | None, float, int]:
+        """Single-pass equivalent of (top_champ, pool_strength, comfort_count_ge2) for fast CRN rollouts."""
+        items: list[tuple[int, float, str]] = []
+        comf_cnt = 0
+        for ch, cnt in self.player_champ_n[pid].items():
+            if cnt >= 1 and ch not in locked:
+                wr = round(self.get_player_mastery(pid, ch)[0], 4)
+                items.append((cnt, wr, ch))
+                if cnt >= 2:
+                    comf_cnt += 1
+        if not items:
+            return None, 0.15, 0
+        items.sort(key=lambda x: (-x[0], -x[1]))
+        weights = (0.40, 0.28, 0.18, 0.14)
         score = 0.0
-        for idx, item in enumerate(pool[:4]):
-            depth = min(1.0, math.log1p(item["games"]) / math.log1p(6))
-            score += weights[idx] * depth * (0.5 + item["wr"])
-        return float(min(1.0, score))
+        for idx, (cnt, wr, _) in enumerate(items[:4]):
+            depth = min(1.0, math.log1p(cnt) / math.log1p(6))
+            score += weights[idx] * depth * (0.5 + wr)
+        return items[0][2], float(min(1.0, score)), comf_cnt
+
+    def get_player_pool_strength(self, pid: str, locked: set[str]) -> float:
+        return self._fast_pool_metrics(pid, locked)[1]
 
     def get_team_macro(self, tid: str) -> dict[str, float]:
         tm = self.team_macro[tid]
@@ -431,12 +455,12 @@ class FearlessCommandEngine:
         r_wrs = [self.get_player_mastery(red_roster[r], red_picks[r])[0] for r in ROLES if r in red_picks and r in red_roster]
         pwr_diff = (float(np.mean(b_wrs)) if b_wrs else 0.5) - (float(np.mean(r_wrs)) if r_wrs else 0.5)
 
-        b_pool = float(np.mean([self.get_player_pool_strength(blue_roster[r], locked_after) for r in ROLES if r in blue_roster]))
-        r_pool = float(np.mean([self.get_player_pool_strength(red_roster[r], locked_after) for r in ROLES if r in red_roster]))
+        b_pool = float(np.mean([self._fast_pool_metrics(blue_roster[r], locked_after)[1] for r in ROLES if r in blue_roster]))
+        r_pool = float(np.mean([self._fast_pool_metrics(red_roster[r], locked_after)[1] for r in ROLES if r in red_roster]))
         pool_diff = b_pool - r_pool
 
-        b_rem = min((len(self.get_player_pool(blue_roster[r], locked_after, 2)) for r in ROLES if r in blue_roster), default=2)
-        r_rem = min((len(self.get_player_pool(red_roster[r], locked_after, 2)) for r in ROLES if r in red_roster), default=2)
+        b_rem = min((self._fast_pool_metrics(blue_roster[r], locked_after)[2] for r in ROLES if r in blue_roster), default=2)
+        r_rem = min((self._fast_pool_metrics(red_roster[r], locked_after)[2] for r in ROLES if r in red_roster), default=2)
         rem_diff = float(b_rem - r_rem)
 
         bm = self.get_team_macro(blue_tid)
@@ -670,13 +694,11 @@ class FearlessCommandEngine:
             op = dict(opp_p)
             for r in ROLES:
                 if r not in mp:
-                    pool = self.get_player_pool(my_roster[r], used_now, 1)
-                    ch = pool[0]["champion"] if pool else f"FILL_M_{r}"
+                    ch = self._fast_pool_metrics(my_roster[r], used_now)[0] or f"FILL_M_{r}"
                     mp[r] = ch
                     used_now.add(ch)
                 if r not in op:
-                    pool = self.get_player_pool(opp_roster[r], used_now, 1)
-                    ch = pool[0]["champion"] if pool else f"FILL_O_{r}"
+                    ch = self._fast_pool_metrics(opp_roster[r], used_now)[0] or f"FILL_O_{r}"
                     op[r] = ch
                     used_now.add(ch)
 
@@ -720,20 +742,20 @@ class FearlessCommandEngine:
                 # Advance Fearless locks by top-1 remaining comfort pick per player
                 sim_m, sim_o = {}, {}
                 for r in ROLES:
-                    pm = self.get_player_pool(my_roster[r], cur_locked, 1)
-                    po = self.get_player_pool(opp_roster[r], cur_locked, 1)
-                    cm = pm[0]["champion"] if pm else f"UNFAM_M_{g_step}_{r}"
+                    cm = self._fast_pool_metrics(my_roster[r], cur_locked)[0] or f"UNFAM_M_{g_step}_{r}"
                     cur_locked.add(cm)
-                    co = po[0]["champion"] if po else f"UNFAM_O_{g_step}_{r}"
+                    co = self._fast_pool_metrics(opp_roster[r], cur_locked)[0] or f"UNFAM_O_{g_step}_{r}"
                     cur_locked.add(co)
                     sim_m[r], sim_o[r] = cm, co
 
                 my_wrs = [self.get_player_mastery(my_roster[r], sim_m[r])[0] for r in ROLES]
                 op_wrs = [self.get_player_mastery(opp_roster[r], sim_o[r])[0] for r in ROLES]
-                my_pool_s = float(np.mean([self.get_player_pool_strength(my_roster[r], cur_locked) for r in ROLES]))
-                op_pool_s = float(np.mean([self.get_player_pool_strength(opp_roster[r], cur_locked) for r in ROLES]))
-                my_rem_m = min(len(self.get_player_pool(my_roster[r], cur_locked, 2)) for r in ROLES)
-                op_rem_m = min(len(self.get_player_pool(opp_roster[r], cur_locked, 2)) for r in ROLES)
+                my_stats = [self._fast_pool_metrics(my_roster[r], cur_locked) for r in ROLES]
+                op_stats = [self._fast_pool_metrics(opp_roster[r], cur_locked) for r in ROLES]
+                my_pool_s = float(np.mean([s[1] for s in my_stats]))
+                op_pool_s = float(np.mean([s[1] for s in op_stats]))
+                my_rem_m = min(s[2] for s in my_stats)
+                op_rem_m = min(s[2] for s in op_stats)
 
                 base_logit_g = (
                     self.win_weights[0] * elo_d
@@ -798,15 +820,31 @@ class FearlessCommandEngine:
         opp_picks_map: dict[str, str],     # role -> champ
         forced_opp_response: list[str] | None = None,
         n_rollouts: int = 3000,
+        revisit_champion: str | None = None,
+        focus_candidate: str | None = None,
+        extra_champions: list[str] | None = None,
     ) -> dict[str, Any]:
         """
         Full 5s/15s/30s Coach Decision Analysis at current draft turn `seq`:
           - Top candidates ranked by Delay Risk (P(lost) x Loss_if_lost) + CRN Bo5 Series EV
-          - Interactive Opponent-Response Branching Tree (with optional coach override)
+          - Single-source-of-truth revisit_info scored by the exact same survival pipeline
+          - Interactive Opponent-Response Branching Tree (with optional focus_candidate & coach override)
         """
         unavail = set(locked_prior) | set(bans_now) | set(my_picks_map.values()) | set(opp_picks_map.values())
         open_my_roles = [r for r in ROLES if r not in my_picks_map]
         open_opp_roles = [r for r in ROLES if r not in opp_picks_map]
+
+        def _best_open_role(ch_name: str) -> str:
+            if not open_my_roles:
+                return self.get_champ_primary_role(ch_name)
+            return max(
+                open_my_roles,
+                key=lambda rr: (
+                    self.player_champ_n[my_roster[rr]][ch_name]
+                    + self.player_champ_n[opp_roster.get(rr, "")][ch_name]
+                    + 3.0 * float(self.get_champ_role_probs(ch_name)[ROLE_TO_IDX[rr]])
+                ),
+            )
 
         # Build balanced candidate pool round-robin across ALL open roles (so BOT/SUP are never truncated!)
         role_queues: dict[str, list[str]] = {}
@@ -828,16 +866,7 @@ class FearlessCommandEngine:
                 if depth < len(q):
                     ch = q[depth]
                     if ch not in seen_c and ch not in unavail:
-                        # Assign to the open role with strongest combined player+opp presence
-                        best_r = max(
-                            open_my_roles,
-                            key=lambda rr: (
-                                self.player_champ_n[my_roster[rr]][ch]
-                                + self.player_champ_n[opp_roster.get(rr, "")][ch]
-                                + 3.0 * float(self.get_champ_role_probs(ch)[ROLE_TO_IDX[rr]])
-                            ),
-                        )
-                        cand_items.append((ch, best_r))
+                        cand_items.append((ch, _best_open_role(ch)))
                         seen_c.add(ch)
                 if len(cand_items) >= 12:
                     break
@@ -855,6 +884,15 @@ class FearlessCommandEngine:
                 if len(cand_items) >= 12:
                     break
 
+        # Guarantee explicitly requested champions (focus_candidate, revisit_champion, extra_champions)
+        # are ALWAYS scored through the exact same survival + CRN pipeline (single source of truth!)
+        requested_extra: list[str] = []
+        for req_ch in [focus_candidate, revisit_champion, *(extra_champions or [])]:
+            if req_ch and req_ch not in unavail and req_ch not in seen_c and open_my_roles:
+                cand_items.append((req_ch, _best_open_role(req_ch)))
+                seen_c.add(req_ch)
+                requested_extra.append(req_ch)
+
         my_picks_list = list(my_picks_map.values())
         opp_picks_list = list(opp_picks_map.values())
 
@@ -862,12 +900,14 @@ class FearlessCommandEngine:
         base_opp = dict(opp_picks_map)
 
         recommendations = []
-        for ch, role in cand_items[:12]:
+        for ch, role in cand_items:
             sf = self.extract_survival_features(
                 ch, seq, my_tid, opp_tid, my_roster, opp_roster,
                 my_picks_list, opp_picks_list, unavail, game_number, int(blue_has_first_pick)
             )
             p_surv = self.predict_survival_prob(sf)
+            p_surv_pct = round(100.0 * p_surv, 1)
+            p_lost_pct = round(100.0 - p_surv_pct, 1)
             p_lost = 1.0 - p_surv
 
             # Scenario 1: We lock `ch` now; opponent takes best remaining open role pick
@@ -886,9 +926,9 @@ class FearlessCommandEngine:
             opp_if_stolen[opp_steal_role] = ch
             my_if_stolen = dict(base_my)
             # We fall back to our NEXT best remaining comfort pick in `role`
-            fb_pool = self.get_player_pool(my_roster[role], unavail | {ch}, 1)
-            if fb_pool:
-                my_if_stolen[role] = fb_pool[0]["champion"]
+            fb_champ = self._fast_pool_metrics(my_roster[role], unavail | {ch})[0]
+            if fb_champ:
+                my_if_stolen[role] = fb_champ
 
             crn = self.simulate_crn_branch_pair(
                 my_tid, opp_tid, my_roster, opp_roster,
@@ -912,13 +952,13 @@ class FearlessCommandEngine:
 
             my_wr, my_n = self.get_player_mastery(my_roster[role], ch)
             opp_n = self.player_champ_n[opp_roster[role]][ch] if role in opp_roster else 0
-            opp_rem_after = len(self.get_player_pool(opp_roster[role], unavail | {ch}, 2)) if role in opp_roster else 0
+            opp_rem_after = self._fast_pool_metrics(opp_roster[role], unavail | {ch})[2] if role in opp_roster else 0
 
             recommendations.append({
                 "champion": ch,
                 "role": role,
-                "p_survive": round(100.0 * p_surv, 1),
-                "p_lost": round(100.0 * p_lost, 1),
+                "p_survive": p_surv_pct,
+                "p_lost": p_lost_pct,
                 "loss_if_lost_ev": round(loss_if_lost, 2),
                 "delay_risk_ev": delay_risk,
                 "urgency": urgency,
@@ -940,57 +980,167 @@ class FearlessCommandEngine:
         # Rank by holistic strategic value (Bo5 EV + Delay Risk urgency without double-counting EV)
         recommendations.sort(key=lambda x: -(x["est_bo5_ev"] + 3.0 * x["delay_risk_ev"]))
 
-        # Build Interactive Opponent-Response Branches for #1 recommendation vs #2 alternative (distinct roles if possible)
+        # Single-source-of-truth revisit_info (matches recommendations table to exact 0.1% decimal)
+        rec_by_champ = {r["champion"]: r for r in recommendations}
+        revisit_info: dict[str, Any] | None = None
+        if revisit_champion and revisit_champion in rec_by_champ:
+            rv = rec_by_champ[revisit_champion]
+            revisit_info = {
+                "champion": rv["champion"],
+                "role": rv["role"],
+                "p_survive": rv["p_survive"],
+                "p_lost": rv["p_lost"],
+                "urgency": rv["urgency"],
+                "delay_risk_ev": rv["delay_risk_ev"],
+                "loss_if_lost_ev": rv["loss_if_lost_ev"],
+                "est_bo5_ev": rv["est_bo5_ev"],
+                "est_game_wr": rv["est_game_wr"],
+                "my_player": rv["my_player"],
+            }
+        elif revisit_champion and revisit_champion not in unavail:
+            sf_rev = self.extract_survival_features(
+                revisit_champion, seq, my_tid, opp_tid, my_roster, opp_roster,
+                my_picks_list, opp_picks_list, unavail, game_number, int(blue_has_first_pick)
+            )
+            p_s = self.predict_survival_prob(sf_rev)
+            p_s_pct = round(100.0 * p_s, 1)
+            revisit_info = {
+                "champion": revisit_champion,
+                "role": _best_open_role(revisit_champion),
+                "p_survive": p_s_pct,
+                "p_lost": round(100.0 - p_s_pct, 1),
+                "urgency": "LOCK NOW" if p_s < 0.82 else ("CONTESTED" if p_s < 0.92 else "DELAYABLE"),
+            }
+        elif len(recommendations) >= 2:
+            # Fallback for live/custom draft: highest-survival delayable candidate outside #1
+            rv = max(recommendations[1:], key=lambda x: x["p_survive"])
+            revisit_info = {
+                "champion": rv["champion"],
+                "role": rv["role"],
+                "p_survive": rv["p_survive"],
+                "p_lost": rv["p_lost"],
+                "urgency": rv["urgency"],
+                "delay_risk_ev": rv["delay_risk_ev"],
+                "loss_if_lost_ev": rv["loss_if_lost_ev"],
+                "est_bo5_ev": rv["est_bo5_ev"],
+                "est_game_wr": rv["est_game_wr"],
+                "my_player": rv["my_player"],
+            }
+
+        # Build Interactive Opponent-Response Branches:
+        # When focus_candidate is supplied (e.g. Jayce via "Simulate reply"), compare:
+        #   Branch A = focus_candidate vs Branch B = #1 top recommendation (or #2 if focus == #1)
+        # Otherwise compare Branch A = #1 recommendation vs Branch B = #2 alternative (distinct role if possible)
+        t_br0 = time.perf_counter()
         branches = []
+        branch_a_cand: dict[str, Any] | None = None
+        branch_b_cand: dict[str, Any] | None = None
         if len(recommendations) >= 2:
-            top1 = recommendations[0]
-            top2 = next((r for r in recommendations[1:] if r["role"] != top1["role"]), recommendations[1])
-            # Generate 3 distinct plausible opponent responses to top1 across opponent's open roles
+            if focus_candidate and focus_candidate in rec_by_champ:
+                branch_a_cand = rec_by_champ[focus_candidate]
+                if recommendations[0]["champion"] != branch_a_cand["champion"]:
+                    branch_b_cand = recommendations[0]
+                else:
+                    branch_b_cand = next(
+                        (r for r in recommendations[1:] if r["role"] != branch_a_cand["role"]),
+                        recommendations[1],
+                    )
+            else:
+                branch_a_cand = recommendations[0]
+                branch_b_cand = next(
+                    (r for r in recommendations[1:] if r["role"] != branch_a_cand["role"]),
+                    recommendations[1],
+                )
+
+            # Generate 3 distinct plausible opponent responses to branch_a_cand across opponent's open roles
             opp_cands = []
             for r in open_opp_roles:
                 opid = opp_roster.get(r)
                 if opid:
-                    for it in self.get_player_pool(opid, unavail | {top1["champion"]}, 2)[:2]:
+                    for it in self.get_player_pool(opid, unavail | {branch_a_cand["champion"]}, 2)[:3]:
                         opp_cands.append((r, it["champion"], it["games"]))
             opp_cands.sort(key=lambda x: -x[2])
 
-            # Pick pairs with distinct roles
             def distinct_pair(pool_list, start_idx=0):
                 pair = []
                 used_r = set()
+                used_c = {branch_a_cand["champion"]}
                 for rr, cc, gg in pool_list[start_idx:]:
-                    if rr not in used_r and cc != top1["champion"]:
+                    if rr not in used_r and cc not in used_c:
                         pair.append((rr, cc, gg))
                         used_r.add(rr)
+                        used_c.add(cc)
                     if len(pair) == 2:
                         break
                 return pair
 
+            def _pair_key(pair_list):
+                return frozenset((rr, cc) for rr, cc, _ in pair_list)
+
             resp_scenarios = []
+            seen_pair_keys = set()
             p1 = distinct_pair(opp_cands, 0)
             if p1:
                 resp_scenarios.append(("Comfort Core", p1))
-            # Deny Branch B's champion if opponent can play/flex it, else 2nd comfort combo
-            p2 = [(top2["role"], top2["champion"], 3)] + [x for x in opp_cands if x[0] != top2["role"]][:1]
-            resp_scenarios.append((f"Deny {top2['champion']}", p2))
-            p3 = distinct_pair(opp_cands, 1)
-            if p3 and p3 != p1:
+                seen_pair_keys.add(_pair_key(p1))
+
+            # Branch 2: Opponent targets/denies Branch B's champion (if opponent has that role open) with a distinct partner
+            p2 = []
+            if branch_b_cand["role"] in open_opp_roles and branch_b_cand["champion"] != branch_a_cand["champion"]:
+                base_deny = (branch_b_cand["role"], branch_b_cand["champion"], 3)
+                partners = [x for x in opp_cands if x[0] != branch_b_cand["role"] and x[1] != branch_b_cand["champion"]]
+                # Prefer a partner that makes the pair distinct from p1
+                chosen_partner = None
+                for cand_part in partners:
+                    trial = [base_deny, cand_part]
+                    if _pair_key(trial) not in seen_pair_keys:
+                        chosen_partner = cand_part
+                        break
+                if chosen_partner is None and partners:
+                    chosen_partner = partners[0]
+                p2 = [base_deny] + ([chosen_partner] if chosen_partner else [])
+                if _pair_key(p2) not in seen_pair_keys:
+                    resp_scenarios.append((f"Deny {branch_b_cand['champion']}", p2))
+                    seen_pair_keys.add(_pair_key(p2))
+            if len(resp_scenarios) < 2:
+                for start_i in range(1, min(len(opp_cands), 8)):
+                    cand_p = distinct_pair(opp_cands, start_i)
+                    if cand_p and _pair_key(cand_p) not in seen_pair_keys:
+                        resp_scenarios.append(("Secondary Core", cand_p))
+                        seen_pair_keys.add(_pair_key(cand_p))
+                        break
+
+            # Branch 3: Distinct fallback pair
+            p3 = None
+            for start_i in range(1, min(len(opp_cands), 10)):
+                cand_p = distinct_pair(opp_cands, start_i)
+                if cand_p and _pair_key(cand_p) not in seen_pair_keys:
+                    p3 = cand_p
+                    break
+            if p3:
                 resp_scenarios.append(("Alt Fallback", p3))
+                seen_pair_keys.add(_pair_key(p3))
+            elif len(resp_scenarios) < 3:
+                resp_scenarios.append(("Flex Pivot", list(reversed(p1)) if p1 else []))
 
             my_a = dict(base_my)
-            my_a[top1["role"]] = top1["champion"]
+            my_a[branch_a_cand["role"]] = branch_a_cand["champion"]
             my_b = dict(base_my)
-            my_b[top2["role"]] = top2["champion"]
+            my_b[branch_b_cand["role"]] = branch_b_cand["champion"]
             opp_b = dict(base_opp)
-            # In Branch B (delaying top1), opponent snatches top1!
-            t1_opp_r = top1["role"] if top1["role"] in open_opp_roles else (open_opp_roles[0] if open_opp_roles else top1["role"])
-            opp_b[t1_opp_r] = top1["champion"]
+            # In Branch B (passing on Branch A), opponent snatches Branch A if that role is open!
+            if branch_a_cand["role"] in open_opp_roles:
+                opp_b[branch_a_cand["role"]] = branch_a_cand["champion"]
+            elif p1:
+                rr0, cc0, _ = p1[0]
+                if rr0 in open_opp_roles and rr0 not in opp_b:
+                    opp_b[rr0] = cc0
 
-            for idx_b, (label, picks_pair) in enumerate(resp_scenarios):
+            for idx_b, (label, picks_pair) in enumerate(resp_scenarios[:3]):
                 opp_a = dict(base_opp)
                 resp_labels = []
                 for rr, cc, _ in picks_pair:
-                    if rr in open_opp_roles and rr not in opp_a and cc != top1["champion"]:
+                    if rr in open_opp_roles and rr not in opp_a and cc != branch_a_cand["champion"]:
                         opp_a[rr] = cc
                         resp_labels.append(f"{cc} ({rr})")
                 sim = self.simulate_crn_branch_pair(
@@ -1006,8 +1156,8 @@ class FearlessCommandEngine:
                     "id": f"resp_{idx_b + 1}",
                     "label": label,
                     "opp_response": resp_labels or ["Best Comfort Fill"],
-                    "branch_a_pick": f"{top1['champion']} ({top1['role']})",
-                    "branch_b_pick": f"{top2['champion']} ({top2['role']})",
+                    "branch_a_pick": f"{branch_a_cand['champion']} ({branch_a_cand['role']})",
+                    "branch_b_pick": f"{branch_b_cand['champion']} ({branch_b_cand['role']})",
                     "branch_a_bo5_ev": sim["branch_a_bo5_ev"],
                     "branch_b_bo5_ev": sim["branch_b_bo5_ev"],
                     "delta_bo5_ev": sim["delta_bo5_ev"],
@@ -1016,6 +1166,7 @@ class FearlessCommandEngine:
                     "vrf": sim["variance_reduction_factor"],
                     "runtime_ms": sim["runtime_ms"],
                 })
+        branches_ms = round((time.perf_counter() - t_br0) * 1000.0, 2)
 
         return {
             "seq": seq,
@@ -1024,17 +1175,30 @@ class FearlessCommandEngine:
             "blue_has_first_pick": blue_has_first_pick,
             "intervening_opp_picks": INTERVENING_MAP.get(seq, (0, 0, None))[0],
             "intervening_opp_bans": INTERVENING_MAP.get(seq, (0, 0, None))[1],
+            "focus_candidate": branch_a_cand["champion"] if branch_a_cand else None,
+            "compare_candidate": branch_b_cand["champion"] if branch_b_cand else None,
+            "revisit_info": revisit_info,
             "recommendations": recommendations,
             "response_branches": branches,
+            "branches_runtime_ms": branches_ms,
             "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions.",
         }
 
-    def get_team_scouting(self, my_tid: str, opp_tid: str, locked: set[str] | None = None) -> dict[str, Any]:
+    def get_team_scouting(
+        self,
+        my_tid: str,
+        opp_tid: str,
+        locked: set[str] | None = None,
+        banned_now: set[str] | None = None,
+        my_roster_override: dict[str, str] | None = None,
+        opp_roster_override: dict[str, str] | None = None,
+    ) -> dict[str, Any]:
         locked = locked or set()
+        banned_now = banned_now or set()
         my_mac = self.get_team_macro(my_tid)
         opp_mac = self.get_team_macro(opp_tid)
-        opp_roster = self.team_latest_roster.get(opp_tid, {})
-        my_roster = self.team_latest_roster.get(my_tid, {})
+        opp_roster = opp_roster_override or self.team_latest_roster.get(opp_tid, {})
+        my_roster = my_roster_override or self.team_latest_roster.get(my_tid, {})
 
         roster_matrix = []
         pinch_targets = []
@@ -1047,6 +1211,40 @@ class FearlessCommandEngine:
                 continue
             pool = self.get_player_pool(pid, locked, min_games=1)
             comf = [x for x in pool if x["games"] >= 2]
+            familiar_picks = [
+                {
+                    **x,
+                    "status": "BANNED" if x["champion"] in banned_now else "AVAILABLE",
+                }
+                for x in comf
+            ]
+            # Also track prior-game Fearless locked familiar picks (games >= 2)
+            recent_40 = Counter(self.player_recent_champs[pid][-40:])
+            locked_familiar = []
+            for ch, cnt in self.player_champ_n[pid].items():
+                if cnt >= 2 and ch in locked:
+                    wr, _ = self.get_player_mastery(pid, ch)
+                    locked_familiar.append({
+                        "champion": ch,
+                        "games": cnt,
+                        "recent_games": recent_40[ch],
+                        "wr": round(wr, 4),
+                        "role": self.get_champ_primary_role(ch),
+                        "flex_entropy": round(self.get_champ_flex_entropy(ch), 2),
+                        "status": "LOCKED",
+                    })
+            locked_familiar.sort(key=lambda x: (-x["games"], -x["wr"]))
+
+            top_annotated = [
+                {
+                    **x,
+                    "status": "BANNED" if x["champion"] in banned_now else "AVAILABLE",
+                }
+                for x in pool[:4]
+            ]
+            avail_comf = [x for x in familiar_picks if x["status"] == "AVAILABLE"]
+            banned_comf_cnt = len(familiar_picks) - len(avail_comf)
+
             strength = self.get_player_pool_strength(pid, locked)
             depth_pct = int(round(strength * 100))
             risk_level = "CRITICAL" if len(comf) <= 2 else ("NARROW" if len(comf) <= 4 else "HEALTHY")
@@ -1056,26 +1254,32 @@ class FearlessCommandEngine:
                 "player_name": self.player_name.get(pid, pid),
                 "pool_depth_pct": depth_pct,
                 "comfort_count": len(comf),
+                "available_comfort_count": len(avail_comf),
+                "banned_comfort_count": banned_comf_cnt,
                 "risk_level": risk_level,
-                "top_champions": pool[:4],
+                "top_champions": top_annotated,
+                "familiar_picks": familiar_picks,
+                "locked_familiar_picks": locked_familiar,
                 "is_sup_risk_role": r == "SUP",
             })
-            if r in ("SUP", "BOT") and comf:
-                for it in comf[:2]:
+            pinch_pool = avail_comf if avail_comf else familiar_picks
+            if r in ("SUP", "BOT") and pinch_pool:
+                for it in pinch_pool[:2]:
                     # Compute empirical comfort-cliff pinch score (minus self opportunity cost)
                     my_pid = my_roster.get(r)
                     self_cnt = self.player_champ_n[my_pid][it["champion"]] if my_pid else 0
                     pinch_score = round(
-                        role_risk_weight[r] * (1.0 / (1.0 + max(0, len(comf) - 1))) * (1.0 + it["games"] / 6.0)
+                        role_risk_weight[r] * (1.0 / (1.0 + max(0, len(avail_comf) - 1))) * (1.0 + it["games"] / 6.0)
                         - 0.08 * min(1.0, self_cnt / 4.0),
                         3,
                     )
                     pinch_targets.append({
                         "champion": it["champion"],
                         "role": r,
+                        "status": it["status"],
                         "target_player": self.player_name.get(pid, pid),
                         "opp_games": it["games"],
-                        "opp_comfort_remaining_after": max(0, len(comf) - 1),
+                        "opp_comfort_remaining_after": max(0, len(avail_comf) - 1),
                         "pinch_score": pinch_score,
                         "note": (
                             "SUP unfamiliar picks historically correlate with -1,848G in G3-G5 (risk signal, not causal guarantee)."
@@ -1097,6 +1301,7 @@ class FearlessCommandEngine:
                 "series_wr": round(100.0 * w_opp / max(1, w_opp + l_opp), 1),
                 "macro": opp_mac,
             },
+            "banned_now": sorted(banned_now),
             "roster_matrix": roster_matrix,
             "sup_bot_pinch_signals": pinch_targets[:5],
             "risk_signal_disclaimer": "SUP/BOT pinch scores reflect historical within-team correlations (Patch 15.9 normalized), not guaranteed causal gold swings.",
