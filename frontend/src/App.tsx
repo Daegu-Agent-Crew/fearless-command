@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   BarChart3,
   Crosshair,
   Database,
@@ -9,6 +10,7 @@ import {
   Radio,
   Shield,
   Swords,
+  X,
 } from 'lucide-react';
 import {
   analyzeDraftLive,
@@ -45,6 +47,7 @@ export function App() {
   const [hasDecided, setHasDecided] = useState<boolean>(false);
   const [blueFirstPick, setBlueFirstPick] = useState<boolean>(true);
   const [simulatingReply, setSimulatingReply] = useState<boolean>(false);
+  const [simError, setSimError] = useState<string | null>(null);
 
   const hydratePreset = (det: PresetDetail) => {
     setPresetDetail(det);
@@ -54,6 +57,7 @@ export function App() {
     setHasDecided(false);
     setBlueFirstPick(det.blue_has_first_pick);
     setShowComparePaths(false);
+    setSimError(null);
   };
 
   useEffect(() => {
@@ -123,18 +127,43 @@ export function App() {
     setBlueFirstPick(nextVal);
     if (backendMode === 'live') {
       setSimulatingReply(true);
-      const updated = await runLiveAnalyze({ blueHasFirstPick: nextVal, focusCandidate: selectedChamp });
-      if (updated) setAnalysis(updated);
-      setSimulatingReply(false);
+      setSimError(null);
+      try {
+        const updated = await runLiveAnalyze({ blueHasFirstPick: nextVal, focusCandidate: selectedChamp });
+        if (updated) setAnalysis(updated);
+      } catch (err) {
+        setSimError(
+          err instanceof Error
+            ? err.message
+            : 'Live simulation requires local GRID cache (python backend/build_cache.py). Showing saved analysis.',
+        );
+      } finally {
+        setSimulatingReply(false);
+      }
     }
   };
 
   const handleSimulateReply = async (champ: string) => {
-    if (backendMode !== 'live') return;
+    if (backendMode !== 'live') {
+      setSimError(
+        'Live simulation requires local GRID cache (python backend/build_cache.py). Showing saved analysis.',
+      );
+      return;
+    }
     setSimulatingReply(true);
-    const updated = await runLiveAnalyze({ blueHasFirstPick: blueFirstPick, focusCandidate: champ });
-    if (updated) setAnalysis(updated);
-    setSimulatingReply(false);
+    setSimError(null);
+    try {
+      const updated = await runLiveAnalyze({ blueHasFirstPick: blueFirstPick, focusCandidate: champ });
+      if (updated) setAnalysis(updated);
+    } catch (err) {
+      setSimError(
+        err instanceof Error
+          ? err.message
+          : 'Live simulation requires local GRID cache (python backend/build_cache.py). Showing saved analysis.',
+      );
+    } finally {
+      setSimulatingReply(false);
+    }
   };
 
   const handleLockDecision = (champ: string) => {
@@ -213,6 +242,25 @@ export function App() {
 
       {/* MAIN VIEWPORT */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 py-4">
+        {simError && (
+          <div
+            role="alert"
+            className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+              <span className="leading-snug">{simError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSimError(null)}
+              aria-label="Dismiss simulation notice"
+              className="rounded-md p-1 text-amber-300/80 hover:bg-amber-500/20 hover:text-amber-100 transition cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
         {!presetDetail || !analysis || !audit ? (
           <div className="h-64 flex items-center justify-center text-sm text-slate-400">
             Loading FEARLESS COMMAND causal draft workbench...

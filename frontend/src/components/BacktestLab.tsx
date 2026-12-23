@@ -36,17 +36,17 @@ export const BacktestLab: React.FC<Props> = ({ audit }) => {
   const surv = audit.pick_survival;
 
   const deployedModel = surv.deployed_service_model ?? {
-    name: 'LogisticRegression (L2 C=0.05)',
-    oos_2026_auc: 0.7623,
-    delta_auc: 0.1853,
-    brier: 0.0837,
-    logloss: 0.2891,
+    name: 'Deployed Service Logistic Regression (18 features, L2 C=0.05)',
+    oos_2026_auc: 0.7163,
+    delta_auc: 0.1392,
+    brier: 0.0849,
+    logloss: 0.2960,
     train_split: '2025',
     eval_split: '2026 OOS',
     evaluated_at: audit.eval_meta?.eval_date ?? '2026-12-23',
     note:
       audit.eval_meta?.research_vs_service_note ??
-      'Deployed in the live browser/API engine for zero-dependency sub-millisecond deterministic inference with <0.005 AUC gap vs the LR + LGBM research ensemble.',
+      'Fast 18-feature LogisticRegression(C=0.05) deployed in the live FastAPI service (<1ms scoring, ECE 0.0113). Offline 58-feature LR+LightGBM research ensemble achieves 0.7661 AUC (+0.1892 vs Global PB baseline).',
   };
 
   const { lowRangeCases, lowRangeBinsCount, totalCalSamples, weightedPred, weightedEmp } =

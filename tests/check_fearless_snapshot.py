@@ -12,6 +12,7 @@ Validates:
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import sys
@@ -75,10 +76,27 @@ def validate_preset_detail(pid: str, detail: dict, errors: list[str]) -> None:
         if item is None:
             errors.append(f"[{pid}] Missing what_was_at_risk.{key}")
             continue
+        for req_field in (
+            "champion", "role", "model_rank", "p_survive", "p_lost", "urgency",
+            "delay_risk_ev", "loss_if_lost_ev", "est_bo5_ev", "est_game_wr",
+            "my_player", "opp_player", "opp_games",
+        ):
+            if req_field not in item:
+                errors.append(f"[{pid}] what_was_at_risk.{key} missing explicit field '{req_field}'")
         if item["champion"] in rec_by_ch:
             tbl = rec_by_ch[item["champion"]]
             if item["p_survive"] != tbl["p_survive"] or item["p_lost"] != tbl["p_lost"]:
                 errors.append(f"[{pid}] what_was_at_risk.{key} survival mismatch with recommendations table")
+
+    # Dynamic post_review_summary check (contains model_top_pick["champion"], never "#1 Bo5 EV")
+    for loc_lbl, summary_txt in (
+        ("preset.post_review_summary", preset.get("post_review_summary", "")),
+        ("review_sequence.post_review_summary", detail["review_sequence"].get("post_review_summary", "")),
+    ):
+        if mtp and mtp["champion"] not in summary_txt:
+            errors.append(f"[{pid}] {loc_lbl} missing model_top_pick '{mtp['champion']}': {summary_txt!r}")
+        if "#1 Bo5 EV" in summary_txt:
+            errors.append(f"[{pid}] {loc_lbl} contains forbidden '#1 Bo5 EV': {summary_txt!r}")
 
     # Single-source revisit_info + probability sum == 100.0
     rev = analysis.get("revisit_info")
@@ -119,6 +137,21 @@ def validate_preset_detail(pid: str, detail: dict, errors: list[str]) -> None:
             errors.append(f"[{pid}] {br['id']} next_my_option == branch_a_pick ({branch_a_champ})")
         if nmo["champion"] in unavail:
             errors.append(f"[{pid}] {br['id']} next_my_option {nmo['champion']} is already unavailable")
+
+        bbt = br.get("branch_b_opp_take")
+        if bbt is None:
+            errors.append(f"[{pid}] {br['id']} missing branch_b_opp_take")
+        else:
+            if bbt.get("role") in detail["opp_picks_map"]:
+                errors.append(
+                    f"[{pid}] {br['id']} branch_b_opp_take role {bbt.get('role')} already in opp_picks_map"
+                )
+            if bbt.get("champion") in unavail:
+                errors.append(
+                    f"[{pid}] {br['id']} branch_b_opp_take champion {bbt.get('champion')} is unavailable"
+                )
+            if not isinstance(bbt.get("taken_branch_a"), bool):
+                errors.append(f"[{pid}] {br['id']} branch_b_opp_take.taken_branch_a not bool")
 
     # 5-step zero-spoiler turn_timeline
     tl = detail.get("turn_timeline", [])
@@ -186,6 +219,13 @@ def check_audit(audit: dict, errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
+    skipped: list[str] = []
+
+    # 0. Verify TIME_MACHINE_PRESETS defaults never hardcode '#1 Bo5 EV' or 'Hwei' in post_review_summary
+    for p_def in api_main.TIME_MACHINE_PRESETS:
+        prs_def = p_def.get("post_review_summary", "")
+        if "#1 Bo5 EV" in prs_def or "Hwei" in prs_def:
+            errors.append(f"[preset-def:{p_def['id']}] Forbidden hardcoded text in post_review_summary: {prs_def!r}")
 
     # 1. Verify demoSnapshot.json
     if not SNAPSHOT_PATH.exists():
@@ -272,9 +312,82 @@ def main() -> int:
             nmo = br.get("next_my_option")
             if not nmo or nmo["champion"] in opp_champs:
                 errors.append(f"[live:100T-Leona-stress] {br['id']} next_my_option={nmo} collides with {opp_champs}")
+
+        # (a) Branch B Opponent Pick Consistency Test on FLY G4 (series 2796222):
+        # FLY already picked Taliyah (MID). Comparing Hwei or Aurora (MID) MUST NOT claim FLY takes MID!
+        d_g4 = api_main.load_preset("c9_fly_finals_2796222_g4_s9", n_rollouts=1000)
+        g4_unavail = (
+            set(d_g4["locked_prior"])
+            | set(d_g4["bans_my"])
+            | set(d_g4["bans_opp"])
+            | set(d_g4["my_picks_map"].values())
+            | set(d_g4["opp_picks_map"].values())
+        )
+        if d_g4["opp_picks_map"].get("MID") != "Taliyah":
+            errors.append(f"[live:FLY-G4-branchB] Expected opp MID=Taliyah, got {d_g4['opp_picks_map']}")
+        for focus_ch in ("Hwei", "Aurora"):
+            g4_req = api_main.DraftAnalyzeRequest(
+                my_team_id=d_g4["my_team"]["id"],
+                opp_team_id=d_g4["opp_team"]["id"],
+                seq=9,
+                game_number=4,
+                my_wins=2,
+                opp_wins=1,
+                my_is_blue=(d_g4["my_team"]["side"] == "blue"),
+                blue_has_first_pick=d_g4["blue_has_first_pick"],
+                locked_prior=d_g4["locked_prior"],
+                bans_now=d_g4["bans_my"] + d_g4["bans_opp"],
+                my_picks_map=d_g4["my_picks_map"],
+                opp_picks_map=d_g4["opp_picks_map"],
+                focus_candidate=focus_ch,
+                cutoff_date=d_g4["preset"]["date"],
+                n_rollouts=1000,
+            )
+            g4_an = api_main.analyze_draft(g4_req)
+            if not g4_an["response_branches"]:
+                errors.append(f"[live:FLY-G4-branchB:{focus_ch}] Empty response_branches")
+            for br in g4_an["response_branches"]:
+                bbt = br.get("branch_b_opp_take")
+                if not bbt:
+                    errors.append(f"[live:FLY-G4-branchB:{focus_ch}] {br['id']} missing branch_b_opp_take")
+                    continue
+                if bbt.get("role") == "MID" or bbt.get("role") in d_g4["opp_picks_map"]:
+                    errors.append(
+                        f"[live:FLY-G4-branchB:{focus_ch}] {br['id']} invalid branch_b_opp_take role={bbt.get('role')} (MID already taken)"
+                    )
+                if bbt.get("taken_branch_a") is not False:
+                    errors.append(
+                        f"[live:FLY-G4-branchB:{focus_ch}] {br['id']} expected taken_branch_a=False, got {bbt}"
+                    )
+                if bbt.get("champion") in g4_unavail or bbt.get("champion") in (focus_ch, br.get("branch_b_pick")):
+                    errors.append(
+                        f"[live:FLY-G4-branchB:{focus_ch}] {br['id']} branch_b_opp_take champion={bbt.get('champion')} collides with board or branch_b_pick={br.get('branch_b_pick')}"
+                    )
+
+        # (b) Out-of-Top-12 _risk_snapshot Fallback Test:
+        # Force an unranked champion ("Teemo") through build_preset_payload and assert explicit None keys.
+        g4_preset_def = copy.deepcopy(next(p for p in api_main.TIME_MACHINE_PRESETS if p["id"] == "c9_fly_finals_2796222_g4_s9"))
+        g4_preset_def["actual_c9_pick"] = "Teemo"
+        g4_eng = api_main.get_cutoff_engine(g4_preset_def["date"])
+        g4_series = api_main.get_full_engine().series_by_id[g4_preset_def["series_id"]]
+        fb_payload = api_main.build_preset_payload(g4_eng, g4_series, g4_preset_def, n_rollouts=500)
+        unranked_snap = fb_payload["review_sequence"]["what_was_at_risk"]["actual_c9_pick"]
+        if not unranked_snap or unranked_snap.get("champion") != "Teemo":
+            errors.append(f"[live:risk-fallback] Unexpected fallback snapshot: {unranked_snap}")
+        else:
+            for null_k in (
+                "model_rank", "delay_risk_ev", "loss_if_lost_ev",
+                "est_bo5_ev", "est_game_wr", "my_player", "opp_player", "opp_games",
+            ):
+                if null_k not in unranked_snap or unranked_snap[null_k] is not None:
+                    errors.append(
+                        f"[live:risk-fallback] Expected explicit {null_k}=None on unranked fallback, got {unranked_snap.get(null_k)!r}"
+                    )
+
         print(f"[2/3] Live GRID API endpoint checks: {len(errors)} cumulative error(s)")
     else:
-        print("[2/3] Live GRID cache absent; skipping live GRID API checks")
+        skipped.append("Live GRID API — no local cache")
+        print("[2/3] SKIP: Live GRID API checks skipped (no local cache)")
 
     # 3. Verify Bug 09 clean-environment snapshot fallback mode
     prev_env = os.environ.get("FC_LOCAL_CACHE")
@@ -315,7 +428,10 @@ def main() -> int:
             print("  -", e)
         return 1
 
-    print("\nPASS: All snapshot, live API, and clean-environment fallback invariants passed with 0 errors.")
+    if skipped:
+        print(f"\nPASS (0 errors, {len(skipped)} skipped: {', '.join(skipped)})")
+    else:
+        print("\nPASS (0 errors, 0 skipped): All snapshot, live API, and clean-environment fallback invariants passed.")
     return 0
 
 

@@ -67,7 +67,7 @@ TIME_MACHINE_PRESETS = [
         "opp_wins": 1,
         "practice_prompt": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
         "headline": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
-        "post_review_summary": "Recorded draft · Cloud9 selected Aurora at R2 and FlyQuest took Corki + Nautilus on the next turn.",
+        "post_review_summary": "Recorded draft · Cloud9 took Aurora at R2 and FlyQuest answered with Corki + Nautilus.",
         "featured_champ": "Corki",
         "revisit_champion": "K'Sante",
         "actual_c9_pick": "Aurora",
@@ -85,7 +85,7 @@ TIME_MACHINE_PRESETS = [
         "opp_wins": 2,
         "practice_prompt": "40 champions locked in Game 5 decider vs FlyQuest. Which contested carry or jungler must be locked now?",
         "headline": "40 champions locked in Game 5 decider vs FlyQuest. Which contested carry or jungler must be locked now?",
-        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model's #1 Bo5 EV pick was Hwei.",
+        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana.",
         "featured_champ": "Hwei",
         "revisit_champion": "Zyra",
         "actual_c9_pick": "Sejuani",
@@ -103,7 +103,7 @@ TIME_MACHINE_PRESETS = [
         "opp_wins": 2,
         "practice_prompt": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
         "headline": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
-        "post_review_summary": "Recorded draft · Cloud9 selected Leona at R2 and 100 Thieves took Yone + Gwen on the next turn.",
+        "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen.",
         "featured_champ": "Yone",
         "revisit_champion": "Camille",
         "actual_c9_pick": "Leona",
@@ -1156,12 +1156,29 @@ class FearlessCommandEngine:
             my_b[branch_b_cand["role"]] = branch_b_cand["champion"]
             opp_b = dict(base_opp)
             # In Branch B (passing on Branch A), opponent snatches Branch A if that role is open!
+            branch_b_opp_take: dict[str, Any] | None = None
             if branch_a_cand["role"] in open_opp_roles:
                 opp_b[branch_a_cand["role"]] = branch_a_cand["champion"]
-            elif p1:
-                rr0, cc0, _ = p1[0]
-                if rr0 in open_opp_roles and rr0 not in opp_b:
-                    opp_b[rr0] = cc0
+                b_opp_pid = opp_roster.get(branch_a_cand["role"], "")
+                branch_b_opp_take = {
+                    "champion": branch_a_cand["champion"],
+                    "role": branch_a_cand["role"],
+                    "player": self.player_name.get(b_opp_pid, branch_a_cand["role"]),
+                    "taken_branch_a": True,
+                }
+            else:
+                blocked_b = set(my_b.values()) | set(opp_b.values()) | set(unavail)
+                for rr0, cc0, _ in opp_cands:
+                    if rr0 in open_opp_roles and rr0 not in opp_b and cc0 not in blocked_b:
+                        opp_b[rr0] = cc0
+                        b_opp_pid = opp_roster.get(rr0, "")
+                        branch_b_opp_take = {
+                            "champion": cc0,
+                            "role": rr0,
+                            "player": self.player_name.get(b_opp_pid, rr0),
+                            "taken_branch_a": False,
+                        }
+                        break
 
             open_my_roles_after_a = {r for r in open_my_roles if r != branch_a_cand["role"]}
             for idx_b, (label, picks_pair) in enumerate(resp_scenarios[:3]):
@@ -1229,6 +1246,7 @@ class FearlessCommandEngine:
                     "opp_response": resp_labels or ["Best Comfort Fill"],
                     "branch_a_pick": f"{branch_a_cand['champion']} ({branch_a_cand['role']})",
                     "branch_b_pick": f"{branch_b_cand['champion']} ({branch_b_cand['role']})",
+                    "branch_b_opp_take": branch_b_opp_take,
                     "branch_a_bo5_ev": sim["branch_a_bo5_ev"],
                     "branch_b_bo5_ev": sim["branch_b_bo5_ev"],
                     "delta_bo5_ev": sim["delta_bo5_ev"],

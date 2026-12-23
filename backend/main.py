@@ -490,12 +490,36 @@ def build_preset_payload(
             "p_survive": ps_pct,
             "p_lost": round(100.0 - ps_pct, 1),
             "urgency": "LOCK NOW" if ps < 0.82 else ("CONTESTED" if ps < 0.92 else "DELAYABLE"),
+            "delay_risk_ev": None,
+            "loss_if_lost_ev": None,
+            "est_bo5_ev": None,
+            "est_game_wr": None,
+            "my_player": None,
+            "opp_player": None,
+            "opp_games": None,
         }
 
     model_top_champ = top_rec["champion"] if top_rec else preset_out["recommended_pick"]
     model_top_pick = _risk_snapshot(model_top_champ)
     actual_c9_pick_item = _risk_snapshot(preset_out["actual_c9_pick"])
     model_matches_recorded = model_top_champ == preset_out["actual_c9_pick"]
+
+    dynamic_post_review_summaries = {
+        "c9_fly_playoffs_2796218_g5_s9": (
+            f"Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) "
+            f"and FlyQuest answered with Ziggs + Tristana, while the model's top priority pick was {model_top_champ}."
+        ),
+        "c9_fly_finals_2796222_g4_s9": (
+            f"Recorded draft · Cloud9 took Aurora at R2 and FlyQuest answered with Corki + Nautilus, "
+            f"while the model's top priority pick was {model_top_champ}."
+        ),
+        "c9_100t_playoffs_2825047_g5_s9": (
+            f"Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, "
+            f"while the model's top priority pick was {model_top_champ}."
+        ),
+    }
+    if preset_out["id"] in dynamic_post_review_summaries:
+        preset_out["post_review_summary"] = dynamic_post_review_summaries[preset_out["id"]]
 
     review_sequence = {
         "post_review_summary": preset_out["post_review_summary"],

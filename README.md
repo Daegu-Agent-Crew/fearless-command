@@ -20,7 +20,7 @@ FEARLESS COMMAND is organized around a 30-second live coaching workflow with str
 1. **Series desk (`SeriesDesk.tsx`)** — Select verified Cloud9 Kia Bo5 Time-Machine decision scenarios (`2796222` Finals G4 `seq 9`, `2796218` Playoffs G5 `seq 9` validation case, `2825047` Playoffs G5 `seq 9`) trained strictly on matches *before* each series date.
 2. **Scouting (`ScoutingBoard.tsx`)** — 5-role opponent champion pool depletion under active Fearless locks, Patch 15.9-normalized `.zst` macro radar, and **Support/Bot Fearless Risk Signals** (scoped strictly to empirically verified correlational risk — never causal claims).
 3. **Draft room (`CommandRoom.tsx`) + Compare Paths (`ComparePaths.tsx`)** — Real-time 20-step Fearless draft workspace with:
-   - **2026 Riot First Selection Toggle** (`Blue/Red Side` decoupled from `First Pick`).
+   - **Recorded first pick indicator (decoupled side & pick order in 2026 live mode)**.
    - **Pick Survival Probability & Urgency Badges** (`LOCK NOW` / `CONTESTED` / `DELAYABLE`) + **Delay Risk (`P(Lost) × Loss if Lost`)**.
    - **Zero-Spoiler Decision Drill** — coaches lock their pick before seeing historical outcomes.
    - **Interactive CRN Branching (`Compare Paths`)** — compare `ΔBo5 EV` across 3 concrete opponent response branches (`Comfort Core`, `Deny Target`, `Alt Fallback`) with explicit Monte Carlo precision 95% CIs (`< 5 ms` interactive snapshot / `< 280 ms` full 10,000-rollout audit).
@@ -88,14 +88,14 @@ All numbers below come directly from the production `FearlessCommandEngine` (str
 
 | Evaluation Slice | Rows (`n`) | Meta Baseline AUC | Ensemble AUC | ΔAUC |
 | :--- | :---: | :---: | :---: | :---: |
-| **All 2026 OOS Turns (Research LR+LGBM Ens)** | `30,488` | `0.5771` | **`0.7661`** | **`+0.1892*`** (`CI [+0.1788, +0.2006]`) |
+| **All 2026 OOS Turns (Research LR+LGBM Ens)** | `30,488` | `0.5771` | **`0.7661`** | **`+0.1892*`** (`CI [+0.1784, +0.2004]`) |
 | **All 2026 OOS Turns (Deployed Service LR, 18-feat)** | `30,488` | `0.5771` | **`0.7163`** | **`+0.1392`** (`ECE 0.0113`, `Brier 0.0849`) |
-| Round 1 (`seq 7, 9`) | `12,474` | `0.5983` | `0.7486` | `+0.1506` |
-| Cross-Phase (`seq 11, 12`) | `11,687` | `0.5580` | `0.7414` | `+0.1834` |
-| **Round 2 (`seq 17`)** | `6,327` | `0.5803` | **`0.8290`** | **`+0.2487`** |
-| Deep Fearless (Games 3–5) | `7,235` | `0.5814` | `0.7662` | `+0.1844` |
+| Round 1 (`seq 7, 9`) | `12,474` | `0.5983` | `0.7485` | `+0.1502` |
+| Cross-Phase (`seq 11, 12`) | `11,687` | `0.5580` | `0.7410` | `+0.1830` |
+| **Round 2 (`seq 17`)** | `6,327` | `0.5803` | **`0.8280`** | **`+0.2477`** |
+| Deep Fearless (Games 3–5) | `7,235` | `0.5814` | `0.7661` | `+0.1847` |
 
-- **Research Benchmark vs Deployed Service Engine:** `Model checks` explicitly reports BOTH the offline **Research LR+LGBM Ensemble** (`ROC-AUC 0.7661`, `Brier 0.0835`, 10-bin `ECE = 0.0179`) and the lightweight **Deployed 18-Feature Logistic Regression (`C=0.05`) Service Engine** (`ROC-AUC 0.7163`, `Brier 0.0849`, `ECE = 0.0113`) used for deterministic sub-millisecond live inference. All 8 non-empty calibration bins (including `[0.2–0.3]`, `n=3`) reconcile to exact **`30,488 / 30,488`** predictions, with explicit caution on sparse `< 50%` predictions.
+- **Research Benchmark vs Deployed Service Engine:** `Model checks` explicitly reports BOTH the offline **Research LR+LGBM Ensemble** (`ROC-AUC 0.7661`, `Brier 0.0835`, 10-bin `ECE = 0.0179`) and the lightweight **Deployed 18-Feature Logistic Regression (`C=0.05`) Service Engine** (`ROC-AUC 0.7163`, `Brier 0.0849`, `ECE = 0.0113`) used for deterministic sub-millisecond live inference. All 8 non-empty calibration bins (including `[0.2–0.3]`, `n=3`) reconcile to exact **`30,488 / 30,488`** predictions, with explicit caution on the **`212`** sparse `< 50%` predictions across 3 bins (`20–30%`: pred `28.8%` vs emp `33.3%`, `n=3`; `30–40%`: pred `35.7%` vs emp `65.0%`, `n=20`; `40–50%`: pred `46.2%` vs emp `71.4%`, `n=189`).
 
 ---
 

@@ -31,7 +31,7 @@ flowchart LR
     B1 & B2 & B3 & B4 --> C["Adversarial AI Audit Gate\n(Leakage, FDR, Confounders, Single-Source Check)"]
     C -->|"KILL / PRUNE"| D["Rejected Features\n(Naive Draft, Single-Champ Macro)"]
     C -->|"ARCHITECTURE LOCK"| E["JetBrains Production Workflow\nPyCharm (FastAPI + Engine)\nWebStorm (React + TS 6-Tab UI)"]
-    E --> F["Live Dual-Mode Delivery\nLocal Full GRID + GitHub Pages Snapshot (156 KB)"]
+    E --> F["Live Dual-Mode Delivery\nLocal Full GRID + GitHub Pages Snapshot (163 KB)"]
 ```
 
 ### How the Workflow Operated Day-to-Day
@@ -56,7 +56,7 @@ The single biggest return on our AI-assisted workflow was **not** boilerplate sp
 ### Trap #2: The 2026 Riot "First Selection" Regime Shift (`0.0% → 53.4%` Red First Pick)
 - **What almost went wrong**: Every legacy League of Legends draft tool hard-codes *"Blue Side = First Pick"*. During exploratory checks on 2026 GRID `draftActions`, our agent noticed the pick order did not match side colors.
 - **The empirical discovery**: Under Riot's 2026 **First Selection** ruleset, **Red Side First Pick jumped from `0.0%` in 2025 to `53.4%` in 2026**, decoupling side advantage (**Blue Side WR `55.2%`**) from pick-order advantage (**First Pick WR `50.9%`**).
-- **How our AI workflow fixed it**: We refactored the entire 20-step `DRAFT_TEMPLATE_20` engine (`P` = First-Pick actor, `S` = Second-Pick actor) to treat `my_is_blue` and `blue_has_first_pick` as independent variables, and surfaced an interactive **2026 First Selection Toggle** directly inside the `Draft room`.
+- **How our AI workflow fixed it**: We refactored the entire 20-step `DRAFT_TEMPLATE_20` engine (`P` = First-Pick actor, `S` = Second-Pick actor) to treat `my_is_blue` and `blue_has_first_pick` as independent variables, and surfaced the **Recorded first pick indicator (decoupled side & pick order in 2026 live mode)** directly inside the `Draft room`.
 
 ### Trap #3: The Patch 15.9 Void Grubs Confounder (`6 → 3` Max Grubs)
 - **What almost went wrong**: Early `.zst` macro models used raw average Void Grubs per game as a team strength signal. Our macro audit agent spotted a sudden step-function drop across every league mid-2025 — Riot's Patch 15.9 reduced maximum Void Grubs spawns from **6 to 3**. Unnormalized raw counts silently penalized 2026 teams against 2025 baselines!
@@ -75,7 +75,7 @@ The single biggest return on our AI-assisted workflow was **not** boilerplate sp
   2. Early research prototypes printed slightly different survival percentages (e.g., an exploratory LR-only run vs the production ensemble) and initially showed the historical outcome (`Aurora` vs `Corki`) on the main practice screen — spoiling the coach's decision drill.
 - **How our AI workflow fixed it**:
   - Inspired architecturally by *Drafting for the Players* (Segan, Pysher & Lipson, Nov 2026) on Dual Player-Aware modeling, we pruned Naive Draft completely and kept only regularized **Elo + Player-Aware Mastery/Comfort + Patch-15.9 Normalized `.zst` Macro** (hyperparameters tuned strictly on 2025-only 5-fold series-grouped CV: `AUC 0.7009`, `LogLoss 0.6279`).
-  - We enforced a **Single-Source-of-Truth architecture**: every number in the `Draft room`, `Review` screen, and `demoSnapshot.json` (`156 KB`) comes directly from `FearlessCommandEngine` (e.g., Cloud9 Finals `2796222` G4 `seq 9`: **Aurora `97.4%` survival / `2.6%` loss risk `DELAYABLE`** vs **Corki `90.4%` survival / `9.6%` loss risk `CONTESTED`**).
+  - We enforced a **Single-Source-of-Truth architecture**: every number in the `Draft room`, `Review` screen, and `demoSnapshot.json` (`163 KB`) comes directly from `FearlessCommandEngine` (e.g., Cloud9 Finals `2796222` G4 `seq 9`: **Aurora `97.4%` survival / `2.6%` loss risk `DELAYABLE`** vs **Corki `90.4%` survival / `9.6%` loss risk `CONTESTED`**).
   - We introduced a **zero-spoiler decision gate**: the `Draft room` hides what Cloud9 historically picked until the coach clicks **Lock Decision**, at which point the `Review` tab unlocks the recorded turn sequence (`seq 9–12`) alongside the model-estimated counterfactual.
 
 ---

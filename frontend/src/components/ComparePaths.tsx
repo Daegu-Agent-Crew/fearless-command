@@ -114,6 +114,16 @@ export const ComparePaths: React.FC<Props> = ({
     analysis.recommendations.find((r) => r.champion === pickB.champion)?.my_player ??
     '';
   const oppPlayerForA = presetDetail.opp_team.roster_names[pickA.role] ?? oppDisplayName;
+  const oppTakeB = activeBranch.branch_b_opp_take ?? null;
+  const pathBOppChamp = oppTakeB?.champion || pickA.champion;
+  const pathBOppRole = oppTakeB?.role || pickA.role;
+  const pathBOppPlayer =
+    oppTakeB?.player ||
+    (pathBOppRole ? presetDetail.opp_team.roster_names[pathBOppRole] : undefined) ||
+    oppPlayerForA;
+  const pathBOppSuffix = (oppTakeB ? oppTakeB.taken_branch_a : true)
+    ? '(taken)'
+    : '(open-role counter)';
 
   const delta = activeBranch.delta_bo5_ev;
   const isPositive = delta >= 0;
@@ -388,14 +398,14 @@ export const ComparePaths: React.FC<Props> = ({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#0B0F17] border border-amber-500/35">
-                    <ChampPortrait name={pickA.champion} size="sm" />
+                    <ChampPortrait name={pathBOppChamp} size="sm" />
                     <div className="min-w-0">
                       <div className="text-sm font-bold text-slate-100 truncate">
-                        {pickA.champion}
+                        {pathBOppChamp}
                       </div>
                       <div className="text-[11px] text-amber-300/90 truncate">
-                        {pickA.role ? `${pickA.role} · ` : ''}
-                        {oppPlayerForA} (taken)
+                        {pathBOppRole ? `${pathBOppRole} · ` : ''}
+                        {pathBOppPlayer} {pathBOppSuffix}
                       </div>
                     </div>
                   </div>
@@ -501,8 +511,9 @@ export const ComparePaths: React.FC<Props> = ({
           <div className="lg:col-span-4 lg:border-l lg:border-[#243044] lg:pl-5 space-y-1">
             <div className="text-xs font-bold text-slate-200">What changes?</div>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Path A denies {pickA.champion}. Path B secures {roleDisplayName(pickB.role)} and lets{' '}
-              {oppDisplayName} take {pickA.champion}.
+              {oppTakeB && !oppTakeB.taken_branch_a
+                ? `Path A secures ${pickA.champion} (${pickA.role}). Path B picks ${pickB.champion} while ${oppDisplayName} takes ${oppTakeB.champion} (${oppTakeB.role}) since ${oppDisplayName}'s ${pickA.role} slot is already filled.`
+                : `Path A denies ${pickA.champion}. Path B secures ${roleDisplayName(pickB.role)} and lets ${oppDisplayName} take ${pickA.champion}.`}
             </p>
           </div>
         </div>

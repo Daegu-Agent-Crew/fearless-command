@@ -273,6 +273,9 @@ export const CommandRoom: React.FC<Props> = ({
 
     if (isTopPick) {
       if (revisit && revisit.champion.toLowerCase() !== topRec.champion.toLowerCase()) {
+        if (topRec.p_lost > revisit.p_lost) {
+          return `If you wait, ${oppDisplayName} is more likely to take ${topRec.champion} (${topRec.p_lost.toFixed(1)}%) than ${revisit.champion} (${revisit.p_lost.toFixed(1)}%). Take ${topRec.champion} first and revisit ${revisit.champion} (${revisit.p_survive.toFixed(1)}% open).`;
+        }
         return `${oppDisplayName} ${oppTurnPhrase}. Take ${topRec.champion} first and revisit ${revisit.champion}, who has a ${revisit.p_survive.toFixed(1)}% chance to stay open.`;
       }
       return `${oppDisplayName} ${oppTurnPhrase} before your next turn. ${topRec.champion} carries a ${topRec.p_lost.toFixed(1)}% risk if delayed and leads projected series win chance at ${topRec.est_bo5_ev.toFixed(1)}%.`;

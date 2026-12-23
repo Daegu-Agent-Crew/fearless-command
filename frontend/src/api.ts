@@ -19,7 +19,12 @@ export async function checkBackendHealth(): Promise<'live' | 'demo'> {
   if (liveApiAvailable !== null) return liveApiAvailable ? 'live' : 'demo';
   try {
     const res = await fetch('/api/health', { signal: AbortSignal.timeout(20000) });
-    liveApiAvailable = res.ok;
+    if (res.ok) {
+      const data = await res.json().catch(() => null);
+      liveApiAvailable = data?.mode === 'local_full_grid';
+    } else {
+      liveApiAvailable = false;
+    }
   } catch {
     liveApiAvailable = false;
   }
@@ -89,16 +94,30 @@ export async function analyzeDraftLive(payload: {
   revisit_champion?: string | null;
   cutoff_date?: string | null;
   n_rollouts?: number;
-}): Promise<DraftAnalysis | null> {
-  if (await checkBackendHealth() === 'live') {
-    const res = await fetch('/api/draft/analyze', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) return res.json();
+}): Promise<DraftAnalysis> {
+  if (await checkBackendHealth() !== 'live') {
+    throw new Error(
+      'Live simulation requires local GRID cache (python backend/build_cache.py). Showing saved analysis.',
+    );
   }
-  return null;
+  const res = await fetch('/api/draft/analyze', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    let detail = '';
+    try {
+      const errBody = await res.json();
+      if (typeof errBody?.detail === 'string') {
+        detail = errBody.detail;
+      }
+    } catch {
+      // Ignore non-JSON error responses
+    }
+    throw new Error(detail || 'Live simulation requires local GRID cache mode.');
+  }
+  return res.json();
 }
 
 export async function fetchAudit(): Promise<AuditSummary> {

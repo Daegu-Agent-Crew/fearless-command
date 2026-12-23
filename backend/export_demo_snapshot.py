@@ -78,8 +78,22 @@ def _verify_snapshot(snapshot: dict) -> None:
             assert nmo["champion"] not in unavail, (
                 f"next_my_option {nmo['champion']} already unavailable in {pid} {br['id']}"
             )
+            bbt = br.get("branch_b_opp_take")
+            assert bbt is not None, f"Missing branch_b_opp_take on branch {br['id']} in {pid}"
+            assert bbt["role"] not in detail["opp_picks_map"], (
+                f"branch_b_opp_take role {bbt['role']} already taken in opp_picks_map {detail['opp_picks_map']} ({pid} {br['id']})"
+            )
+            assert bbt["champion"] not in unavail, (
+                f"branch_b_opp_take champion {bbt['champion']} is unavailable ({pid} {br['id']})"
+            )
+            assert isinstance(bbt.get("taken_branch_a"), bool), (
+                f"branch_b_opp_take.taken_branch_a must be bool ({pid} {br['id']})"
+            )
 
         # 4. Bug 02: review_sequence what_was_at_risk has model_top_pick == recommendations[0] and matches table identically
+        prs = detail["review_sequence"]["post_review_summary"]
+        assert top_rec["champion"] in prs, f"post_review_summary missing Model #1 {top_rec['champion']} in {pid}: {prs}"
+        assert "#1 Bo5 EV" not in prs, f"Forbidden '#1 Bo5 EV' wording in post_review_summary for {pid}: {prs}"
         war = detail["review_sequence"]["what_was_at_risk"]
         assert war["model_top_pick"]["champion"] == top_rec["champion"], (
             f"Bug 02 violation in {pid}: model_top_pick {war['model_top_pick']['champion']} != Model #1 {top_rec['champion']}"

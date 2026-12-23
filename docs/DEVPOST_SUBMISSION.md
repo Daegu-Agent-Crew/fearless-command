@@ -37,12 +37,12 @@ We built **FEARLESS COMMAND** so coaches can see **value × urgency × opponent 
 
 ### What It Does
 
-**FEARLESS COMMAND** is a 6-screen tactical Fearless Draft workbench built for **Cloud9 Kia** coaching staff, supporting both **Local Full GRID Mode** (live FastAPI + causal engine) and **Public Demo Snapshot Mode** (156 KB aggregated static snapshot, zero raw GRID files):
+**FEARLESS COMMAND** is a 6-screen tactical Fearless Draft workbench built for **Cloud9 Kia** coaching staff, supporting both **Local Full GRID Mode** (live FastAPI + causal engine) and **Public Demo Snapshot Mode** (163 KB aggregated static snapshot, zero raw GRID files):
 
 1. **Series desk** — Launch verified Cloud9 Kia Bo5 Time-Machine decision scenarios (Series `2796222` Finals G4, `2796218` Playoffs G5 validation case, `2825047` Playoffs G5 vs 100T) with strict pre-series temporal cutoffs so the model knows zero future data.
 2. **Scouting** — Inspect 5-role opponent pools under current Fearless locks, Patch 15.9-normalized `.zst` macro profiles, and **Support/Bot Fearless Risk Signals** (explicitly scoped to the empirically verified Support comfort-cliff correlation: `-1,440G` overall `p = 0.0025`, `-1,848G` in Games 3–5 `p = 0.034`).
 3. **Draft room** — Real-time 20-step Fearless draft workspace featuring:
-   - **2026 First Selection Toggle** (independent `Blue/Red Side` and `First Pick` order).
+   - **Recorded first pick indicator (decoupled side & pick order in 2026 live mode)**.
    - **Pick Survival Probability & Urgency Badges** (`LOCK NOW`, `CONTESTED`, `DELAYABLE`) alongside **Delay Risk Decomposition (`P(Lost) × Loss if Lost`)**.
    - **Zero-Spoiler Decision Drill** — coaches preview candidates and lock their own call before seeing what historically happened.
    - **Compare Paths (Interactive CRN Branching)** — inspect 3 concrete opponent response branches (`Comfort Core`, `Deny Target`, `Alt Fallback`) powered by **Common Random Numbers (CRN)** paired Bo5 simulation (`55x–555x` variance reduction, `< 5 ms` interactive branch refresh; `< 280 ms` for full 10,000-rollout audits).
@@ -72,10 +72,10 @@ Because **93.8%** of raw GRID lobby player slots were scrambled, we built a stri
 
 - **Pick Survival Probability (Research Ensemble `ROC-AUC 0.7661`, `+0.1892*`; Deployed 18-Feature Service LR `ROC-AUC 0.7163`, `ECE 0.0113`)**  
   Evaluated across **30,488 uncensored 2026 OOS turns (202 series)** — with all 8 non-empty calibration bins (including `[0.2–0.3]`, `n=3`) summing to exact `30,488 / 30,488` inside `Model checks`: predicts `P(champion C survives until our next pick turn)` using exact Bayesian open-role posteriors, 40-game rolling player pools, 20-step `draftActions` turn geometry, and 2026 First Selection state.
-  - Round 1 (`seq 7, 9`, `n=12,474`): AUC `0.7486` (`+0.1506`)
-  - Cross-Phase (`seq 11, 12`, `n=11,687`): AUC `0.7414` (`+0.1834`)
-  - Round 2 (`seq 17`, `n=6,327`): AUC `0.8290` (`+0.2487`)
-  - Deep Fearless Games 3–5 (`n=7,235`): AUC `0.7662` (`+0.1844`)
+  - Round 1 (`seq 7, 9`, `n=12,474`): AUC `0.7485` (`+0.1502`)
+  - Cross-Phase (`seq 11, 12`, `n=11,687`): AUC `0.7410` (`+0.1830`)
+  - Round 2 (`seq 17`, `n=6,327`): AUC `0.8280` (`+0.2477`)
+  - Deep Fearless Games 3–5 (`n=7,235`): AUC `0.7661` (`+0.1847`)
   - Research Ensemble: Brier `0.0835`, 10-bin `ECE = 0.0179` | Deployed 18-Feature Service LR (`C=0.05`): Brier `0.0849`, 10-bin `ECE = 0.0113`.
 
 - **Pruned Win-Probability & Series Engine (Architectural Inspiration: Dual Player-Aware Modeling)**  
@@ -105,7 +105,7 @@ Because **93.8%** of raw GRID lobby player slots were scrambled, we built a stri
 We deliberately exposed every limitation inside the app's **Model checks** tab rather than hiding edge cases:
 
 1. **CRN 95% CIs Measure Simulation Precision, Not Total World Uncertainty** — Paired CRN confidence intervals quantify Monte Carlo noise *under model assumptions*, not structural or unmodeled stage-day uncertainty.
-2. **Low-Tail Survival Calibration Caution (`< 50%`, `n = 198`)** — While overall 10-bin `ECE = 0.0165` across 30,488 predictions (`80–100%` bins align within `0.1%`), predictions below `50%` (`198` sparse cases: `30–40%` pred `35.8%` vs emp `61.9%`, `n=21`; `40–50%` pred `46.3%` vs emp `69.5%`, `n=177`) require caution and are flagged explicitly in `Model checks`.
+2. **Low-Tail Survival Calibration Caution (`< 50%`, `n = 212`)** — While overall 10-bin `ECE = 0.0179` across 30,488 predictions (`80–100%` bins align within `0.3%`), predictions below `50%` (`212` sparse cases across 3 bins: `20–30%` pred `28.8%` vs emp `33.3%`, `n=3`; `30–40%` pred `35.7%` vs emp `65.0%`, `n=20`; `40–50%` pred `46.2%` vs emp `71.4%`, `n=189`) require caution and are flagged explicitly in `Model checks`.
 3. **Cutting Non-Replicable Single-Champion Macro Claims** — Single-champion macro disruption tests failed Benjamini-Hochberg FDR (`0 / 1,148` at `q < 0.10`, split-half `r ≈ 0`) and were removed entirely. Support (`SUP`) within-team comfort-cliff findings (`-1,440G` `p = 0.0025`, G3–5 `-1,848G` `p = 0.034`) are presented strictly as **correlational risk signals**, never causal claims.
 4. **Iterative Pruning Transparency** — 2026 OOS metrics reflect iterative feature pruning (removing Naive Draft); all hyperparameter tuning remained locked strictly to 2025-only 5-fold series-grouped CV (`AUC 0.7009`, `LogLoss 0.6279`).
 5. **Patch 15.9 Void Grubs Confounder & 2026 First Selection** — Discovering and correcting both mid-dataset rule changes prevented major silent regressions across 2025→2026 generalization.
@@ -115,7 +115,7 @@ We deliberately exposed every limitation inside the app's **Model checks** tab r
 
 ### Accomplishments That We're Proud Of
 
-- Turning **Pick Survival Probability (`AUC 0.7665`, `+0.1895*`)** and **Delay Risk (`P(Lost) × Loss if Lost`)** into an intuitive 30-second coaching workflow rather than another raw win-rate table.
+- Turning **Pick Survival Probability (Research Ensemble `AUC 0.7661`, `+0.1892*`; Deployed 18-Feature Service LR `AUC 0.7163`, `ECE 0.0113`)** and **Delay Risk (`P(Lost) × Loss if Lost`)** into an intuitive 30-second coaching workflow rather than another raw win-rate table.
 - Validating Cloud9 Kia's real `2796218` G5 `Sejuani` lock (`+2.48%` Bo5 EV) while cleanly illustrating the counterfactual opportunity in the `2796222` Finals G4 (`Corki` `90.4%` vs `Aurora` `97.4%`).
 - Building a **zero-spoiler** practice loop (`Draft room` → `Review`) alongside an interactive CRN branching tree (`Compare Paths`) that runs in milliseconds.
 - Enforcing real statistical rigor — catching 5 major traps via our multi-agent AI audit workflow (documented in `AI_SHOWCASE.md`).
@@ -149,7 +149,7 @@ In Hard Fearless Draft (up to 40 champions locked by Game 5) under Riot's 2026 F
 "Which champion can we NOT afford to pass before our next pick turn?"
 
 FEARLESS COMMAND combines:
-• Pick Survival Probability (30,488 2026 OOS turns, ROC-AUC 0.7665, +0.1895 vs Meta, ECE = 0.0165)
+• Pick Survival Probability (30,488 2026 OOS turns, Research Ensemble ROC-AUC 0.7661, +0.1892 vs Meta, ECE = 0.0179; Deployed 18-feat Service LR ROC-AUC 0.7163, ECE = 0.0113)
 • Delay Risk Decomposition (P(Lost) × Loss if Lost)
 • Interactive CRN Paired Bo5 Opponent-Response Branching (55x–555x variance reduction)
 • Strict Zero-Leakage Pruned Win-Prob Engine (Elo + Player-Aware + Patch 15.9 Normalized .zst Macro; G3–G5 AUC 0.6580, Post-G1 Draft Series Acc 76.87%)

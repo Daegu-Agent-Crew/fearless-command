@@ -17,6 +17,12 @@ interface Props {
   onGoToDraft: () => void;
 }
 
+const formatDelayRisk = (v: number | null | undefined) =>
+  typeof v === 'number' && Number.isFinite(v) ? `Delay risk ${v.toFixed(2)} pp` : 'Delay risk N/A';
+
+const formatPct = (v: number | null | undefined) =>
+  typeof v === 'number' && Number.isFinite(v) ? `${v.toFixed(1)}%` : 'N/A';
+
 export const ReviewScreen: React.FC<Props> = ({
   presetDetail,
   practicePick,
@@ -101,7 +107,7 @@ export const ReviewScreen: React.FC<Props> = ({
       items.push({
         item: modelTop,
         badges,
-        subtitle: `Model Rank #1 · ${modelTop.p_survive.toFixed(1)}% chance to stay open`,
+        subtitle: `Model Rank #1 · ${formatPct(modelTop.p_survive)} chance to stay open · ${formatDelayRisk(modelTop.delay_risk_ev)}`,
       });
     } else {
       if (modelTop) {
@@ -122,7 +128,7 @@ export const ReviewScreen: React.FC<Props> = ({
         items.push({
           item: modelTop,
           badges,
-          subtitle: `Rank #1 · ${modelTop.p_survive.toFixed(1)}% survival · Delay risk ${modelTop.delay_risk_ev.toFixed(2)} pp`,
+          subtitle: `Rank #1 · ${formatPct(modelTop.p_survive)} survival · ${formatDelayRisk(modelTop.delay_risk_ev)}`,
         });
       }
 
@@ -150,7 +156,7 @@ export const ReviewScreen: React.FC<Props> = ({
         items.push({
           item: actualPick,
           badges,
-          subtitle: `${rankLabel} · ${actualPick.p_survive.toFixed(1)}% survival · Delay risk ${actualPick.delay_risk_ev.toFixed(2)} pp`,
+          subtitle: `${rankLabel} · ${formatPct(actualPick.p_survive)} survival · ${formatDelayRisk(actualPick.delay_risk_ev)}`,
         });
       }
     }
@@ -179,10 +185,10 @@ export const ReviewScreen: React.FC<Props> = ({
             p_survive: 0,
             p_lost: 0,
             urgency: 'DELAYABLE',
-            delay_risk_ev: 0,
-            loss_if_lost_ev: 0,
-            est_bo5_ev: 0,
-            est_game_wr: 0,
+            delay_risk_ev: null,
+            loss_if_lost_ev: null,
+            est_bo5_ev: null,
+            est_game_wr: null,
             model_rank: null,
           };
       const rankLabel =
@@ -200,8 +206,8 @@ export const ReviewScreen: React.FC<Props> = ({
           },
         ],
         subtitle: rec
-          ? `${rankLabel} · ${rec.p_survive.toFixed(1)}% survival · Delay risk ${rec.delay_risk_ev.toFixed(2)} pp`
-          : 'Unobserved counterfactual practice choice',
+          ? `${rankLabel} · ${formatPct(rec.p_survive)} survival · ${formatDelayRisk(rec.delay_risk_ev)}`
+          : `Unobserved counterfactual practice choice · ${formatDelayRisk(practiceItem.delay_risk_ev)}`,
       });
     }
 
@@ -551,7 +557,7 @@ export const ReviewScreen: React.FC<Props> = ({
                       <div className="flex items-center gap-3 ml-auto">
                         <div className="text-right tabular-nums">
                           <div className="text-base font-extrabold text-slate-100">
-                            {item.p_lost.toFixed(1)}%
+                            {formatPct(item.p_lost)}
                           </div>
                           <div className="text-[10px] text-slate-500">
                             loss risk

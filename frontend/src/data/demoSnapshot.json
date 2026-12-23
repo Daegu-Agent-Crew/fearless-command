@@ -473,7 +473,7 @@
       "opp_wins": 1,
       "practice_prompt": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
       "headline": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
-      "post_review_summary": "Recorded draft · Cloud9 selected Aurora at R2 and FlyQuest took Corki + Nautilus on the next turn.",
+      "post_review_summary": "Recorded draft · Cloud9 took Aurora at R2 and FlyQuest answered with Corki + Nautilus, while the model's top priority pick was Corki.",
       "featured_champ": "Corki",
       "revisit_champion": "K'Sante",
       "actual_c9_pick": "Aurora",
@@ -491,7 +491,7 @@
       "opp_wins": 2,
       "practice_prompt": "40 champions locked in Game 5 decider vs FlyQuest. Which contested carry or jungler must be locked now?",
       "headline": "40 champions locked in Game 5 decider vs FlyQuest. Which contested carry or jungler must be locked now?",
-      "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model's #1 Bo5 EV pick was Hwei.",
+      "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model's top priority pick was Hwei.",
       "featured_champ": "Hwei",
       "revisit_champion": "Zyra",
       "actual_c9_pick": "Sejuani",
@@ -509,7 +509,7 @@
       "opp_wins": 2,
       "practice_prompt": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
       "headline": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
-      "post_review_summary": "Recorded draft · Cloud9 selected Leona at R2 and 100 Thieves took Yone + Gwen on the next turn.",
+      "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model's top priority pick was Yone.",
       "featured_champ": "Yone",
       "revisit_champion": "Camille",
       "actual_c9_pick": "Leona",
@@ -530,7 +530,7 @@
         "opp_wins": 1,
         "practice_prompt": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
         "headline": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
-        "post_review_summary": "Recorded draft · Cloud9 selected Aurora at R2 and FlyQuest took Corki + Nautilus on the next turn.",
+        "post_review_summary": "Recorded draft · Cloud9 took Aurora at R2 and FlyQuest answered with Corki + Nautilus, while the model's top priority pick was Corki.",
         "featured_champ": "Corki",
         "revisit_champion": "K'Sante",
         "actual_c9_pick": "Aurora",
@@ -766,7 +766,7 @@
         }
       ],
       "review_sequence": {
-        "post_review_summary": "Recorded draft · Cloud9 selected Aurora at R2 and FlyQuest took Corki + Nautilus on the next turn.",
+        "post_review_summary": "Recorded draft · Cloud9 took Aurora at R2 and FlyQuest answered with Corki + Nautilus, while the model's top priority pick was Corki.",
         "turns": [
           {
             "seq": 9,
@@ -986,7 +986,7 @@
               1.95
             ],
             "crn_paired_se": 0.177,
-            "runtime_ms": 1.68,
+            "runtime_ms": 1.95,
             "my_player": "Zven",
             "my_games": 4,
             "my_bayesian_wr": 60.2,
@@ -1011,7 +1011,7 @@
               1.28
             ],
             "crn_paired_se": 0.141,
-            "runtime_ms": 1.64,
+            "runtime_ms": 1.97,
             "my_player": "Thanatos",
             "my_games": 1,
             "my_bayesian_wr": 59.8,
@@ -1036,7 +1036,7 @@
               1.81
             ],
             "crn_paired_se": 0.171,
-            "runtime_ms": 1.64,
+            "runtime_ms": 2.09,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 48.6,
@@ -1061,7 +1061,7 @@
               0.51
             ],
             "crn_paired_se": 0.117,
-            "runtime_ms": 1.87,
+            "runtime_ms": 2.07,
             "my_player": "Zven",
             "my_games": 2,
             "my_bayesian_wr": 69.6,
@@ -1086,7 +1086,7 @@
               3.37
             ],
             "crn_paired_se": 0.237,
-            "runtime_ms": 1.67,
+            "runtime_ms": 2.12,
             "my_player": "Loki",
             "my_games": 2,
             "my_bayesian_wr": 69.4,
@@ -1111,7 +1111,7 @@
               0.02
             ],
             "crn_paired_se": 0.02,
-            "runtime_ms": 1.65,
+            "runtime_ms": 2.02,
             "my_player": "Vulcan",
             "my_games": 3,
             "my_bayesian_wr": 38.1,
@@ -1136,7 +1136,7 @@
               1.52
             ],
             "crn_paired_se": 0.155,
-            "runtime_ms": 2.18,
+            "runtime_ms": 2.06,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 78.8,
@@ -1161,7 +1161,7 @@
               -0.0
             ],
             "crn_paired_se": 0.04,
-            "runtime_ms": 1.81,
+            "runtime_ms": 2.02,
             "my_player": "Vulcan",
             "my_games": 3,
             "my_bayesian_wr": 70.3,
@@ -1186,7 +1186,7 @@
               0.62
             ],
             "crn_paired_se": 0.094,
-            "runtime_ms": 2.45,
+            "runtime_ms": 1.92,
             "my_player": "Vulcan",
             "my_games": 3,
             "my_bayesian_wr": 75.7,
@@ -1211,7 +1211,7 @@
               2.26
             ],
             "crn_paired_se": 0.192,
-            "runtime_ms": 1.66,
+            "runtime_ms": 2.04,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 66.1,
@@ -1236,7 +1236,7 @@
               0.02
             ],
             "crn_paired_se": 0.028,
-            "runtime_ms": 1.94,
+            "runtime_ms": 1.95,
             "my_player": "Zven",
             "my_games": 4,
             "my_bayesian_wr": 65.3,
@@ -1261,7 +1261,7 @@
               -0.39
             ],
             "crn_paired_se": 0.109,
-            "runtime_ms": 1.82,
+            "runtime_ms": 2.57,
             "my_player": "Loki",
             "my_games": 4,
             "my_bayesian_wr": 77.1,
@@ -1282,6 +1282,12 @@
             ],
             "branch_a_pick": "Corki (BOT)",
             "branch_b_pick": "K'Sante (TOP)",
+            "branch_b_opp_take": {
+              "champion": "Corki",
+              "role": "BOT",
+              "player": "Massu",
+              "taken_branch_a": true
+            },
             "branch_a_bo5_ev": 64.48,
             "branch_b_bo5_ev": 63.78,
             "delta_bo5_ev": 0.7,
@@ -1291,7 +1297,7 @@
             ],
             "crn_paired_se": 0.118,
             "vrf": 66.2,
-            "runtime_ms": 1.63,
+            "runtime_ms": 1.84,
             "next_my_option": {
               "champion": "Jayce",
               "role": "TOP",
@@ -1309,6 +1315,12 @@
             ],
             "branch_a_pick": "Corki (BOT)",
             "branch_b_pick": "K'Sante (TOP)",
+            "branch_b_opp_take": {
+              "champion": "Corki",
+              "role": "BOT",
+              "player": "Massu",
+              "taken_branch_a": true
+            },
             "branch_a_bo5_ev": 66.54,
             "branch_b_bo5_ev": 65.78,
             "delta_bo5_ev": 0.76,
@@ -1318,7 +1330,7 @@
             ],
             "crn_paired_se": 0.123,
             "vrf": 59.4,
-            "runtime_ms": 1.73,
+            "runtime_ms": 1.78,
             "next_my_option": {
               "champion": "Jayce",
               "role": "TOP",
@@ -1336,6 +1348,12 @@
             ],
             "branch_a_pick": "Corki (BOT)",
             "branch_b_pick": "K'Sante (TOP)",
+            "branch_b_opp_take": {
+              "champion": "Corki",
+              "role": "BOT",
+              "player": "Massu",
+              "taken_branch_a": true
+            },
             "branch_a_bo5_ev": 66.92,
             "branch_b_bo5_ev": 66.36,
             "delta_bo5_ev": 0.56,
@@ -1345,7 +1363,7 @@
             ],
             "crn_paired_se": 0.106,
             "vrf": 79.8,
-            "runtime_ms": 1.8,
+            "runtime_ms": 1.97,
             "next_my_option": {
               "champion": "K'Sante",
               "role": "TOP",
@@ -1355,7 +1373,7 @@
             }
           }
         ],
-        "branches_runtime_ms": 5.46,
+        "branches_runtime_ms": 5.92,
         "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
       },
       "scouting": {
@@ -2145,7 +2163,7 @@
         "opp_wins": 2,
         "practice_prompt": "40 champions locked in Game 5 decider vs FlyQuest. Which contested carry or jungler must be locked now?",
         "headline": "40 champions locked in Game 5 decider vs FlyQuest. Which contested carry or jungler must be locked now?",
-        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model's #1 Bo5 EV pick was Hwei.",
+        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model's top priority pick was Hwei.",
         "featured_champ": "Hwei",
         "revisit_champion": "Zyra",
         "actual_c9_pick": "Sejuani",
@@ -2423,7 +2441,7 @@
         }
       ],
       "review_sequence": {
-        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model's #1 Bo5 EV pick was Hwei.",
+        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model's top priority pick was Hwei.",
         "turns": [
           {
             "seq": 9,
@@ -2643,7 +2661,7 @@
               2.41
             ],
             "crn_paired_se": 0.199,
-            "runtime_ms": 1.1,
+            "runtime_ms": 1.0,
             "my_player": "Loki",
             "my_games": 2,
             "my_bayesian_wr": 69.4,
@@ -2668,7 +2686,7 @@
               1.48
             ],
             "crn_paired_se": 0.153,
-            "runtime_ms": 1.03,
+            "runtime_ms": 1.06,
             "my_player": "Zven",
             "my_games": 2,
             "my_bayesian_wr": 68.7,
@@ -2693,7 +2711,7 @@
               1.97
             ],
             "crn_paired_se": 0.179,
-            "runtime_ms": 1.06,
+            "runtime_ms": 1.09,
             "my_player": "Zven",
             "my_games": 1,
             "my_bayesian_wr": 67.1,
@@ -2718,7 +2736,7 @@
               1.7
             ],
             "crn_paired_se": 0.165,
-            "runtime_ms": 1.08,
+            "runtime_ms": 1.07,
             "my_player": "Loki",
             "my_games": 0,
             "my_bayesian_wr": 39.7,
@@ -2743,7 +2761,7 @@
               1.79
             ],
             "crn_paired_se": 0.17,
-            "runtime_ms": 1.09,
+            "runtime_ms": 1.0,
             "my_player": "Zven",
             "my_games": 2,
             "my_bayesian_wr": 70.0,
@@ -2768,7 +2786,7 @@
               1.41
             ],
             "crn_paired_se": 0.149,
-            "runtime_ms": 1.22,
+            "runtime_ms": 1.29,
             "my_player": "Blaber",
             "my_games": 7,
             "my_bayesian_wr": 54.1,
@@ -2793,7 +2811,7 @@
               0.84
             ],
             "crn_paired_se": 0.111,
-            "runtime_ms": 1.04,
+            "runtime_ms": 1.1,
             "my_player": "Loki",
             "my_games": 2,
             "my_bayesian_wr": 28.6,
@@ -2818,7 +2836,7 @@
               0.02
             ],
             "crn_paired_se": 0.028,
-            "runtime_ms": 1.04,
+            "runtime_ms": 1.06,
             "my_player": "Loki",
             "my_games": 4,
             "my_bayesian_wr": 76.6,
@@ -2843,7 +2861,7 @@
               -0.02
             ],
             "crn_paired_se": 0.049,
-            "runtime_ms": 1.04,
+            "runtime_ms": 1.13,
             "my_player": "Blaber",
             "my_games": 1,
             "my_bayesian_wr": 60.7,
@@ -2868,7 +2886,7 @@
               -0.12
             ],
             "crn_paired_se": 0.072,
-            "runtime_ms": 1.01,
+            "runtime_ms": 1.09,
             "my_player": "Blaber",
             "my_games": 1,
             "my_bayesian_wr": 32.5,
@@ -2893,7 +2911,7 @@
               1.25
             ],
             "crn_paired_se": 0.139,
-            "runtime_ms": 1.03,
+            "runtime_ms": 1.06,
             "my_player": "Zven",
             "my_games": 3,
             "my_bayesian_wr": 58.3,
@@ -2918,7 +2936,7 @@
               0.1
             ],
             "crn_paired_se": 0.028,
-            "runtime_ms": 1.05,
+            "runtime_ms": 1.04,
             "my_player": "Blaber",
             "my_games": 2,
             "my_bayesian_wr": 72.2,
@@ -2939,6 +2957,12 @@
             ],
             "branch_a_pick": "Hwei (MID)",
             "branch_b_pick": "Jhin (BOT)",
+            "branch_b_opp_take": {
+              "champion": "Hwei",
+              "role": "MID",
+              "player": "Quad",
+              "taken_branch_a": true
+            },
             "branch_a_bo5_ev": 30.88,
             "branch_b_bo5_ev": 31.32,
             "delta_bo5_ev": -0.44,
@@ -2948,7 +2972,7 @@
             ],
             "crn_paired_se": 0.094,
             "vrf": 97.8,
-            "runtime_ms": 1.02,
+            "runtime_ms": 1.3,
             "next_my_option": {
               "champion": "Zyra",
               "role": "JGL",
@@ -2966,6 +2990,12 @@
             ],
             "branch_a_pick": "Hwei (MID)",
             "branch_b_pick": "Jhin (BOT)",
+            "branch_b_opp_take": {
+              "champion": "Hwei",
+              "role": "MID",
+              "player": "Quad",
+              "taken_branch_a": true
+            },
             "branch_a_bo5_ev": 32.54,
             "branch_b_bo5_ev": 31.74,
             "delta_bo5_ev": 0.8,
@@ -2975,7 +3005,7 @@
             ],
             "crn_paired_se": 0.126,
             "vrf": 55.0,
-            "runtime_ms": 0.99,
+            "runtime_ms": 1.07,
             "next_my_option": {
               "champion": "Zyra",
               "role": "JGL",
@@ -2993,6 +3023,12 @@
             ],
             "branch_a_pick": "Hwei (MID)",
             "branch_b_pick": "Jhin (BOT)",
+            "branch_b_opp_take": {
+              "champion": "Hwei",
+              "role": "MID",
+              "player": "Quad",
+              "taken_branch_a": true
+            },
             "branch_a_bo5_ev": 32.64,
             "branch_b_bo5_ev": 32.08,
             "delta_bo5_ev": 0.56,
@@ -3002,7 +3038,7 @@
             ],
             "crn_paired_se": 0.106,
             "vrf": 78.6,
-            "runtime_ms": 0.95,
+            "runtime_ms": 1.17,
             "next_my_option": {
               "champion": "Zyra",
               "role": "JGL",
@@ -3012,7 +3048,7 @@
             }
           }
         ],
-        "branches_runtime_ms": 3.17,
+        "branches_runtime_ms": 3.75,
         "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
       },
       "scouting": {
@@ -3728,7 +3764,7 @@
         "opp_wins": 2,
         "practice_prompt": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
         "headline": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
-        "post_review_summary": "Recorded draft · Cloud9 selected Leona at R2 and 100 Thieves took Yone + Gwen on the next turn.",
+        "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model's top priority pick was Yone.",
         "featured_champ": "Yone",
         "revisit_champion": "Camille",
         "actual_c9_pick": "Leona",
@@ -4006,7 +4042,7 @@
         }
       ],
       "review_sequence": {
-        "post_review_summary": "Recorded draft · Cloud9 selected Leona at R2 and 100 Thieves took Yone + Gwen on the next turn.",
+        "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model's top priority pick was Yone.",
         "turns": [
           {
             "seq": 9,
@@ -4226,7 +4262,7 @@
               1.77
             ],
             "crn_paired_se": 0.168,
-            "runtime_ms": 1.07,
+            "runtime_ms": 1.21,
             "my_player": "Loki",
             "my_games": 7,
             "my_bayesian_wr": 67.3,
@@ -4251,7 +4287,7 @@
               1.84
             ],
             "crn_paired_se": 0.172,
-            "runtime_ms": 1.04,
+            "runtime_ms": 1.36,
             "my_player": "Zven",
             "my_games": 5,
             "my_bayesian_wr": 58.6,
@@ -4276,7 +4312,7 @@
               2.04
             ],
             "crn_paired_se": 0.182,
-            "runtime_ms": 1.03,
+            "runtime_ms": 1.39,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 76.4,
@@ -4301,7 +4337,7 @@
               1.09
             ],
             "crn_paired_se": 0.129,
-            "runtime_ms": 0.98,
+            "runtime_ms": 1.21,
             "my_player": "Zven",
             "my_games": 4,
             "my_bayesian_wr": 62.6,
@@ -4326,7 +4362,7 @@
               0.27
             ],
             "crn_paired_se": 0.057,
-            "runtime_ms": 1.29,
+            "runtime_ms": 1.54,
             "my_player": "Thanatos",
             "my_games": 5,
             "my_bayesian_wr": 56.8,
@@ -4351,7 +4387,7 @@
               1.02
             ],
             "crn_paired_se": 0.124,
-            "runtime_ms": 1.02,
+            "runtime_ms": 1.29,
             "my_player": "Zven",
             "my_games": 5,
             "my_bayesian_wr": 68.5,
@@ -4376,7 +4412,7 @@
               1.34
             ],
             "crn_paired_se": 0.145,
-            "runtime_ms": 1.01,
+            "runtime_ms": 1.23,
             "my_player": "Thanatos",
             "my_games": 3,
             "my_bayesian_wr": 40.1,
@@ -4401,7 +4437,7 @@
               1.02
             ],
             "crn_paired_se": 0.124,
-            "runtime_ms": 1.04,
+            "runtime_ms": 1.28,
             "my_player": "Vulcan",
             "my_games": 4,
             "my_bayesian_wr": 47.5,
@@ -4426,7 +4462,7 @@
               -0.37
             ],
             "crn_paired_se": 0.107,
-            "runtime_ms": 1.0,
+            "runtime_ms": 1.25,
             "my_player": "Loki",
             "my_games": 2,
             "my_bayesian_wr": 26.5,
@@ -4451,7 +4487,7 @@
               0.65
             ],
             "crn_paired_se": 0.096,
-            "runtime_ms": 1.01,
+            "runtime_ms": 1.38,
             "my_player": "Vulcan",
             "my_games": 2,
             "my_bayesian_wr": 68.5,
@@ -4476,7 +4512,7 @@
               -0.26
             ],
             "crn_paired_se": 0.094,
-            "runtime_ms": 1.05,
+            "runtime_ms": 1.49,
             "my_player": "Loki",
             "my_games": 4,
             "my_bayesian_wr": 48.4,
@@ -4501,7 +4537,7 @@
               -0.19
             ],
             "crn_paired_se": 0.085,
-            "runtime_ms": 0.98,
+            "runtime_ms": 1.24,
             "my_player": "Vulcan",
             "my_games": 2,
             "my_bayesian_wr": 22.5,
@@ -4522,6 +4558,12 @@
             ],
             "branch_a_pick": "Yone (MID)",
             "branch_b_pick": "Ziggs (BOT)",
+            "branch_b_opp_take": {
+              "champion": "Yone",
+              "role": "MID",
+              "player": "Quid",
+              "taken_branch_a": true
+            },
             "branch_a_bo5_ev": 66.46,
             "branch_b_bo5_ev": 66.14,
             "delta_bo5_ev": 0.32,
@@ -4531,7 +4573,7 @@
             ],
             "crn_paired_se": 0.08,
             "vrf": 140.1,
-            "runtime_ms": 0.99,
+            "runtime_ms": 1.11,
             "next_my_option": {
               "champion": "Camille",
               "role": "TOP",
@@ -4549,6 +4591,12 @@
             ],
             "branch_a_pick": "Yone (MID)",
             "branch_b_pick": "Ziggs (BOT)",
+            "branch_b_opp_take": {
+              "champion": "Yone",
+              "role": "MID",
+              "player": "Quid",
+              "taken_branch_a": true
+            },
             "branch_a_bo5_ev": 66.9,
             "branch_b_bo5_ev": 67.52,
             "delta_bo5_ev": -0.62,
@@ -4558,7 +4606,7 @@
             ],
             "crn_paired_se": 0.111,
             "vrf": 71.5,
-            "runtime_ms": 1.15,
+            "runtime_ms": 1.11,
             "next_my_option": {
               "champion": "Camille",
               "role": "TOP",
@@ -4576,6 +4624,12 @@
             ],
             "branch_a_pick": "Yone (MID)",
             "branch_b_pick": "Ziggs (BOT)",
+            "branch_b_opp_take": {
+              "champion": "Yone",
+              "role": "MID",
+              "player": "Quid",
+              "taken_branch_a": true
+            },
             "branch_a_bo5_ev": 66.78,
             "branch_b_bo5_ev": 66.86,
             "delta_bo5_ev": -0.08,
@@ -4585,7 +4639,7 @@
             ],
             "crn_paired_se": 0.04,
             "vrf": 554.6,
-            "runtime_ms": 0.99,
+            "runtime_ms": 1.12,
             "next_my_option": {
               "champion": "Camille",
               "role": "TOP",
@@ -4595,7 +4649,7 @@
             }
           }
         ],
-        "branches_runtime_ms": 3.32,
+        "branches_runtime_ms": 3.53,
         "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
       },
       "scouting": {

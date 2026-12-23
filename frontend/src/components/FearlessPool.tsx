@@ -77,6 +77,9 @@ export const FearlessPool: React.FC<Props> = ({
     };
   }, [presetDetail, activeChamp]);
 
+  const myAbbr = presetDetail.my_team.abbr || presetDetail.my_team.name;
+  const oppAbbr = presetDetail.opp_team.abbr || presetDetail.opp_team.name;
+
   const matchCount = useMemo(() => {
     if (!hasSearch) return 0;
     return presetDetail.locked_by_game.reduce(
@@ -87,6 +90,55 @@ export const FearlessPool: React.FC<Props> = ({
       0
     );
   }, [presetDetail.locked_by_game, hasSearch, trimmedQuery]);
+
+  const currentGameMatch = useMemo(() => {
+    if (!hasSearch || matchCount > 0) return null;
+    const oppPicked = Object.values(presetDetail.opp_picks_map).find((c) =>
+      c.toLowerCase().includes(trimmedQuery)
+    );
+    if (oppPicked) {
+      return {
+        badge: `Picked by ${oppAbbr} in G${gameNumber}`,
+        badgeClass: 'bg-amber-500/15 text-amber-300 border border-amber-500/35',
+        alertClass: 'border-amber-500/35 bg-amber-500/10 text-amber-200',
+        message: `${oppPicked} is not in prior-game locks, but is Already picked by ${oppAbbr} in Game ${gameNumber}.`,
+      };
+    }
+    const myPicked = Object.values(presetDetail.my_picks_map).find((c) =>
+      c.toLowerCase().includes(trimmedQuery)
+    );
+    if (myPicked) {
+      return {
+        badge: `Picked by ${myAbbr} in G${gameNumber}`,
+        badgeClass: 'bg-[#00AEEF]/15 text-sky-300 border border-[#00AEEF]/35',
+        alertClass: 'border-[#00AEEF]/35 bg-[#00AEEF]/10 text-sky-200',
+        message: `${myPicked} is not in prior-game locks, but is Already picked by ${myAbbr} in Game ${gameNumber}.`,
+      };
+    }
+    const banned = [...presetDetail.bans_my, ...presetDetail.bans_opp].find((c) =>
+      c.toLowerCase().includes(trimmedQuery)
+    );
+    if (banned) {
+      return {
+        badge: `Banned in G${gameNumber}`,
+        badgeClass: 'bg-rose-500/15 text-rose-300 border border-rose-500/35',
+        alertClass: 'border-rose-500/35 bg-rose-500/10 text-rose-200',
+        message: `${banned} is Banned in Game ${gameNumber} (single-game ban).`,
+      };
+    }
+    return null;
+  }, [
+    hasSearch,
+    matchCount,
+    trimmedQuery,
+    presetDetail.opp_picks_map,
+    presetDetail.my_picks_map,
+    presetDetail.bans_my,
+    presetDetail.bans_opp,
+    myAbbr,
+    oppAbbr,
+    gameNumber,
+  ]);
 
   const gamesHeaderLabel =
     gameNumber <= 1
@@ -157,12 +209,16 @@ export const FearlessPool: React.FC<Props> = ({
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                   matchCount > 0
                     ? 'bg-[#00AEEF]/15 text-[#00AEEF] border border-[#00AEEF]/30'
-                    : 'bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30'
+                    : currentGameMatch
+                      ? currentGameMatch.badgeClass
+                      : 'bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30'
                 }`}
               >
                 {matchCount > 0
                   ? `${matchCount} locked ${matchCount === 1 ? 'match' : 'matches'}`
-                  : 'Not in locked pool'}
+                  : currentGameMatch
+                    ? currentGameMatch.badge
+                    : `Open in Game ${gameNumber}`}
               </span>
             ) : (
               <span className="text-xs text-slate-400 tabular-nums">
@@ -240,9 +296,15 @@ export const FearlessPool: React.FC<Props> = ({
           )}
 
           {hasSearch && matchCount === 0 && (
-            <div className="rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 px-3.5 py-2.5 text-xs text-emerald-300">
-              No locked champions match <span className="font-semibold">"{searchQuery.trim()}"</span> — available in the Fearless pool unless banned in Game {gameNumber}.
-            </div>
+            currentGameMatch ? (
+              <div className={`rounded-lg border px-3.5 py-2.5 text-xs ${currentGameMatch.alertClass}`}>
+                {currentGameMatch.message}
+              </div>
+            ) : (
+              <div className="rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 px-3.5 py-2.5 text-xs text-emerald-300">
+                No prior locks, bans, or Game {gameNumber} picks match <span className="font-semibold">"{searchQuery.trim()}"</span> — currently open in Game {gameNumber}.
+              </div>
+            )
           )}
 
           {/* Footer rule reminder */}

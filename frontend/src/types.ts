@@ -57,6 +57,13 @@ export interface NextMyOption {
   reason?: string;
 }
 
+export interface BranchOppPick {
+  champion: string;
+  role: string;
+  player: string;
+  taken_branch_a: boolean;
+}
+
 export interface ResponseBranch {
   id: string;
   label: string;
@@ -71,6 +78,7 @@ export interface ResponseBranch {
   vrf: number;
   runtime_ms: number;
   next_my_option?: NextMyOption | null;
+  branch_b_opp_take?: BranchOppPick | null;
 }
 
 export interface RevisitInfo {
@@ -186,17 +194,17 @@ export interface ReviewTurnItem {
 export interface RiskItem {
   champion: string;
   role: string;
+  model_rank?: number | null;
   p_survive: number;
   p_lost: number;
   urgency: string;
-  delay_risk_ev: number;
-  loss_if_lost_ev: number;
-  est_bo5_ev: number;
-  est_game_wr: number;
-  model_rank?: number | null;
-  my_player?: string;
-  opp_player?: string;
-  opp_games?: number;
+  delay_risk_ev: number | null;
+  loss_if_lost_ev: number | null;
+  est_bo5_ev: number | null;
+  est_game_wr: number | null;
+  my_player?: string | null;
+  opp_player?: string | null;
+  opp_games?: number | null;
 }
 
 export interface ReviewSequence {
