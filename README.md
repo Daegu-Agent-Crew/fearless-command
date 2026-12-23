@@ -1,53 +1,139 @@
 # FEARLESS COMMAND
 
 > **Find the pick you can't afford to pass.**  
-> AI-powered Hard Fearless Draft intelligence, Pick Survival probability, Delay Risk analysis, and interactive CRN Bo5 Series EV branching for **Cloud9 Kia** coaching staff.
+> Causal Hard Fearless Draft intelligence — **Pick Survival Probability**, **Delay Risk decomposition**, and **interactive CRN Bo5 opponent-response branching** — built for **Cloud9 Kia** coaching staff.
 
-Built for the **Cloud9 × JetBrains: Sky's The Limit Hackathon 2026 — Category 2 (League of Legends)**.
+Built for the **Cloud9 × JetBrains: Sky's The Limit Hackathon 2026 — Category 2 (League of Legends)** and targeting the **Best AI-Powered Workflow Story** bonus prize ([`AI_SHOWCASE.md`](AI_SHOWCASE.md)).
 
----
-
-## Live Usage Test Video (Korean Preview, 51s)
-
-- [Watch / Download `docs/fearless_command_live_test_kr.mp4`](docs/fearless_command_live_test_kr.mp4)
-
----
-
-## Core Innovations (Empirically Audited on 728 Valid GRID Series, 2025–2026)
-
-1. **Pick Survival Probability (`ROC-AUC 0.7665`, `+0.1895` vs Meta Baseline, `ECE = 0.0165`)**
-   - Predicts `P(champion C survives until our next pick turn)` across 30,488 uncensored 2026 out-of-sample decision turns using exact Bayesian open-role posteriors, 40-game stationary rolling player pools, and 2026 Riot **First Selection** (`Blue/Red Side` decoupled from `First Pick`, where 53.4% of 2026 pro games are Red First Pick).
-2. **Delay Risk Decomposition (`P(Lost) × Loss if Lost`)**
-   - Explains *why* a moderate steal-risk pick with high downside (e.g., `Corki` at `seq 9` in the 2025 Split 2 Finals vs FlyQuest) outranks a low-urgency alternative (`Aurora`, `98.4%` survival after FLY already locked `Taliyah` MID).
-3. **Interactive Opponent-Response Branching with CRN Paired Bo5 Simulation (`< 10–280 ms`)**
-   - Uses **Common Random Numbers (CRN)** to achieve **18x–77x+ variance reduction**, allowing coaches to force opponent response branches live and compare `ΔBo5 EV` with explicit Monte Carlo precision 95% CIs.
-4. **Strict Zero-Leakage Pruned Win-Probability Engine**
-   - Causal pre-game role inference (`4,400/4,400 = 100.00%` on 2026 OOS) + Patch 15.9 Void Grubs normalization (`6 -> 3` regime fix).
-   - `Elo + Player-Aware + .zst Macro` achieves **All 2026 AUC `0.6787`**, **Deep Fearless G3–G5 AUC `0.6580 (+0.0503*)`**, and **Post-G1 Draft Series Accuracy `76.87%` (`AUC 0.8134*`)**.
-5. **Honest Correlational SUP/BOT Risk Signals**
-   - Single-champion macro claims failed Benjamini-Hochberg FDR (`0/1,148`) and are intentionally excluded; only empirically validated Support (`SUP`) within-team comfort-cliff risk signals (`-1,848G` in G3–G5, `p = 0.034`) are surfaced as non-causal risk indicators.
+### Live Public Demo & Submission Docs
+- **Live Public Demo (GitHub Pages):** https://daegu-agent-crew.github.io/fearless-command/ *(runs purely on aggregated `demoSnapshot.json`, `156 KB` — zero raw GRID data)*
+- **AI-Powered Workflow Story:** [`AI_SHOWCASE.md`](AI_SHOWCASE.md) *(how multi-agent AI + adversarial critique + JetBrains workflow caught 5 major methodological traps)*
+- **Devpost Submission & Video Script Packet:** [`docs/DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md)
+- **Live Usage Test Video (Korean Preview, 51s):** [`docs/fearless_command_live_test_kr.mp4`](docs/fearless_command_live_test_kr.mp4)
 
 ---
 
-## Quick Start (Local Full GRID Mode)
+## 6-Tab Coaching Workbench
 
-> **GRID Data License Compliance:** This repository contains **zero** raw GRID `.zst` feeds, `.jsonl` extracts, or derived databases. Clone the official hackathon starter data repo **next to** this project (never inside it):
+FEARLESS COMMAND is organized around a 30-second live coaching workflow with strict separation between **Recorded Match History** and **Model-Estimated Counterfactuals**:
+
+1. **Series desk (`SeriesDesk.tsx`)** — Select verified Cloud9 Kia Bo5 Time-Machine decision scenarios (`2796222` Finals G4 `seq 9`, `2796218` Playoffs G5 `seq 9` validation case, `2825047` Playoffs G5 `seq 9`) trained strictly on matches *before* each series date.
+2. **Scouting (`ScoutingBoard.tsx`)** — 5-role opponent champion pool depletion under active Fearless locks, Patch 15.9-normalized `.zst` macro radar, and **Support/Bot Fearless Risk Signals** (scoped strictly to empirically verified correlational risk — never causal claims).
+3. **Draft room (`CommandRoom.tsx`) + Compare Paths (`ComparePaths.tsx`)** — Real-time 20-step Fearless draft workspace with:
+   - **2026 Riot First Selection Toggle** (`Blue/Red Side` decoupled from `First Pick`).
+   - **Pick Survival Probability & Urgency Badges** (`LOCK NOW` / `CONTESTED` / `DELAYABLE`) + **Delay Risk (`P(Lost) × Loss if Lost`)**.
+   - **Zero-Spoiler Decision Drill** — coaches lock their pick before seeing historical outcomes.
+   - **Interactive CRN Branching (`Compare Paths`)** — compare `ΔBo5 EV` across 3 concrete opponent response branches (`Comfort Core`, `Deny Target`, `Alt Fallback`) with explicit Monte Carlo precision 95% CIs (`< 5 ms` interactive snapshot / `< 280 ms` full 10,000-rollout audit).
+4. **Fearless pool (`FearlessPool.tsx`)** — Full `G1–G5` permanently locked champion ribbon, active game bans, and role-level availability tracking.
+5. **Review (`ReviewScreen.tsx`)** — Post-lock reveal comparing your chosen pick against the recorded GRID turn sequence (`seq 9–12`) and single-source *"What Was at Risk"* metrics.
+6. **Model checks (`BacktestLab.tsx`)** — Anti-black-box audit lab displaying full `1,741 → 1,602` data reconciliation, 2026 OOS win-probability ablation, `T0 → T1 → T2` series trajectory, Pick Survival calibration curve (`30,488` turns), and explicit scientific caveats.
+
+---
+
+## Verified Cloud9 Kia Bo5 Time-Machine Scenarios (Single-Source Engine Output)
+
+All numbers below come directly from the production `FearlessCommandEngine` (strictly causal pre-series cutoff) and match the deployed `demoSnapshot.json`:
+
+| Series (GRID ID) | Context | Key Decision (`seq 9` / `R2`) | Survival & Urgency (Single-Source) | Counterfactual / Validation Finding |
+| :--- | :--- | :--- | :--- | :--- |
+| **`2796222`** (2025-06-15) | LTA North Split 2 Finals vs FlyQuest (G4, C9 leads 2–1) | **Lock `Corki` (BOT)** vs Actual **`Aurora` (MID)** | **`Corki`: `90.4%` survival (`9.6%` loss risk, `CONTESTED`, `0.153%` Delay Risk)** vs **`Aurora`: `97.4%` survival (`2.6%` loss risk, `DELAYABLE`)** after FLY already locked `Taliyah (MID)` at `B1` | 10k CRN audit: **`Corki` `+2.31%` Bo5 EV** (`95% CRN CI [+2.02%, +2.60%]`, positive across all response branches). Recorded draft: C9 took `Aurora`, FLY immediately took `Corki` at `seq 10`. |
+| **`2796218`** (2025-06-07) | LTA North Split 2 Playoffs vs FlyQuest (G5 decider, 40 locked) | **Validation Case:** Actual C9 **`Sejuani` (JGL)** denial vs Passing to **`Aurora` (MID)** | **`Sejuani`: `71.5%` survival (`28.5%` loss risk, `LOCK NOW`, `0.319%` Delay Risk)** vs **`Aurora`: `93.1%` survival (`6.9%` loss risk, `DELAYABLE`)** | **Validation case** confirming C9's real-world `Sejuani` denial against Inspired (`+2.48%` Bo5 EV vs passing to `Aurora`). |
+| **`2825047`** (2025-09-05) | LTA North Split 3 Playoffs vs 100 Thieves (G5 decider, 40 locked) | **Lock `Yone` (MID)** vs Actual **`Leona` (SUP)** | **`Yone`: `74.1%` survival (`25.9%` loss risk, `LOCK NOW`, `0.374%` Delay Risk)** vs **`Leona`: `85.4%` survival (`14.6%` loss risk, `CONTESTED`)** | 10k CRN audit: **`Yone` `+2.00%` Bo5 EV** vs actual `Leona` (100T took `Yone + Gwen` on the next turn). |
+
+---
+
+## Verified Empirical Audit Tables (2025 Train → 2026 OOS)
+
+### 1. Complete Data Reconciliation (`1,741 → 1,602` Games)
+
+| Stage | Series | Games Total | 2025 Train | 2026 OOS | Reconciliation Note |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| Official README Raw LoL Dataset | 745 | 1,741 | — | — | LCK, LEC, LTA, LCS (2025–2026) |
+| Excluded during `.zst` extraction | 0 | −2 | — | — | Unfinished / multi-session fragment (`2885343`) |
+| Excluded GRID `valid: false` series | −17 | −42 | −32 | −10 | Invalidated GRID feed sessions |
+| Excluded non-5v5 anomalies | 0 | −15 | −11 | −4 | `[5,6]` duplicate/sub player slot rows |
+| Excluded 2025 early warm-up | 0 | −80 | −80 | 0 | Used strictly to warm causal priors |
+| **Final Modeled Dataset (Zero Leakage)** | **728** | **1,602** | **1,162** | **440** | **G3–G5 Deep Fearless test = 104 games** |
+
+- **Pre-Game Causal Role Inference:** Despite `93.8%` scrambled raw lobby slots, our causal pre-game Hungarian solver achieved **`4,400 / 4,400` (`100.00%`)** accuracy on 2026 games with zero post-game stat leakage.
+- **2026 Riot First Selection Discovery:** Red Side First Pick rose from **`0.0%` (2025)** to **`53.4%` (2026)**, separating **Blue Side WR (`55.2%`)** from **First Pick WR (`50.9%`)**.
+- **Patch 15.9 Void Grubs Normalization:** Caught the mid-2025 `6 → 3` max Void Grubs rule shift and normalized Void Grubs share onto a consistent 3-grub scale.
+
+### 2. Win-Probability Ablation (2026 OOS · `n = 440` Games, `104` G3–G5 Games)
+
+*Architectural inspiration for Dual Player-Aware comfort modeling: Drafting for the Players (Segan, Pysher & Lipson, Nov 2026) — cited strictly as modeling inspiration, without cross-game accuracy comparison. Hyperparameter tuning used strictly 2025-only 5-fold series-grouped CV (`AUC 0.7009`, `LogLoss 0.6279`); 2026 OOS reflects iterative feature pruning.*
+
+| Model | All 2026 AUC | ΔAUC (95% CI) | Acc (Hits) | LogLoss | Brier | G3–G5 AUC | G3–G5 ΔAUC (95% CI) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Elo Only (Baseline)` | `0.6668` | `0.0000` | `63.64%` (`280/440`) | `0.6624` | `0.2312` | `0.6077` | `0.0000` |
+| `Elo + Naive Draft (WR+Syn+Lane)` | `0.6618` | `-0.0051` `[-0.0093, -0.0014]` | `64.09%` (`282/440`) | `0.6674` | `0.2334` | `0.5959` | `-0.0119` `[-0.0261, 0.0000]` |
+| `Elo + Player-Aware` | `0.6768` | **`+0.0100*`** `[+0.0021, +0.0182]` | `65.45%` (`288/440`) | `0.6541` | `0.2278` | `0.6115` | `+0.0038` `[-0.0133, +0.0209]` |
+| `Elo + .zst Macro (Patch 15.9 Norm)` | `0.6735` | `+0.0067` `[-0.0055, +0.0197]` | `65.68%` (`289/440`) | `0.6560` | `0.2283` | `0.6523` | **`+0.0446*`** `[+0.0071, +0.0892]` |
+| **`Pruned Combined (LR C=0.1)`** | **`0.6787`** | `+0.0119` `[-0.0046, +0.0293]` | **`66.14%`** (`291/440`) | `0.6495` | `0.2257` | **`0.6580`** | **`+0.0503*`** `[+0.0094, +0.0998]` |
+| **`Pruned Combined (50/50 LR+LGBM Ens)`** | **`0.6782`** | `+0.0114` `[-0.0028, +0.0270]` | `65.91%` (`290/440`) | **`0.6431`** (`-0.0193*`) | **`0.2249`** | **`0.6519`** | **`+0.0442*`** `[+0.0101, +0.0832]` |
+| `Full (Unpruned incl. Naive Draft & 8D)` | `0.6724` | `+0.0056` `[-0.0102, +0.0221]` | `65.23%` (`287/440`) | `0.6580` | `0.2291` | `0.6367` | `+0.0290` `[-0.0142, +0.0769]` |
+
+*\* 2,000 series-clustered bootstrap 95% CI strictly excludes 0.*
+
+### 3. Series-Level Prediction Trajectory (2026 OOS · `134` Bo3/Bo5 Series)
+
+| Decision Timepoint | Accuracy (Hits) | ROC-AUC | LogLoss | Brier |
+| :--- | :---: | :---: | :---: | :---: |
+| `[T0a] Pre-Series (Elo Only)` | `72.39%` (`97/134`) | `0.7920` | `0.5716` | `0.1931` |
+| `[T0b] Pre-Series (Elo + .zst Macro)` | `74.63%` (`100/134`) | `0.8093` | `0.5575` | `0.1853` |
+| **`[T1] Post-G1 Draft (Pruned LR + T0b)`** | **`76.87%`** (`103/134`) | **`0.8134`** | **`0.5438`** | **`0.1794`** |
+| `[T2] Live Post-G1 Result` | `80.60%` (`108/134`) | `0.8950` | `0.4340` | `0.1345` |
+
+### 4. Pick Survival Performance & Calibration (`30,488` Uncensored 2026 OOS Turns · `202` Series)
+
+| Evaluation Slice | Rows (`n`) | Meta Baseline AUC | Ensemble AUC | ΔAUC |
+| :--- | :---: | :---: | :---: | :---: |
+| **All 2026 OOS Turns** | `30,488` | `0.5771` | **`0.7665`** | **`+0.1895*`** (`CI [+0.1788, +0.2006]`) |
+| Round 1 (`seq 7, 9`) | `12,474` | `0.5983` | `0.7486` | `+0.1506` |
+| Cross-Phase (`seq 11, 12`) | `11,687` | `0.5580` | `0.7414` | `+0.1834` |
+| **Round 2 (`seq 17`)** | `6,327` | `0.5803` | **`0.8290`** | **`+0.2487`** |
+| Deep Fearless (Games 3–5) | `7,235` | `0.5814` | `0.7662` | `+0.1844` |
+
+- **Calibration Summary:** Brier `0.0833`, 10-bin **`ECE = 0.0165`** (mean calibration error across all `30,488` predictions — *not* a per-prediction error bound). High-probability bins (`80–100%`, `n = 24,255`) track empirical survival within `0.1%`, while **predictions `< 50%` (`n = 198` sparse cases)** exhibit higher empirical survival (`30–40%`: pred `35.8%` vs emp `61.9%`, `n=21`; `40–50%`: pred `46.3%` vs emp `69.5%`, `n=177`) and require caution.
+
+---
+
+## Scientific Caveats & Honesty Guarantees
+
+- **CRN 95% Confidence Intervals:** Reflect **Monte Carlo simulation precision under model assumptions**, not total real-world strategic or model uncertainty.
+- **No Overclaimed Macro Causality:** Single-champion macro disruption tests failed Benjamini-Hochberg FDR (`0 / 1,148` at `q < 0.10`, split-half `r ≈ 0`) and were intentionally cut. Support (`SUP`) within-team comfort-cliff findings (`-1,440G` overall `p = 0.0025`; `-1,848G` in Games 3–5 `p = 0.034`) are presented strictly as a **correlational risk signal**, not a causal claim.
+- **Tuning vs Evaluation Discipline:** 2026 OOS metrics reflect iterative feature pruning; all hyperparameter tuning was governed strictly by 2025-only 5-fold series-grouped CV (`AUC 0.7009`, `LogLoss 0.6279`).
+
+---
+
+## Quick Start (Local Full GRID Mode vs Public Demo Mode)
+
+### GRID Data License Compliance
+This repository contains **zero** raw GRID `.zst` feeds, `.jsonl` extracts, or derived match databases. The Public Live Demo uses aggregated outputs only (`frontend/src/data/demoSnapshot.json`, `156 KB`). For local full-engine mode, clone the official hackathon starter data repo **as a sibling folder** (never inside this repo):
 
 ```bash
-# 1. Clone official GRID starter data as a sibling folder
+# 1. Clone official GRID starter data next to this repository
 git clone https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git ../stl-hackathon-2026-grid-starter
 
-# 2. Start the FastAPI backend + built React UI
+# 2. Run FastAPI backend + built React frontend
 cd backend
 pip install fastapi uvicorn numpy scipy scikit-learn lightgbm zstandard
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Open **http://127.0.0.1:8000** in your browser. Without local GRID data, the frontend automatically falls back to **Public Demo Snapshot Mode** (high-level aggregated demo outputs only).
+Open **http://127.0.0.1:8000**. Without a local GRID backend running, the frontend automatically runs in **Public Demo Snapshot Mode (`SAVED ANALYSIS`)**:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
 ---
 
-## Tech Stack
-- **Backend:** FastAPI, Python 3.13, NumPy, SciPy, scikit-learn, LightGBM, Zstandard
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS v4, Lucide Icons
-- **Disclaimer:** Match data is provided by GRID for the Sky's The Limit 2026 Hackathon. Not endorsed by Riot Games.
+## JetBrains Tooling & Compliance
+
+- **Python / Backend:** Developed for **JetBrains PyCharm** (Python 3.13, FastAPI, NumPy, SciPy, scikit-learn, LightGBM, Zstandard).
+- **Frontend / UI:** Developed for **JetBrains WebStorm** (React 18, TypeScript 5.7, Vite 6, Tailwind CSS v4, Lucide Icons).
+- **AI Workflow Story:** See [`AI_SHOWCASE.md`](AI_SHOWCASE.md) for our multi-agent research + adversarial peer-audit + JetBrains workflow story and pre-submission `.idea/` checklist.
+- **Data Attribution & Disclaimer:** Match data is provided by **GRID** for the **Cloud9 × JetBrains Sky's The Limit 2026 Hackathon**. Not endorsed by Riot Games.
