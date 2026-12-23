@@ -46,10 +46,21 @@ export const ReviewScreen: React.FC<Props> = ({
   const myAbbr = presetDetail.my_team.abbr || 'C9';
   const oppAbbr = presetDetail.opp_team.abbr || 'OPP';
 
+  const war = reviewSeq?.what_was_at_risk;
+  const modelTop = war?.model_top_pick ?? war?.recommended_pick ?? null;
+  const actualPick = war?.actual_c9_pick ?? null;
+  const modelMatchesRecorded = Boolean(
+    modelTop &&
+      actualPick &&
+      modelTop.champion.toLowerCase() === actualPick.champion.toLowerCase() &&
+      war?.model_matches_recorded !== false,
+  );
+
   const chosen =
     practicePick ||
-    presetDetail.preset.recommended_pick ||
+    modelTop?.champion ||
     presetDetail.analysis.recommendations[0]?.champion ||
+    presetDetail.preset.recommended_pick ||
     'Corki';
 
   const turnsBySeq = useMemo(() => {
@@ -60,27 +71,142 @@ export const ReviewScreen: React.FC<Props> = ({
     return map;
   }, [turns]);
 
-  const riskRows = useMemo(() => {
-    const war = reviewSeq?.what_was_at_risk;
+  interface RiskDisplayRow {
+    item: RiskItem;
+    badges: { label: string; className: string }[];
+    subtitle: string;
+  }
+
+  const riskRows = useMemo<RiskDisplayRow[]>(() => {
     if (!war) return [];
-    const items: { item: RiskItem; tag: string }[] = [];
-    if (war.recommended_pick) {
+    const items: RiskDisplayRow[] = [];
+    const practiceLower = practicePick ? practicePick.trim().toLowerCase() : null;
+    const matchedPractice = { done: false };
+
+    if (modelTop && modelMatchesRecorded) {
+      const isPractice = Boolean(practiceLower && modelTop.champion.toLowerCase() === practiceLower);
+      if (isPractice) matchedPractice.done = true;
+      const badges: { label: string; className: string }[] = [
+        {
+          label: 'Model #1 & Recorded C9 Pick',
+          className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+        },
+      ];
+      if (isPractice) {
+        badges.push({
+          label: 'Your Practice Pick',
+          className: 'bg-[#00AEEF]/18 text-[#00AEEF] border-[#00AEEF]/40',
+        });
+      }
       items.push({
-        item: war.recommended_pick,
-        tag: war.is_validation_case ? 'Model & recorded pick' : 'High-risk target',
+        item: modelTop,
+        badges,
+        subtitle: `Model Rank #1 · ${modelTop.p_survive.toFixed(1)}% chance to stay open`,
+      });
+    } else {
+      if (modelTop) {
+        const isPractice = Boolean(practiceLower && modelTop.champion.toLowerCase() === practiceLower);
+        if (isPractice) matchedPractice.done = true;
+        const badges: { label: string; className: string }[] = [
+          {
+            label: 'Model #1 Top Pick',
+            className: 'bg-[#00AEEF]/15 text-sky-300 border-[#00AEEF]/40',
+          },
+        ];
+        if (isPractice) {
+          badges.push({
+            label: 'Your Practice Pick',
+            className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+          });
+        }
+        items.push({
+          item: modelTop,
+          badges,
+          subtitle: `Rank #1 · ${modelTop.p_survive.toFixed(1)}% survival · Delay risk ${modelTop.delay_risk_ev.toFixed(2)} pp`,
+        });
+      }
+
+      if (actualPick) {
+        const isPractice = Boolean(practiceLower && actualPick.champion.toLowerCase() === practiceLower);
+        if (isPractice) matchedPractice.done = true;
+        const rankLabel =
+          actualPick.model_rank != null ? `Model Rank #${actualPick.model_rank}` : 'Outside top candidates';
+        const badges: { label: string; className: string }[] = [
+          {
+            label: 'Recorded C9 Pick',
+            className: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+          },
+          {
+            label: rankLabel,
+            className: 'bg-[#131A26] text-slate-300 border-[#243044]',
+          },
+        ];
+        if (isPractice) {
+          badges.push({
+            label: 'Your Practice Pick',
+            className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+          });
+        }
+        items.push({
+          item: actualPick,
+          badges,
+          subtitle: `${rankLabel} · ${actualPick.p_survive.toFixed(1)}% survival · Delay risk ${actualPick.delay_risk_ev.toFixed(2)} pp`,
+        });
+      }
+    }
+
+    if (practicePick && !matchedPractice.done) {
+      const recIndex = presetDetail.analysis.recommendations.findIndex(
+        (r) => r.champion.toLowerCase() === practiceLower,
+      );
+      const rec = recIndex >= 0 ? presetDetail.analysis.recommendations[recIndex] : undefined;
+      const practiceItem: RiskItem = rec
+        ? {
+            champion: rec.champion,
+            role: rec.role,
+            p_survive: rec.p_survive,
+            p_lost: rec.p_lost,
+            urgency: rec.urgency,
+            delay_risk_ev: rec.delay_risk_ev,
+            loss_if_lost_ev: rec.loss_if_lost_ev,
+            est_bo5_ev: rec.est_bo5_ev,
+            est_game_wr: rec.est_game_wr,
+            model_rank: recIndex + 1,
+          }
+        : {
+            champion: practicePick,
+            role: 'FLEX',
+            p_survive: 0,
+            p_lost: 0,
+            urgency: 'DELAYABLE',
+            delay_risk_ev: 0,
+            loss_if_lost_ev: 0,
+            est_bo5_ev: 0,
+            est_game_wr: 0,
+            model_rank: null,
+          };
+      const rankLabel =
+        practiceItem.model_rank != null ? `Model Rank #${practiceItem.model_rank}` : 'Custom practice pick';
+      items.push({
+        item: practiceItem,
+        badges: [
+          {
+            label: 'Your Practice Pick',
+            className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+          },
+          {
+            label: rankLabel,
+            className: 'bg-[#131A26] text-slate-300 border-[#243044]',
+          },
+        ],
+        subtitle: rec
+          ? `${rankLabel} · ${rec.p_survive.toFixed(1)}% survival · Delay risk ${rec.delay_risk_ev.toFixed(2)} pp`
+          : 'Unobserved counterfactual practice choice',
       });
     }
-    if (
-      war.actual_c9_pick &&
-      war.actual_c9_pick.champion !== war.recommended_pick?.champion
-    ) {
-      items.push({
-        item: war.actual_c9_pick,
-        tag: 'Recorded C9 pick',
-      });
-    }
+
     return items;
-  }, [reviewSeq]);
+  }, [war, modelTop, actualPick, modelMatchesRecorded, practicePick, presetDetail.analysis.recommendations]);
 
   const getActualOutcome = (champ: string) => {
     const matchedTurn = turns.find(
@@ -340,11 +466,24 @@ export const ReviewScreen: React.FC<Props> = ({
                 overlayClassName="from-[#0B0F17]/95 via-[#0B0F17]/80 to-[#0B0F17]/20"
               />
 
-              <div className="relative z-10 flex items-center justify-between gap-2">
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#00AEEF]">
-                  YOUR PRACTICE PICK
+                  {practicePick ? 'YOUR PRACTICE PICK' : 'MODEL #1 PREVIEW (NO PRACTICE LOCK)'}
                 </span>
-                {!practicePick && (
+                {practicePick ? (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {modelTop && practicePick.toLowerCase() === modelTop.champion.toLowerCase() && (
+                      <span className="rounded border border-[#00AEEF]/40 bg-[#00AEEF]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                        Matches Model #1
+                      </span>
+                    )}
+                    {actualPick && practicePick.toLowerCase() === actualPick.champion.toLowerCase() && (
+                      <span className="rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                        Matches Recorded C9
+                      </span>
+                    )}
+                  </div>
+                ) : (
                   <span className="rounded border border-[#243044] bg-[#0B0F17]/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                     Top preview
                   </span>
@@ -377,26 +516,34 @@ export const ReviewScreen: React.FC<Props> = ({
               </div>
 
               <div className="space-y-2.5">
-                {riskRows.map(({ item, tag }) => {
+                {riskRows.map(({ item, badges, subtitle }, idx) => {
                   const outcome = getActualOutcome(item.champion);
                   return (
                     <div
-                      key={item.champion}
+                      key={`${item.champion}-${idx}`}
                       className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#243044] bg-[#0B0F17] px-3.5 py-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <ChampPortrait name={item.champion} size="sm" />
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <span className="truncate text-sm font-bold text-slate-100">
                               {item.champion}
                             </span>
                             <span className="rounded bg-[#131A26] border border-[#243044] px-1.5 py-0.5 text-[10px] font-semibold text-slate-400">
                               {item.role}
                             </span>
+                            {badges.map((b) => (
+                              <span
+                                key={b.label}
+                                className={`rounded border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${b.className}`}
+                              >
+                                {b.label}
+                              </span>
+                            ))}
                           </div>
-                          <div className="text-[11px] text-slate-400">
-                            {tag}
+                          <div className="text-[11px] text-slate-400 tabular-nums">
+                            {subtitle}
                           </div>
                         </div>
                       </div>

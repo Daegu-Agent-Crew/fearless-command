@@ -53,9 +53,17 @@ export async function fetchPresetDetail(presetId: string): Promise<PresetDetail>
   return snapshot.preset_details[presetId] ?? Object.values(snapshot.preset_details)[0];
 }
 
-export async function fetchScouting(myTeamId: string, oppTeamId: string, locked: string[] = []): Promise<ScoutingData> {
+export async function fetchScouting(
+  myTeamId: string,
+  oppTeamId: string,
+  locked: string[] = [],
+  banned: string[] = [],
+  picked: string[] = [],
+): Promise<ScoutingData> {
   if (await checkBackendHealth() === 'live') {
     const params = new URLSearchParams({ my_team_id: myTeamId, opp_team_id: oppTeamId, locked: locked.join(',') });
+    if (banned.length > 0) params.set('banned', banned.join(','));
+    if (picked.length > 0) params.set('picked', picked.join(','));
     const res = await fetch(`/api/scouting?${params.toString()}`);
     if (res.ok) return res.json();
   }

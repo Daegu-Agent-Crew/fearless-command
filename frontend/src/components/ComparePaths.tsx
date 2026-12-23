@@ -42,7 +42,7 @@ export const ComparePaths: React.FC<Props> = ({
   const [selectedBranchId, setSelectedBranchId] = useState<string>(
     analysis.response_branches[0]?.id ?? '',
   );
-  const [editingAssumptions, setEditingAssumptions] = useState(false);
+  const [editingAssumptions, setEditingAssumptions] = useState(true);
 
   useEffect(() => {
     setSelectedBranchId(analysis.response_branches[0]?.id ?? '');
@@ -119,6 +119,10 @@ export const ComparePaths: React.FC<Props> = ({
   const isPositive = delta >= 0;
   const [ciLow, ciHigh] = activeBranch.ci95;
 
+  const hasPositiveBranch = analysis.response_branches.some((b) => b.delta_bo5_ev > 0);
+  const hasNegativeBranch = analysis.response_branches.some((b) => b.delta_bo5_ev < 0);
+  const hasSignFlip = hasPositiveBranch && hasNegativeBranch;
+
   // Compute crisp visual interval scale bracketing 0 and [ciLow, ciHigh]
   let scaleMin = 0;
   let scaleMax = 1.5;
@@ -170,11 +174,11 @@ export const ComparePaths: React.FC<Props> = ({
       <div className="flex flex-wrap items-end justify-between gap-4 pt-1">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            Compare two draft paths
+            Compare {pickA.champion} vs {pickB.champion}
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Both paths start from {myDisplayName}&apos;s pick. Each one assumes a specific opponent
-            reply.
+            Branch A: <span className="text-slate-200 font-semibold">{pickA.champion}</span> ({pickA.role || 'Pick A'}) vs Branch B:{' '}
+            <span className="text-slate-200 font-semibold">{pickB.champion}</span> ({pickB.role || 'Pick B'}) — each branch assumes a specific {oppDisplayName} reply.
           </p>
         </div>
 
@@ -189,7 +193,7 @@ export const ComparePaths: React.FC<Props> = ({
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>Edit assumptions</span>
+            <span>{editingAssumptions ? 'Hide reply branches' : 'Edit assumptions'}</span>
           </button>
 
           <button
@@ -203,56 +207,77 @@ export const ComparePaths: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* INTERACTIVE ASSUMPTION BRANCH SELECTOR (Expanded via "Edit assumptions") */}
+      {/* INTERACTIVE ASSUMPTION BRANCH SELECTOR */}
       {editingAssumptions && analysis.response_branches.length > 0 && (
-        <div className="bg-[#131A26] border border-[#00AEEF]/40 rounded-xl p-4 space-y-2.5">
+        <div className="bg-[#131A26] border border-[#00AEEF]/40 rounded-xl p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#00AEEF]">
-              Assumed {oppDisplayName} reply branch ({oppSlotsLabel})
+              Assumed {oppDisplayName} reply branches ({oppSlotsLabel}) · {pickA.champion} vs {pickB.champion}
             </span>
             <span className="text-[11px] text-slate-400">
               Select a paired CRN branch to update Path A vs Path B
             </span>
           </div>
 
+          {hasSignFlip && (
+            <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-amber-100/95">
+              <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <span>
+                <strong className="font-bold text-amber-300">Reply-dependent edge:</strong>{' '}
+                The better path depends on which reply {oppDisplayName} chooses —{' '}
+                <strong className="text-emerald-300">Positive (+) = {pickA.champion} leads</strong>;{' '}
+                <strong className="text-rose-300">Negative (−) = {pickB.champion} leads</strong>.
+              </span>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             {analysis.response_branches.map((branch) => {
               const isSelected = branch.id === activeBranch.id;
               const bPos = branch.delta_bo5_ev >= 0;
+              const bPickA = parseChampRole(branch.branch_a_pick);
+              const bPickB = parseChampRole(branch.branch_b_pick);
+              const oppParsed = branch.opp_response.map(parseChampRole);
               return (
                 <button
                   key={branch.id}
                   type="button"
                   onClick={() => handleChooseBranch(branch)}
-                  className={`text-left rounded-xl p-3 border transition cursor-pointer ${
+                  className={`text-left rounded-xl p-3 border transition cursor-pointer space-y-2 ${
                     isSelected
                       ? 'bg-[#00AEEF]/12 border-[#00AEEF]'
                       : 'bg-[#0B0F17] border-[#243044] hover:border-slate-500'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-white">{branch.label}</span>
+                    <span className="text-xs font-bold text-white truncate">{branch.label}</span>
                     <span
-                      className={`text-xs font-bold tabular-nums ${
+                      className={`text-xs font-bold tabular-nums shrink-0 ${
                         bPos ? 'text-[#10B981]' : 'text-[#EF4444]'
                       }`}
                     >
                       {formatSignedPp(branch.delta_bo5_ev)}
                     </span>
                   </div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-300">
-                    {branch.opp_response.map((raw, i) => {
-                      const parsed = parseChampRole(raw);
-                      return (
-                        <React.Fragment key={`${parsed.champion}-${i}`}>
-                          {i > 0 && <span className="text-slate-500">+</span>}
-                          <span className="inline-flex items-center gap-1">
-                            <ChampPortrait name={parsed.champion} size="xs" />
-                            <span>{parsed.champion}</span>
-                          </span>
-                        </React.Fragment>
-                      );
-                    })}
+                  <div className="text-[11px] text-slate-300 leading-snug">
+                    <span className="font-semibold text-sky-300">Branch A: {bPickA.champion}</span>
+                    <span className="text-slate-500"> vs </span>
+                    <span className="font-semibold text-slate-200">Branch B: {bPickB.champion}</span>
+                    <span className="text-slate-500"> | Opp replies: </span>
+                    <span className="text-amber-200 font-medium">
+                      {oppParsed.map((p) => p.champion).join(' + ')}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-300">
+                    {oppParsed.map((parsed, i) => (
+                      <React.Fragment key={`${parsed.champion}-${i}`}>
+                        {i > 0 && <span className="text-slate-500">+</span>}
+                        <span className="inline-flex items-center gap-1">
+                          <ChampPortrait name={parsed.champion} size="xs" />
+                          <span>{parsed.champion}</span>
+                        </span>
+                      </React.Fragment>
+                    ))}
                   </div>
                 </button>
               );

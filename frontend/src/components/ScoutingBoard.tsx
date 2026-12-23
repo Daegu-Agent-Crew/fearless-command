@@ -23,9 +23,29 @@ function formatOptionLabel(p: PresetMeta): string {
   return `${matchup} · Game ${p.game_number} (${p.date})`;
 }
 
-function getRowFamiliarPicks(row: RosterRow): FamiliarPick[] {
+function resolvePickStatus(
+  champion: string,
+  rawStatus: string | undefined,
+  pickedNowSet: Set<string>,
+  bannedNowSet: Set<string>,
+): FamiliarPick['status'] {
+  const lower = champion.trim().toLowerCase();
+  if (rawStatus === 'PICKED' || pickedNowSet.has(lower)) return 'PICKED';
+  if (rawStatus === 'BANNED' || bannedNowSet.has(lower)) return 'BANNED';
+  if (rawStatus === 'LOCKED') return 'LOCKED';
+  return 'AVAILABLE';
+}
+
+function getRowFamiliarPicks(
+  row: RosterRow,
+  pickedNowSet: Set<string>,
+  bannedNowSet: Set<string>,
+): FamiliarPick[] {
   if (row.familiar_picks && row.familiar_picks.length > 0) {
-    return row.familiar_picks;
+    return row.familiar_picks.map((p) => ({
+      ...p,
+      status: resolvePickStatus(p.champion, p.status, pickedNowSet, bannedNowSet),
+    }));
   }
   return row.top_champions.map((ch) => ({
     champion: ch.champion,
@@ -34,8 +54,21 @@ function getRowFamiliarPicks(row: RosterRow): FamiliarPick[] {
     wr: ch.wr,
     role: ch.role,
     flex_entropy: ch.flex_entropy,
-    status: ch.status === 'BANNED' ? 'BANNED' : ch.status === 'LOCKED' ? 'LOCKED' : 'AVAILABLE',
+    status: resolvePickStatus(ch.champion, ch.status, pickedNowSet, bannedNowSet),
   }));
+}
+
+function getStatusBadgeClass(status: FamiliarPick['status']): string {
+  switch (status) {
+    case 'AVAILABLE':
+      return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+    case 'PICKED':
+      return 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+    case 'BANNED':
+      return 'bg-rose-500/15 text-rose-300 border-rose-500/30 line-through';
+    case 'LOCKED':
+      return 'bg-slate-800/80 text-slate-400 border-slate-700/60';
+  }
 }
 
 function getDefaultSelectedRole(roster: RosterRow[]): string {
@@ -75,6 +108,26 @@ export const ScoutingBoard: React.FC<Props> = ({
   const { preset, my_team, opp_team, locked_prior, scouting } = presetDetail;
   const roster = scouting.roster_matrix;
 
+  const pickedNowSet = useMemo(() => {
+    const s = new Set<string>();
+    for (const c of scouting.picked_now ?? []) s.add(c.trim().toLowerCase());
+    for (const c of Object.values(presetDetail.my_picks_map ?? {})) {
+      if (c) s.add(c.trim().toLowerCase());
+    }
+    for (const c of Object.values(presetDetail.opp_picks_map ?? {})) {
+      if (c) s.add(c.trim().toLowerCase());
+    }
+    return s;
+  }, [scouting.picked_now, presetDetail.my_picks_map, presetDetail.opp_picks_map]);
+
+  const bannedNowSet = useMemo(() => {
+    const s = new Set<string>();
+    for (const c of scouting.banned_now ?? []) s.add(c.trim().toLowerCase());
+    for (const c of presetDetail.bans_my ?? []) s.add(c.trim().toLowerCase());
+    for (const c of presetDetail.bans_opp ?? []) s.add(c.trim().toLowerCase());
+    return s;
+  }, [scouting.banned_now, presetDetail.bans_my, presetDetail.bans_opp]);
+
   const [selectedRole, setSelectedRole] = useState<string>(() => getDefaultSelectedRole(roster));
 
   useEffect(() => {
@@ -87,8 +140,8 @@ export const ScoutingBoard: React.FC<Props> = ({
   );
 
   const selectedPicks = useMemo(
-    () => (selectedRow ? getRowFamiliarPicks(selectedRow) : []),
-    [selectedRow],
+    () => (selectedRow ? getRowFamiliarPicks(selectedRow, pickedNowSet, bannedNowSet) : []),
+    [selectedRow, pickedNowSet, bannedNowSet],
   );
 
   const spotlightChamp = useMemo(() => {
@@ -100,8 +153,16 @@ export const ScoutingBoard: React.FC<Props> = ({
     () => selectedPicks.filter((p) => p.status === 'AVAILABLE'),
     [selectedPicks],
   );
+  const pickedPicksCount = useMemo(
+    () => selectedPicks.filter((p) => p.status === 'PICKED').length,
+    [selectedPicks],
+  );
   const bannedPicksCount = useMemo(
     () => selectedPicks.filter((p) => p.status === 'BANNED').length,
+    [selectedPicks],
+  );
+  const lockedPicksCount = useMemo(
+    () => selectedPicks.filter((p) => p.status === 'LOCKED').length,
     [selectedPicks],
   );
 
@@ -185,8 +246,24 @@ export const ScoutingBoard: React.FC<Props> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left Column (7-8 cols): Comfort picks by player */}
         <section className="lg:col-span-7 xl:col-span-8 bg-[#131A26] border border-[#243044] rounded-2xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#243044] flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-slate-100">Comfort picks by player</h2>
+          <div className="px-5 py-4 border-b border-[#243044] flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="text-base font-bold text-slate-100">Comfort picks by player</h2>
+              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border bg-emerald-500/15 text-emerald-300 border-emerald-500/30">
+                  Available
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border bg-sky-500/20 text-sky-300 border-sky-500/40">
+                  Picked
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border bg-rose-500/15 text-rose-300 border-rose-500/30 line-through">
+                  Banned
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border bg-slate-800/80 text-slate-400 border-slate-700/60">
+                  Locked
+                </span>
+              </div>
+            </div>
             <span className="px-2.5 py-1 rounded-full bg-[#0B0F17] border border-[#243044] text-xs font-semibold text-slate-300 tabular-nums">
               {lockedCount} prior picks excluded
             </span>
@@ -196,15 +273,18 @@ export const ScoutingBoard: React.FC<Props> = ({
             {/* Table Header */}
             <div className="hidden md:grid md:grid-cols-12 gap-3 px-3.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               <div className="col-span-3">Player</div>
-              <div className="col-span-6">Remaining comfort pool</div>
-              <div className="col-span-1 text-right">Pool</div>
+              <div className="col-span-6">Comfort pool (Game {preset.game_number} status)</div>
+              <div className="col-span-1 text-right">Open</div>
               <div className="col-span-2 text-right">Depth</div>
             </div>
 
             {/* 5 Opponent Player Rows */}
             {roster.map((row) => {
               const isSelected = selectedRow?.role === row.role;
-              const previewChamps = getRowFamiliarPicks(row).slice(0, 4);
+              const allRowPicks = getRowFamiliarPicks(row, pickedNowSet, bannedNowSet);
+              const previewChamps = allRowPicks.slice(0, 4);
+              const rowAvailableCount = allRowPicks.filter((p) => p.status === 'AVAILABLE').length;
+              const rowPickedCount = allRowPicks.filter((p) => p.status === 'PICKED').length;
 
               return (
                 <button
@@ -235,35 +315,60 @@ export const ScoutingBoard: React.FC<Props> = ({
                     </span>
                   </div>
 
-                  {/* 4 Champion Portraits + Games */}
+                  {/* 4 Champion Portraits + 4-State Status */}
                   <div className="md:col-span-6 flex items-center flex-wrap gap-2">
                     {previewChamps.length === 0 ? (
-                      <span className="text-xs font-semibold text-red-400">
+                      <span className="text-xs font-semibold text-rose-400">
                         No comfort picks remaining
                       </span>
                     ) : (
                       previewChamps.map((ch) => {
+                        const isPicked = ch.status === 'PICKED';
                         const isBanned = ch.status === 'BANNED';
+                        const isLocked = ch.status === 'LOCKED';
+                        const chipStyle = isPicked
+                          ? 'border-sky-500/40 bg-sky-500/15'
+                          : isBanned
+                            ? 'border-rose-500/30 bg-rose-500/10 opacity-80'
+                            : isLocked
+                              ? 'border-slate-700/60 bg-slate-800/70 opacity-70'
+                              : 'border-emerald-500/30 bg-[#131A26]';
                         return (
                           <div
                             key={ch.champion}
-                            title={`${ch.champion} · ${ch.games}G${isBanned ? ' (Banned)' : ''}`}
-                            className={[
-                              'inline-flex items-center gap-1.5 pr-2 pl-1 py-1 rounded-lg border bg-[#131A26]',
-                              isBanned
-                                ? 'border-red-500/35 opacity-75'
-                                : 'border-[#243044]',
-                            ].join(' ')}
+                            title={`${ch.champion} · ${ch.games}G · ${ch.status}`}
+                            className={`inline-flex items-center gap-1.5 pr-2 pl-1 py-1 rounded-lg border ${chipStyle}`}
                           >
-                            <ChampPortrait name={ch.champion} size="sm" dimmed={isBanned} />
+                            <ChampPortrait name={ch.champion} size="sm" dimmed={isBanned || isLocked} />
                             <span
                               className={[
                                 'text-[11px] font-semibold tabular-nums',
-                                isBanned ? 'text-red-300 line-through' : 'text-slate-200',
+                                isPicked
+                                  ? 'text-sky-300'
+                                  : isBanned
+                                    ? 'text-rose-300 line-through'
+                                    : isLocked
+                                      ? 'text-slate-400'
+                                      : 'text-emerald-200',
                               ].join(' ')}
                             >
-                              {ch.games} G
+                              {ch.games}G
                             </span>
+                            {isPicked && (
+                              <span className="text-[9px] font-bold uppercase tracking-wider px-1 py-0.2 rounded bg-sky-500/25 text-sky-200">
+                                PICKED
+                              </span>
+                            )}
+                            {isBanned && (
+                              <span className="text-[9px] font-bold uppercase tracking-wider text-rose-300">
+                                BAN
+                              </span>
+                            )}
+                            {isLocked && (
+                              <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                                LOCK
+                              </span>
+                            )}
                           </div>
                         );
                       })
@@ -272,13 +377,21 @@ export const ScoutingBoard: React.FC<Props> = ({
 
                   {/* Pool Count & Depth Pill */}
                   <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-4">
-                    <div className="flex items-baseline gap-1.5 md:block md:text-right">
+                    <div
+                      className="flex items-baseline gap-1.5 md:block md:text-right"
+                      title={`${rowAvailableCount} available now${rowPickedCount > 0 ? ` · ${rowPickedCount} already picked in Game ${preset.game_number}` : ''} · ${row.comfort_count} pre-game comfort pool`}
+                    >
                       <span className="md:hidden text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        Pool
+                        Open
                       </span>
                       <span className="text-base font-extrabold text-slate-100 tabular-nums">
-                        {row.comfort_count}
+                        {rowAvailableCount}
                       </span>
+                      {rowAvailableCount !== row.comfort_count && (
+                        <span className="text-[10px] text-slate-400 tabular-nums ml-1">
+                          /{row.comfort_count}
+                        </span>
+                      )}
                     </div>
 
                     <div className="w-24 flex justify-end">
@@ -299,7 +412,7 @@ export const ScoutingBoard: React.FC<Props> = ({
           {/* Footnote */}
           <div className="px-5 py-3 border-t border-[#243044] bg-[#0B0F17]/40 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <span>
-              Pool counts use a two-game minimum. Game {preset.game_number} bans still apply.
+              Open counts exclude champions already picked, banned, or Fearless-locked in Game {preset.game_number}.
             </span>
             <span className="text-[11px] text-slate-500">Select a player to inspect</span>
           </div>
@@ -331,11 +444,34 @@ export const ScoutingBoard: React.FC<Props> = ({
                   <h3 className="text-3xl sm:text-4xl font-black tracking-tight text-white leading-none uppercase">
                     {spotlightChamp ? spotlightChamp.champion : 'NO COMFORT'}
                   </h3>
-                  <div className="mt-2 flex items-center gap-2 text-xs text-slate-300 tabular-nums">
-                    <span>
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-300 tabular-nums">
+                    <span className="text-emerald-300 font-semibold">
                       {availablePicks.length} available
-                      {bannedPicksCount > 0 ? ` · ${bannedPicksCount} banned` : ''}
                     </span>
+                    {pickedPicksCount > 0 && (
+                      <>
+                        <span className="text-slate-600">·</span>
+                        <span className="text-sky-300 font-semibold">
+                          {pickedPicksCount} picked
+                        </span>
+                      </>
+                    )}
+                    {bannedPicksCount > 0 && (
+                      <>
+                        <span className="text-slate-600">·</span>
+                        <span className="text-rose-300 font-semibold">
+                          {bannedPicksCount} banned
+                        </span>
+                      </>
+                    )}
+                    {lockedPicksCount > 0 && (
+                      <>
+                        <span className="text-slate-600">·</span>
+                        <span className="text-slate-400 font-semibold">
+                          {lockedPicksCount} locked
+                        </span>
+                      </>
+                    )}
                     <span className="text-slate-600">·</span>
                     <span
                       className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${getDepthBadgeStyle(
@@ -366,18 +502,23 @@ export const ScoutingBoard: React.FC<Props> = ({
                 ) : (
                   <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
                     {selectedPicks.map((pick) => {
+                      const isPicked = pick.status === 'PICKED';
                       const isBanned = pick.status === 'BANNED';
                       const isLocked = pick.status === 'LOCKED';
-                      const pillClass = isBanned
-                        ? 'bg-red-500/15 text-red-300 border-red-500/35'
-                        : isLocked
-                          ? 'bg-slate-700/40 text-slate-300 border-slate-600/40'
-                          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+                      const pillClass = getStatusBadgeClass(pick.status);
 
                       return (
                         <div
                           key={pick.champion}
-                          className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#0B0F17] border border-[#243044]"
+                          className={`flex items-center justify-between gap-3 px-3 py-2 rounded-xl border ${
+                            isPicked
+                              ? 'bg-sky-500/[0.06] border-sky-500/30'
+                              : isBanned
+                                ? 'bg-rose-500/[0.05] border-rose-500/25'
+                                : isLocked
+                                  ? 'bg-[#0B0F17]/70 border-slate-700/60'
+                                  : 'bg-[#0B0F17] border-[#243044]'
+                          }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <ChampPortrait name={pick.champion} size="sm" dimmed={isBanned || isLocked} />
@@ -385,13 +526,20 @@ export const ScoutingBoard: React.FC<Props> = ({
                               <div
                                 className={[
                                   'text-sm font-semibold truncate',
-                                  isBanned ? 'text-slate-400 line-through' : 'text-slate-100',
+                                  isBanned
+                                    ? 'text-rose-300/80 line-through'
+                                    : isLocked
+                                      ? 'text-slate-400'
+                                      : isPicked
+                                        ? 'text-sky-200'
+                                        : 'text-slate-100',
                                 ].join(' ')}
                               >
                                 {pick.champion}
                               </div>
                               <div className="text-[11px] text-slate-400 tabular-nums">
                                 {pick.games} {pick.games === 1 ? 'game' : 'games'}
+                                {isPicked ? ' · Already drafted in this game' : ''}
                               </div>
                             </div>
                           </div>

@@ -130,7 +130,6 @@ export const CommandRoom: React.FC<Props> = ({
   onSimulateReply,
   simulatingReply,
   blueFirstPick,
-  onToggleFirstSelection,
   backendMode,
 }) => {
   const [showAllCandidates, setShowAllCandidates] = useState(false);
@@ -177,11 +176,19 @@ export const CommandRoom: React.FC<Props> = ({
   const mySide = presetDetail.my_team.side.toUpperCase();
   const oppSide = presetDetail.opp_team.side.toUpperCase();
 
-  // Single-source-of-truth revisit option (Bug #3 fix: never hardcode 98.4% or champion names)
+  // Single-source-of-truth revisit option
   const revisit = analysis.revisit_info ?? null;
 
-  // Determine whether the currently previewed champion has a freshly computed / saved opponent reply (Bug #1 fix)
-  const computedFocus = (analysis.focus_candidate || topRec?.champion || '').trim();
+  // Determine currently saved compare pair and whether selectedChamp matches it (Bug 03 fix)
+  const firstBranch = analysis.response_branches[0];
+  const savedBranchA = firstBranch ? parseChampRole(firstBranch.branch_a_pick).champion : '';
+  const savedBranchB = firstBranch ? parseChampRole(firstBranch.branch_b_pick).champion : '';
+  const isSyncedWithCompare = Boolean(
+    firstBranch && activeChamp && activeChamp.toLowerCase() === savedBranchA.toLowerCase(),
+  );
+
+  // Determine whether the currently previewed champion has a freshly computed / saved opponent reply
+  const computedFocus = (savedBranchA || analysis.focus_candidate || topRec?.champion || '').trim();
   const hasSavedReply =
     Boolean(activeChamp) &&
     activeChamp.toLowerCase() === computedFocus.toLowerCase() &&
@@ -192,17 +199,68 @@ export const CommandRoom: React.FC<Props> = ({
     () => (primaryReplyBranch ? primaryReplyBranch.opp_response.map(parseChampRole) : []),
     [primaryReplyBranch],
   );
+  const replyChampSet = useMemo(
+    () => new Set(replyChamps.map((rc) => rc.champion.trim().toLowerCase())),
+    [replyChamps],
+  );
 
-  // Next Cloud9 option shown on the right of the saved reply strip
+  // Next Cloud9 option shown on the right of the saved reply strip (Bug 01 fix: never show an opp-picked champ)
   const nextMyOption = useMemo(() => {
+    const isBlockedByBranch = (champName: string) => {
+      const lower = champName.trim().toLowerCase();
+      return !lower || lower === activeChamp.toLowerCase() || replyChampSet.has(lower);
+    };
+
+    const branchOpt = primaryReplyBranch?.next_my_option;
+    if (branchOpt && !isBlockedByBranch(branchOpt.champion)) {
+      return {
+        champion: branchOpt.champion,
+        role: branchOpt.role,
+        pSurvive: branchOpt.p_survive,
+        reason: branchOpt.reason,
+      };
+    }
+
+    if (revisit && !isBlockedByBranch(revisit.champion)) {
+      return {
+        champion: revisit.champion,
+        role: revisit.role,
+        pSurvive: revisit.p_survive,
+        reason: undefined,
+      };
+    }
+
+    const alt = analysis.recommendations.find((r) => !isBlockedByBranch(r.champion));
+    if (alt) {
+      return {
+        champion: alt.champion,
+        role: alt.role,
+        pSurvive: alt.p_survive,
+        reason: undefined,
+      };
+    }
+
+    return null;
+  }, [primaryReplyBranch, replyChampSet, revisit, analysis.recommendations, activeChamp]);
+
+  // 3-Second Laptop Hero KPI targets (Bug 10 fix)
+  const heroMetricTarget = selectedRec ?? topRec;
+  const heroRevisitKpi = useMemo(() => {
     if (revisit && revisit.champion.toLowerCase() !== activeChamp.toLowerCase()) {
       return { champion: revisit.champion, pSurvive: revisit.p_survive };
     }
-    const alt = analysis.recommendations.find(
+    const nextOpen = analysis.recommendations.find(
       (r) => r.champion.toLowerCase() !== activeChamp.toLowerCase(),
     );
-    return alt ? { champion: alt.champion, pSurvive: alt.p_survive } : null;
-  }, [revisit, analysis.recommendations, activeChamp]);
+    if (nextOpen) {
+      return { champion: nextOpen.champion, pSurvive: nextOpen.p_survive };
+    }
+    return heroMetricTarget
+      ? { champion: heroMetricTarget.champion, pSurvive: heroMetricTarget.p_survive }
+      : null;
+  }, [revisit, analysis.recommendations, activeChamp, heroMetricTarget]);
+
+  const recordedBlueFirstPick = presetDetail.blue_has_first_pick ?? blueFirstPick;
 
   // Hero dynamic coach copy (strictly zero spoilers + single-source-of-truth revisit survival)
   const heroSubtitle = useMemo(() => {
@@ -294,23 +352,23 @@ export const CommandRoom: React.FC<Props> = ({
             TURN {String(analysis.seq).padStart(2, '0')} / 20
           </span>
 
-          {/* Interactive 2026 First Selection compact pill */}
-          <button
-            type="button"
-            onClick={onToggleFirstSelection}
-            title="2026 Riot First Selection decouples Side (Blue/Red) from Pick Order (1st/2nd Pick)"
-            className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-[#0B0F17] border border-[#243044] hover:border-[#00AEEF]/70 transition cursor-pointer"
+          {/* Read-only 2026 First Selection pill in Recorded Time-Machine Replay (Bug 05 fix) */}
+          <div
+            title="Locked to recorded match order in Time-Machine replay. Live custom drafts decouple Side and First Pick."
+            className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-[#0B0F17] border border-[#243044] text-slate-300 select-none cursor-help"
           >
-            <span className="text-slate-400 hidden sm:inline">2026 First Selection</span>
-            <span className="text-slate-400 sm:hidden">1st Sel.</span>
+            <Lock className="w-3 h-3 text-slate-400 shrink-0" />
+            <span className="text-slate-400 hidden sm:inline">2026 First Selection:</span>
+            <span className="text-slate-400 sm:hidden">1st Sel.:</span>
             <span
               className={`font-bold ${
-                blueFirstPick ? 'text-[#00AEEF]' : 'text-[#EF4444]'
+                recordedBlueFirstPick ? 'text-[#00AEEF]' : 'text-[#EF4444]'
               }`}
             >
-              {blueFirstPick ? 'BLUE' : 'RED'}
+              {recordedBlueFirstPick ? 'BLUE' : 'RED'} = 1st Pick
             </span>
-          </button>
+            <span className="text-[10px] font-medium text-slate-500">(Recorded)</span>
+          </div>
 
           {/* Live clickable 00:30 countdown timer */}
           <div className="inline-flex items-center rounded-lg bg-[#0B0F17] border border-[#243044] overflow-hidden">
@@ -513,39 +571,78 @@ export const CommandRoom: React.FC<Props> = ({
         {/* CENTER COLUMN: HERO DECISION CARD (6 cols) */}
         <section className="xl:col-span-6 bg-[#131A26] border border-[#243044] rounded-2xl overflow-hidden flex flex-col justify-between">
           <div>
-            {/* Upper Splash Banner */}
-            <div className="relative min-h-[164px] px-6 py-5 border-b border-[#243044] flex flex-col justify-between overflow-hidden bg-[#0B0F17]">
-              <ChampSplashBg name={activeChamp} />
+            {/* Upper Splash Banner with High-Contrast 3-Second Laptop KPI Strip (Bug 10 fix) */}
+            <div className="relative min-h-[208px] px-5 sm:px-6 py-5 border-b border-[#243044] flex flex-col justify-between overflow-hidden bg-[#0B0F17]">
+              <ChampSplashBg
+                name={activeChamp}
+                overlayClassName="from-[#070B12] via-[#0B0F17]/82 to-[#0B0F17]/40"
+              />
 
-              <div className="relative z-10 flex flex-wrap items-center gap-2">
-                {isTopPick ? (
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#00AEEF]/18 text-[#00AEEF] border border-[#00AEEF]/45">
-                    <Sparkles className="w-3 h-3" />
-                    RECOMMENDED · {selectedRec?.role ?? ''}
-                  </span>
-                ) : (
-                  <>
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#00AEEF]/15 text-[#00AEEF] border border-[#00AEEF]/40">
-                      <Eye className="w-3 h-3" />
-                      PREVIEW · {selectedRec?.role ?? ''}
+              <div>
+                <div className="relative z-10 flex flex-wrap items-center gap-2">
+                  {isTopPick ? (
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/80 text-sky-300 border border-[#00AEEF]/50 backdrop-blur-sm">
+                      <Sparkles className="w-3 h-3" />
+                      RECOMMENDED · {selectedRec?.role ?? ''}
                     </span>
-                    {topRec && (
-                      <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/15 text-[#F59E0B] border border-amber-500/35">
-                        {topRec.champion.toUpperCase()} LEADS
+                  ) : (
+                    <>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/80 text-sky-300 border border-[#00AEEF]/45 backdrop-blur-sm">
+                        <Eye className="w-3 h-3" />
+                        PREVIEW · {selectedRec?.role ?? ''}
                       </span>
-                    )}
-                  </>
-                )}
+                      {topRec && (
+                        <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/80 text-amber-300 border border-amber-500/40 backdrop-blur-sm">
+                          {topRec.champion.toUpperCase()} LEADS
+                        </span>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                <div className="relative z-10 mt-3">
+                  <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+                    {isTopPick ? 'SECURE' : 'PREVIEW'} {activeChamp.toUpperCase()}
+                  </h1>
+                  <p className="mt-1.5 text-sm text-slate-100/95 leading-relaxed max-w-xl drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+                    {heroSubtitle}
+                  </p>
+                </div>
               </div>
 
-              <div className="relative z-10 mt-3">
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-                  {isTopPick ? 'SECURE' : 'PREVIEW'} {activeChamp.toUpperCase()}
-                </h1>
-                <p className="mt-1.5 text-sm text-slate-200/90 leading-relaxed max-w-xl">
-                  {heroSubtitle}
-                </p>
-              </div>
+              {/* Crisp Dark-Backed 3-Column KPI Strip */}
+              {heroMetricTarget && (
+                <div className="relative z-10 mt-4 grid grid-cols-3 gap-2.5 rounded-xl bg-slate-950/88 backdrop-blur-md border border-slate-700/70 px-3.5 py-2.5">
+                  <div className="min-w-0">
+                    <div className="text-lg sm:text-xl font-black text-emerald-300 tabular-nums leading-tight">
+                      {heroRevisitKpi ? `${heroRevisitKpi.pSurvive.toFixed(1)}%` : '—'}
+                    </div>
+                    <div className="mt-0.5 text-[11px] font-semibold text-slate-100 truncate">
+                      {heroRevisitKpi ? `${heroRevisitKpi.champion} stays open` : 'Revisit target'}
+                    </div>
+                  </div>
+
+                  <div className="min-w-0 border-l border-slate-700/70 pl-3">
+                    <div className="text-lg sm:text-xl font-black text-amber-300 tabular-nums leading-tight">
+                      {heroMetricTarget.p_lost.toFixed(1)}%
+                    </div>
+                    <div className="mt-0.5 text-[11px] font-semibold text-slate-100 truncate">
+                      Risk of losing {heroMetricTarget.champion}
+                    </div>
+                  </div>
+
+                  <div className="min-w-0 border-l border-slate-700/70 pl-3">
+                    <div className="text-lg sm:text-xl font-black text-sky-300 tabular-nums leading-tight">
+                      {heroMetricTarget.loss_if_lost_ev > 0
+                        ? `-${heroMetricTarget.loss_if_lost_ev.toFixed(1)} pp`
+                        : '0.0 pp'}
+                    </div>
+                    <div className="mt-0.5 text-[11px] font-semibold text-slate-100 truncate">
+                      Series win cost if lost
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Priority Picks Table */}
@@ -662,36 +759,54 @@ export const CommandRoom: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Action Footer inside Hero Card */}
-          <div className="px-5 py-3.5 border-t border-[#243044] bg-[#0E1420] flex flex-wrap items-center justify-between gap-3">
-            <div
-              className="inline-flex items-center gap-1.5 text-xs text-slate-400"
-              title={analysis.disclaimer}
-            >
-              <Info className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-              <span>Model estimates</span>
+          {/* Action Footer inside Hero Card (Bug 03 explicit champion sync) */}
+          <div className="px-5 py-3.5 border-t border-[#243044] bg-[#0E1420] space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div
+                className="inline-flex items-center gap-1.5 text-xs text-slate-400"
+                title={analysis.disclaimer}
+              >
+                <Info className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <span>Model estimates</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={onOpenComparePaths}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-200 bg-[#131A26] border border-[#243044] hover:border-[#00AEEF]/60 hover:text-white transition cursor-pointer"
+                >
+                  <GitBranch className="w-3.5 h-3.5 text-[#00AEEF]" />
+                  <span>
+                    {firstBranch
+                      ? isSyncedWithCompare
+                        ? `Compare ${savedBranchA} vs ${savedBranchB}`
+                        : `Compare saved: ${savedBranchA} vs ${savedBranchB}`
+                      : 'Compare paths'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => activeChamp && onLockDecision(activeChamp)}
+                  disabled={!activeChamp}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-[#00AEEF] hover:bg-[#1FC0FF] text-[#0B0F17] shadow-[0_0_20px_rgba(0,174,239,0.28)] transition cursor-pointer disabled:opacity-50"
+                >
+                  <span>Lock {activeChamp}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={onOpenComparePaths}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-200 bg-[#131A26] border border-[#243044] hover:border-[#00AEEF]/60 hover:text-white transition cursor-pointer"
-              >
-                <GitBranch className="w-3.5 h-3.5 text-[#00AEEF]" />
-                Compare paths
-              </button>
-
-              <button
-                type="button"
-                onClick={() => activeChamp && onLockDecision(activeChamp)}
-                disabled={!activeChamp}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-[#00AEEF] hover:bg-[#1FC0FF] text-[#0B0F17] shadow-[0_0_20px_rgba(0,174,239,0.28)] transition cursor-pointer disabled:opacity-50"
-              >
-                <span>Lock {activeChamp}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
+            {firstBranch && !isSyncedWithCompare && (
+              <div className="flex items-center gap-1.5 text-[11px] text-amber-300/90 pt-1 border-t border-[#243044]/60">
+                <Info className="w-3.5 h-3.5 shrink-0 text-amber-400" />
+                <span>
+                  Live custom reply for <strong className="font-semibold text-amber-200">{activeChamp}</strong> requires clicking{' '}
+                  <strong className="font-semibold text-amber-200">Simulate reply</strong> (Local Mode).
+                </span>
+              </div>
+            )}
           </div>
         </section>
 
@@ -809,8 +924,11 @@ export const CommandRoom: React.FC<Props> = ({
               </div>
             </div>
 
-            {nextMyOption && (
-              <div className="flex items-center gap-2.5 pl-3 border-l border-[#243044]">
+            {nextMyOption ? (
+              <div
+                className="flex items-center gap-2.5 pl-3 border-l border-[#243044]"
+                title={nextMyOption.reason}
+              >
                 <span className="text-xs text-slate-400">Next {myDisplayName} option</span>
                 <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#00AEEF]/10 border border-[#00AEEF]/35">
                   <ChampPortrait name={nextMyOption.champion} size="xs" />
@@ -819,6 +937,10 @@ export const CommandRoom: React.FC<Props> = ({
                     {nextMyOption.pSurvive.toFixed(1)}%
                   </span>
                 </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 pl-3 border-l border-[#243044] text-xs text-slate-400">
+                <span>No saved follow-up — simulate custom reply</span>
               </div>
             )}
           </div>

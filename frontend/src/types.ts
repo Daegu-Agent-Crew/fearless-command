@@ -49,6 +49,14 @@ export interface Recommendation {
   sup_bot_risk_signal: boolean;
 }
 
+export interface NextMyOption {
+  champion: string;
+  role: string;
+  p_survive: number;
+  p_lost: number;
+  reason?: string;
+}
+
 export interface ResponseBranch {
   id: string;
   label: string;
@@ -62,6 +70,7 @@ export interface ResponseBranch {
   crn_paired_se: number;
   vrf: number;
   runtime_ms: number;
+  next_my_option?: NextMyOption | null;
 }
 
 export interface RevisitInfo {
@@ -100,7 +109,7 @@ export interface FamiliarPick {
   wr: number;
   role?: string;
   flex_entropy?: number;
-  status: 'AVAILABLE' | 'BANNED' | 'LOCKED';
+  status: 'AVAILABLE' | 'PICKED' | 'BANNED' | 'LOCKED';
 }
 
 export interface RosterRow {
@@ -110,6 +119,7 @@ export interface RosterRow {
   pool_depth_pct: number;
   comfort_count: number;
   available_comfort_count?: number;
+  picked_comfort_count?: number;
   banned_comfort_count?: number;
   risk_level: 'CRITICAL' | 'NARROW' | 'HEALTHY';
   top_champions: { champion: string; games: number; recent_games: number; wr: number; role: string; flex_entropy: number; status?: string }[];
@@ -143,6 +153,7 @@ export interface ScoutingData {
   my_team: { id: string; name: string; elo: number; macro: MacroStats };
   opp_team: { id: string; name: string; elo: number; series_wins: number; series_losses: number; series_wr: number; macro: MacroStats };
   banned_now?: string[];
+  picked_now?: string[];
   roster_matrix: RosterRow[];
   sup_bot_pinch_signals: PinchSignal[];
   risk_signal_disclaimer: string;
@@ -182,6 +193,10 @@ export interface RiskItem {
   loss_if_lost_ev: number;
   est_bo5_ev: number;
   est_game_wr: number;
+  model_rank?: number | null;
+  my_player?: string;
+  opp_player?: string;
+  opp_games?: number;
 }
 
 export interface ReviewSequence {
@@ -189,7 +204,9 @@ export interface ReviewSequence {
   turns: ReviewTurnItem[];
   what_was_at_risk: {
     recommended_pick: RiskItem;
+    model_top_pick?: RiskItem;
     actual_c9_pick: RiskItem;
+    model_matches_recorded?: boolean;
     is_validation_case: boolean;
   };
 }
@@ -223,6 +240,11 @@ export interface PresetDetail {
 }
 
 export interface AuditSummary {
+  eval_meta?: {
+    train_version: string;
+    eval_date: string;
+    research_vs_service_note: string;
+  };
   data_reconciliation: { stage: string; series: number; games_total: number; games_2025: number | null; games_2026: number | null; note: string }[];
   win_prob_ablation: {
     model: string; auc: number; delta_auc: number; ci95: [number, number]; acc: number; hits: string;
@@ -233,6 +255,17 @@ export interface AuditSummary {
   pick_survival: {
     n_test_rows: number; n_test_series: number; baseline_auc: number; ensemble_auc: number;
     delta_auc: number; delta_auc_ci95: [number, number]; brier: number; ece_10bin: number; ece_note: string;
+    deployed_service_model?: {
+      name: string;
+      oos_2026_auc: number;
+      delta_auc: number;
+      brier: number;
+      logloss: number;
+      train_split: string;
+      eval_split: string;
+      evaluated_at: string;
+      note: string;
+    };
     subgroups: { name: string; n: number; base_auc: number; ens_auc: number; delta: number }[];
     calibration_bins: { bin: string; pred: number; emp: number; n: number }[];
   };

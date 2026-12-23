@@ -86,10 +86,11 @@ The single biggest return on our AI-assisted workflow was **not** boilerplate sp
 | :--- | :--- |
 | **Dataset Reconciliation** | 100% transparent accounting: `1,741` README games → `1,602` modeled games (`728` valid series; `1,162` train / `440` OOS test / `104` G3–G5) |
 | **Pre-Game Role Inference** | `4,400 / 4,400` (`100.00%`) zero-leakage accuracy on 2026 OOS despite `93.8%` scrambled raw lobby slots |
-| **Pick Survival Calibration** | `30,488` OOS turns: **ROC-AUC `0.7665` (`+0.1895*`)**, **Round 2 AUC `0.8290`**, **10-bin `ECE = 0.0165`** (with explicit `<50%` low-tail caution for `n=198` cases) |
+| **Pick Survival Calibration** | `30,488` OOS turns (all 8 non-empty bins reconciled `30,488/30,488`): Research LR+LGBM **ROC-AUC `0.7661` (`+0.1892*`, `ECE 0.0179`)** + Deployed 18-feat Service LR **ROC-AUC `0.7163` (`ECE 0.0113`)** transparently reported side-by-side |
+| **Causal & QA Guardrails** | `tests/test_causal_invariance.py` proves **100% bitwise pre-turn invariance** under post-`seq 9` perturbations; `tests/check_fearless_snapshot.py` verifies `0 errors` across Snapshot, Live API, and Clean-Environment Fallback |
 | **Real-Time CRN Branching** | Vectorized NumPy Common Random Numbers: **`55x–555x` variance reduction**, **`< 5 ms`** interactive 3-branch snapshot refresh (`< 280 ms` for full 10,000-rollout deep audit) |
 | **Production App Scope** | **6 integrated coaching screens** (`Series desk`, `Scouting`, `Draft room` + `Compare Paths`, `Fearless pool`, `Review`, `Model checks`) + dual Local/Public Demo runtime |
-| **GRID Data Governance** | Zero raw GRID files redistributed; Public Live Demo ships purely aggregated JSON (`demoSnapshot.json`, `156 KB`) |
+| **GRID Data Governance** | Zero raw GRID files redistributed; Public Live Demo ships purely aggregated JSON (`demoSnapshot.json`, `163 KB`); self-contained `backend/build_cache.py` reproduces full local mode cleanly |
 
 ---
 

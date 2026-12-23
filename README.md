@@ -6,10 +6,10 @@
 Built for the **Cloud9 × JetBrains: Sky's The Limit Hackathon 2026 — Category 2 (League of Legends)** and targeting the **Best AI-Powered Workflow Story** bonus prize ([`AI_SHOWCASE.md`](AI_SHOWCASE.md)).
 
 ### Live Public Demo & Submission Docs
-- **Live Public Demo (GitHub Pages):** https://daegu-agent-crew.github.io/fearless-command/ *(runs purely on aggregated `demoSnapshot.json`, `156 KB` — zero raw GRID data)*
-- **AI-Powered Workflow Story:** [`AI_SHOWCASE.md`](AI_SHOWCASE.md) *(how multi-agent AI + adversarial critique + JetBrains workflow caught 5 major methodological traps)*
+- **Live Public Demo (GitHub Pages):** https://daegu-agent-crew.github.io/fearless-command/ *(runs purely on aggregated `demoSnapshot.json`, `163 KB` — zero raw GRID data)*
+- **AI-Powered Workflow Story:** [`AI_SHOWCASE.md`](AI_SHOWCASE.md) *(how multi-agent AI + adversarial QA + JetBrains workflow caught 5 major methodological traps + 10 pre-submission QA defects)*
 - **Devpost Submission & Video Script Packet:** [`docs/DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md)
-- **Live Usage Test Video (Korean Preview, 51s):** [`docs/fearless_command_live_test_kr.mp4`](docs/fearless_command_live_test_kr.mp4)
+- **English 3-Minute Demo Video (1080p):** [`docs/fearless_command_demo_en.mp4`](docs/fearless_command_demo_en.mp4)
 
 ---
 
@@ -37,7 +37,7 @@ All numbers below come directly from the production `FearlessCommandEngine` (str
 | Series (GRID ID) | Context | Key Decision (`seq 9` / `R2`) | Survival & Urgency (Single-Source) | Counterfactual / Validation Finding |
 | :--- | :--- | :--- | :--- | :--- |
 | **`2796222`** (2025-06-15) | LTA North Split 2 Finals vs FlyQuest (G4, C9 leads 2–1) | **Lock `Corki` (BOT)** vs Actual **`Aurora` (MID)** | **`Corki`: `90.4%` survival (`9.6%` loss risk, `CONTESTED`, `0.153%` Delay Risk)** vs **`Aurora`: `97.4%` survival (`2.6%` loss risk, `DELAYABLE`)** after FLY already locked `Taliyah (MID)` at `B1` | 10k CRN audit: **`Corki` `+2.31%` Bo5 EV** (`95% CRN CI [+2.02%, +2.60%]`, positive across all response branches). Recorded draft: C9 took `Aurora`, FLY immediately took `Corki` at `seq 10`. |
-| **`2796218`** (2025-06-07) | LTA North Split 2 Playoffs vs FlyQuest (G5 decider, 40 locked) | **Validation Case:** Actual C9 **`Sejuani` (JGL)** denial vs Passing to **`Aurora` (MID)** | **`Sejuani`: `71.5%` survival (`28.5%` loss risk, `LOCK NOW`, `0.319%` Delay Risk)** vs **`Aurora`: `93.1%` survival (`6.9%` loss risk, `DELAYABLE`)** | **Validation case** confirming C9's real-world `Sejuani` denial against Inspired (`+2.48%` Bo5 EV vs passing to `Aurora`). |
+| **`2796218`** (2025-06-07) | LTA North Split 2 Playoffs vs FlyQuest (G5 decider, 40 locked) | **Model #1 `Hwei` (MID)** vs Recorded C9 **`Sejuani` (JGL)** (`Model Rank #6`) | **`Hwei`: `91.4%` survival (`8.6%` loss risk, `CONTESTED`, `0.173%` Delay Risk)** vs **`Sejuani`: `71.5%` survival (`28.5%` steal risk — highest in pool, `LOCK NOW`, `0.319%` Delay Risk)** | **Clean separation in `Review`:** Model #1 (`Hwei`) and Cloud9's actual pick (`Sejuani`, highest steal risk against Inspired; `+2.48%` Bo5 EV vs passing to `Aurora`) are displayed distinctly without conflating them. |
 | **`2825047`** (2025-09-05) | LTA North Split 3 Playoffs vs 100 Thieves (G5 decider, 40 locked) | **Lock `Yone` (MID)** vs Actual **`Leona` (SUP)** | **`Yone`: `74.1%` survival (`25.9%` loss risk, `LOCK NOW`, `0.374%` Delay Risk)** vs **`Leona`: `85.4%` survival (`14.6%` loss risk, `CONTESTED`)** | 10k CRN audit: **`Yone` `+2.00%` Bo5 EV** vs actual `Leona` (100T took `Yone + Gwen` on the next turn). |
 
 ---
@@ -88,13 +88,14 @@ All numbers below come directly from the production `FearlessCommandEngine` (str
 
 | Evaluation Slice | Rows (`n`) | Meta Baseline AUC | Ensemble AUC | ΔAUC |
 | :--- | :---: | :---: | :---: | :---: |
-| **All 2026 OOS Turns** | `30,488` | `0.5771` | **`0.7665`** | **`+0.1895*`** (`CI [+0.1788, +0.2006]`) |
+| **All 2026 OOS Turns (Research LR+LGBM Ens)** | `30,488` | `0.5771` | **`0.7661`** | **`+0.1892*`** (`CI [+0.1788, +0.2006]`) |
+| **All 2026 OOS Turns (Deployed Service LR, 18-feat)** | `30,488` | `0.5771` | **`0.7163`** | **`+0.1392`** (`ECE 0.0113`, `Brier 0.0849`) |
 | Round 1 (`seq 7, 9`) | `12,474` | `0.5983` | `0.7486` | `+0.1506` |
 | Cross-Phase (`seq 11, 12`) | `11,687` | `0.5580` | `0.7414` | `+0.1834` |
 | **Round 2 (`seq 17`)** | `6,327` | `0.5803` | **`0.8290`** | **`+0.2487`** |
 | Deep Fearless (Games 3–5) | `7,235` | `0.5814` | `0.7662` | `+0.1844` |
 
-- **Calibration Summary:** Brier `0.0833`, 10-bin **`ECE = 0.0165`** (mean calibration error across all `30,488` predictions — *not* a per-prediction error bound). High-probability bins (`80–100%`, `n = 24,255`) track empirical survival within `0.1%`, while **predictions `< 50%` (`n = 198` sparse cases)** exhibit higher empirical survival (`30–40%`: pred `35.8%` vs emp `61.9%`, `n=21`; `40–50%`: pred `46.3%` vs emp `69.5%`, `n=177`) and require caution.
+- **Research Benchmark vs Deployed Service Engine:** `Model checks` explicitly reports BOTH the offline **Research LR+LGBM Ensemble** (`ROC-AUC 0.7661`, `Brier 0.0835`, 10-bin `ECE = 0.0179`) and the lightweight **Deployed 18-Feature Logistic Regression (`C=0.05`) Service Engine** (`ROC-AUC 0.7163`, `Brier 0.0849`, `ECE = 0.0113`) used for deterministic sub-millisecond live inference. All 8 non-empty calibration bins (including `[0.2–0.3]`, `n=3`) reconcile to exact **`30,488 / 30,488`** predictions, with explicit caution on sparse `< 50%` predictions.
 
 ---
 
@@ -109,25 +110,33 @@ All numbers below come directly from the production `FearlessCommandEngine` (str
 ## Quick Start (Local Full GRID Mode vs Public Demo Mode)
 
 ### GRID Data License Compliance
-This repository contains **zero** raw GRID `.zst` feeds, `.jsonl` extracts, or derived match databases. The Public Live Demo uses aggregated outputs only (`frontend/src/data/demoSnapshot.json`, `156 KB`). For local full-engine mode, clone the official hackathon starter data repo **as a sibling folder** (never inside this repo):
+This repository contains **zero** raw GRID `.zst` feeds, `.jsonl` extracts, or derived match databases. The Public Live Demo uses aggregated outputs only (`frontend/src/data/demoSnapshot.json`, `163 KB`). For local full-engine mode, clone the official hackathon starter data repo **as a sibling folder** (never inside this repo):
 
 ```bash
-# 1. Clone official GRID starter data next to this repository
+# 1. Clone official GRID starter data next to this repository & build local gitignored cache
 git clone https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git ../stl-hackathon-2026-grid-starter
-
-# 2. Run FastAPI backend + built React frontend
-cd backend
 pip install fastapi uvicorn numpy scipy scikit-learn lightgbm zstandard
-python -m uvicorn main:app --host 127.0.0.1 --port 8000
+python backend/build_cache.py --data-dir ../stl-hackathon-2026-grid-starter
+
+# 2. Build the React frontend bundle
+cd frontend && npm ci && npm run build && cd ..
+
+# 3. Start FastAPI backend + built frontend on http://127.0.0.1:8000
+python -m uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-Open **http://127.0.0.1:8000**. Without a local GRID backend running, the frontend automatically runs in **Public Demo Snapshot Mode (`SAVED ANALYSIS`)**:
+> **Zero-Setup Fallback:** If you start `uvicorn` *before* running `backend/build_cache.py`, the backend gracefully boots in `snapshot_fallback` mode (`200 OK` on `/api/health`, `/api/presets`, `/api/preset/{id}`, `/api/audit`) instead of crashing. You can also set `STL_DATA_DIR` or `FC_LOCAL_CACHE` to customize paths.
 
+### Automated Regression & Causal Invariance Tests
 ```bash
-cd frontend
-npm install
-npm run dev
+# Verify 0 errors across Snapshot JSON, Live GRID API, and Clean-Environment Fallback
+python tests/check_fearless_snapshot.py
+
+# Prove strict pre-turn causality (100% bitwise invariance under post-seq 9 & post-game perturbations)
+python tests/test_causal_invariance.py
 ```
+
+Open **http://127.0.0.1:8000** (or run `cd frontend && npm run dev` for standalone Public Demo Snapshot Mode).
 
 ---
 

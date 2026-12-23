@@ -67,12 +67,12 @@ TIME_MACHINE_PRESETS = [
         "opp_wins": 1,
         "practice_prompt": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
         "headline": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
-        "post_review_summary": "Recorded draft · Cloud9 selected Aurora and FlyQuest took Corki on the next turn.",
+        "post_review_summary": "Recorded draft · Cloud9 selected Aurora at R2 and FlyQuest took Corki + Nautilus on the next turn.",
         "featured_champ": "Corki",
-        "revisit_champion": "Aurora",
+        "revisit_champion": "K'Sante",
         "actual_c9_pick": "Aurora",
         "recommended_pick": "Corki",
-        "comparison_note": "Model-estimated counterfactual at seq 9 comparing Locking Corki vs Actual Aurora (accounting for seq 10-11 FLY responses).",
+        "comparison_note": "Model-estimated counterfactual at seq 9 comparing Model #1 Corki vs Recorded Aurora (accounting for seq 10-11 FLY responses).",
     },
     {
         "id": "c9_fly_playoffs_2796218_g5_s9",
@@ -83,14 +83,14 @@ TIME_MACHINE_PRESETS = [
         "decision_seq": 9,
         "c9_wins": 2,
         "opp_wins": 2,
-        "practice_prompt": "40 champions locked in Game 5 decider vs FlyQuest. Which contested jungler/carry must be locked now?",
-        "headline": "40 champions locked in Game 5 decider vs FlyQuest. Which contested jungler/carry must be locked now?",
-        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (denying Inspired) and FlyQuest answered with Ziggs + Tristana.",
-        "featured_champ": "Sejuani",
-        "revisit_champion": "Aurora",
+        "practice_prompt": "40 champions locked in Game 5 decider vs FlyQuest. Which contested carry or jungler must be locked now?",
+        "headline": "40 champions locked in Game 5 decider vs FlyQuest. Which contested carry or jungler must be locked now?",
+        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model's #1 Bo5 EV pick was Hwei.",
+        "featured_champ": "Hwei",
+        "revisit_champion": "Zyra",
         "actual_c9_pick": "Sejuani",
-        "recommended_pick": "Sejuani",
-        "comparison_note": "Validation case: compares Actual C9 Sejuani denial vs Passing Sejuani -> Aurora at seq 9.",
+        "recommended_pick": "Hwei",
+        "comparison_note": "Model-estimated comparison at seq 9 comparing Model #1 Hwei vs Recorded C9 Sejuani denial.",
     },
     {
         "id": "c9_100t_playoffs_2825047_g5_s9",
@@ -105,10 +105,10 @@ TIME_MACHINE_PRESETS = [
         "headline": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
         "post_review_summary": "Recorded draft · Cloud9 selected Leona at R2 and 100 Thieves took Yone + Gwen on the next turn.",
         "featured_champ": "Yone",
-        "revisit_champion": "Leona",
+        "revisit_champion": "Camille",
         "actual_c9_pick": "Leona",
         "recommended_pick": "Yone",
-        "comparison_note": "Model-estimated counterfactual at seq 9 comparing Locking Yone vs Actual Leona.",
+        "comparison_note": "Model-estimated counterfactual at seq 9 comparing Model #1 Yone vs Recorded Leona.",
     },
 ]
 
@@ -201,6 +201,26 @@ class FearlessCommandEngine:
                 score[i, r] = w_p * math.log(p_prob) + w_c * math.log(c_prob)
         _, col_ind = linear_sum_assignment(-score)
         return [ROLES[c] for c in col_ind]
+
+    def assign_picks_to_roles_causal(
+        self,
+        roster: dict[str, str],
+        picked_champs: list[str],
+    ) -> dict[str, str]:
+        """Assign already-picked champions (seq < decision_seq) to distinct open roles using ONLY causal priors."""
+        if not picked_champs:
+            return {}
+        picks = picked_champs[:5]
+        k = len(picks)
+        score = np.zeros((k, 5), dtype=np.float64)
+        for i, ch in enumerate(picks):
+            c_probs = self.get_champ_role_probs(ch)
+            for r_idx, r_name in enumerate(ROLES):
+                pid = roster.get(r_name, "")
+                p_cnt = self.player_champ_n[pid][ch] if pid else 0
+                score[i, r_idx] = 3.0 * float(c_probs[r_idx]) + math.log1p(p_cnt)
+        row_ind, col_ind = linear_sum_assignment(-score)
+        return {ROLES[int(c)]: picks[int(r)] for r, c in zip(row_ind, col_ind)}
 
     def recover_roles_postgame(self, players: list[dict]) -> list[str]:
         score = _postgame_stat_matrix(players)
@@ -1012,8 +1032,15 @@ class FearlessCommandEngine:
                 "urgency": "LOCK NOW" if p_s < 0.82 else ("CONTESTED" if p_s < 0.92 else "DELAYABLE"),
             }
         elif len(recommendations) >= 2:
-            # Fallback for live/custom draft: highest-survival delayable candidate outside #1
-            rv = max(recommendations[1:], key=lambda x: x["p_survive"])
+            # Causal dynamic revisit target: highest-EV delayable open alternative (prefer distinct role from #1)
+            top_rec = recommendations[0]
+            alt_pool = [r for r in recommendations[1:] if r["role"] != top_rec["role"] and r["p_survive"] >= 90.0]
+            if not alt_pool:
+                alt_pool = [r for r in recommendations[1:] if r["p_survive"] >= 90.0]
+            if alt_pool:
+                rv = max(alt_pool, key=lambda x: (x["est_bo5_ev"], x["p_survive"]))
+            else:
+                rv = max(recommendations[1:], key=lambda x: (x["p_survive"], x["est_bo5_ev"]))
             revisit_info = {
                 "champion": rv["champion"],
                 "role": rv["role"],
@@ -1136,13 +1163,16 @@ class FearlessCommandEngine:
                 if rr0 in open_opp_roles and rr0 not in opp_b:
                     opp_b[rr0] = cc0
 
+            open_my_roles_after_a = {r for r in open_my_roles if r != branch_a_cand["role"]}
             for idx_b, (label, picks_pair) in enumerate(resp_scenarios[:3]):
                 opp_a = dict(base_opp)
                 resp_labels = []
+                opp_taken_champs: list[str] = []
                 for rr, cc, _ in picks_pair:
                     if rr in open_opp_roles and rr not in opp_a and cc != branch_a_cand["champion"]:
                         opp_a[rr] = cc
                         resp_labels.append(f"{cc} ({rr})")
+                        opp_taken_champs.append(cc)
                 sim = self.simulate_crn_branch_pair(
                     my_tid, opp_tid, my_roster, opp_roster,
                     my_wins, opp_wins, my_is_blue,
@@ -1152,6 +1182,47 @@ class FearlessCommandEngine:
                     n_rollouts=max(3000, n_rollouts),
                     seed=7777 + idx_b,
                 )
+                # Bug 01 fix: branch-conditioned next_my_option guaranteed NOT in opp_response, unavail, or branch_a_pick
+                opp_taken_set = set(opp_taken_champs)
+                blocked = set(unavail) | {branch_a_cand["champion"]} | opp_taken_set
+                next_my_option: dict[str, Any] | None = None
+                if (
+                    revisit_info is not None
+                    and revisit_info["champion"] not in blocked
+                    and revisit_info["role"] in open_my_roles_after_a
+                ):
+                    next_my_option = {
+                        "champion": revisit_info["champion"],
+                        "role": revisit_info["role"],
+                        "p_survive": revisit_info["p_survive"],
+                        "p_lost": revisit_info["p_lost"],
+                        "reason": "Revisit target stays open",
+                    }
+                else:
+                    fallback_cand = next(
+                        (
+                            c for c in recommendations
+                            if c["champion"] not in blocked and c["role"] in open_my_roles_after_a
+                        ),
+                        None,
+                    )
+                    if fallback_cand is not None:
+                        if revisit_info is not None and revisit_info["champion"] in opp_taken_set:
+                            opp_note = f"opponent took {revisit_info['champion']}"
+                        elif revisit_info is not None and revisit_info["champion"] == branch_a_cand["champion"]:
+                            opp_note = f"locked {branch_a_cand['champion']} now"
+                        elif revisit_info is not None and revisit_info["role"] == branch_a_cand["role"]:
+                            opp_note = f"{branch_a_cand['role']} filled by {branch_a_cand['champion']}"
+                        else:
+                            opp_note = "highest open alternative"
+                        next_my_option = {
+                            "champion": fallback_cand["champion"],
+                            "role": fallback_cand["role"],
+                            "p_survive": fallback_cand["p_survive"],
+                            "p_lost": fallback_cand["p_lost"],
+                            "reason": f"Next open option ({opp_note})",
+                        }
+
                 branches.append({
                     "id": f"resp_{idx_b + 1}",
                     "label": label,
@@ -1165,6 +1236,7 @@ class FearlessCommandEngine:
                     "crn_paired_se": sim["crn_paired_se"],
                     "vrf": sim["variance_reduction_factor"],
                     "runtime_ms": sim["runtime_ms"],
+                    "next_my_option": next_my_option,
                 })
         branches_ms = round((time.perf_counter() - t_br0) * 1000.0, 2)
 
@@ -1190,15 +1262,27 @@ class FearlessCommandEngine:
         opp_tid: str,
         locked: set[str] | None = None,
         banned_now: set[str] | None = None,
+        picked_now: set[str] | None = None,
         my_roster_override: dict[str, str] | None = None,
         opp_roster_override: dict[str, str] | None = None,
     ) -> dict[str, Any]:
-        locked = locked or set()
-        banned_now = banned_now or set()
+        locked = set(locked) if locked else set()
+        banned_now = set(banned_now) if banned_now else set()
+        picked_now = set(picked_now) if picked_now else set()
+        unavail_now = locked | banned_now | picked_now
         my_mac = self.get_team_macro(my_tid)
         opp_mac = self.get_team_macro(opp_tid)
         opp_roster = opp_roster_override or self.team_latest_roster.get(opp_tid, {})
         my_roster = my_roster_override or self.team_latest_roster.get(my_tid, {})
+
+        def _champ_status(ch_name: str) -> str:
+            if ch_name in locked:
+                return "LOCKED"
+            if ch_name in banned_now:
+                return "BANNED"
+            if ch_name in picked_now:
+                return "PICKED"
+            return "AVAILABLE"
 
         roster_matrix = []
         pinch_targets = []
@@ -1214,7 +1298,7 @@ class FearlessCommandEngine:
             familiar_picks = [
                 {
                     **x,
-                    "status": "BANNED" if x["champion"] in banned_now else "AVAILABLE",
+                    "status": _champ_status(x["champion"]),
                 }
                 for x in comf
             ]
@@ -1238,16 +1322,18 @@ class FearlessCommandEngine:
             top_annotated = [
                 {
                     **x,
-                    "status": "BANNED" if x["champion"] in banned_now else "AVAILABLE",
+                    "status": _champ_status(x["champion"]),
                 }
                 for x in pool[:4]
             ]
             avail_comf = [x for x in familiar_picks if x["status"] == "AVAILABLE"]
-            banned_comf_cnt = len(familiar_picks) - len(avail_comf)
+            banned_comf_cnt = sum(1 for x in familiar_picks if x["status"] == "BANNED")
+            picked_comf_cnt = sum(1 for x in familiar_picks if x["status"] == "PICKED")
 
-            strength = self.get_player_pool_strength(pid, locked)
+            # Exclude LOCKED, BANNED, and PICKED champions from remaining open pool depth
+            strength = self.get_player_pool_strength(pid, unavail_now)
             depth_pct = int(round(strength * 100))
-            risk_level = "CRITICAL" if len(comf) <= 2 else ("NARROW" if len(comf) <= 4 else "HEALTHY")
+            risk_level = "CRITICAL" if len(avail_comf) <= 2 else ("NARROW" if len(avail_comf) <= 4 else "HEALTHY")
             roster_matrix.append({
                 "role": r,
                 "player_id": pid,
@@ -1256,15 +1342,16 @@ class FearlessCommandEngine:
                 "comfort_count": len(comf),
                 "available_comfort_count": len(avail_comf),
                 "banned_comfort_count": banned_comf_cnt,
+                "picked_comfort_count": picked_comf_cnt,
                 "risk_level": risk_level,
                 "top_champions": top_annotated,
                 "familiar_picks": familiar_picks,
                 "locked_familiar_picks": locked_familiar,
                 "is_sup_risk_role": r == "SUP",
             })
-            pinch_pool = avail_comf if avail_comf else familiar_picks
-            if r in ("SUP", "BOT") and pinch_pool:
-                for it in pinch_pool[:2]:
+            # Strictly recommend pinching ONLY currently AVAILABLE comfort picks (never PICKED/BANNED/LOCKED)
+            if r in ("SUP", "BOT") and avail_comf:
+                for it in avail_comf[:2]:
                     # Compute empirical comfort-cliff pinch score (minus self opportunity cost)
                     my_pid = my_roster.get(r)
                     self_cnt = self.player_champ_n[my_pid][it["champion"]] if my_pid else 0
@@ -1302,6 +1389,7 @@ class FearlessCommandEngine:
                 "macro": opp_mac,
             },
             "banned_now": sorted(banned_now),
+            "picked_now": sorted(picked_now),
             "roster_matrix": roster_matrix,
             "sup_bot_pinch_signals": pinch_targets[:5],
             "risk_signal_disclaimer": "SUP/BOT pinch scores reflect historical within-team correlations (Patch 15.9 normalized), not guaranteed causal gold swings.",

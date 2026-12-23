@@ -70,13 +70,13 @@ Because **93.8%** of raw GRID lobby player slots were scrambled, we built a stri
 
 #### 2. Four Empirically Audited Modeling Engines
 
-- **Pick Survival Probability (`ROC-AUC 0.7665`, `+0.1895*` vs Meta Baseline)**  
-  Evaluated across **30,488 uncensored 2026 OOS turns (202 series)**: predicts `P(champion C survives until our next pick turn)` using exact Bayesian open-role posteriors, 40-game rolling player pools, 20-step `draftActions` turn geometry, and 2026 First Selection state.
+- **Pick Survival Probability (Research Ensemble `ROC-AUC 0.7661`, `+0.1892*`; Deployed 18-Feature Service LR `ROC-AUC 0.7163`, `ECE 0.0113`)**  
+  Evaluated across **30,488 uncensored 2026 OOS turns (202 series)** — with all 8 non-empty calibration bins (including `[0.2–0.3]`, `n=3`) summing to exact `30,488 / 30,488` inside `Model checks`: predicts `P(champion C survives until our next pick turn)` using exact Bayesian open-role posteriors, 40-game rolling player pools, 20-step `draftActions` turn geometry, and 2026 First Selection state.
   - Round 1 (`seq 7, 9`, `n=12,474`): AUC `0.7486` (`+0.1506`)
   - Cross-Phase (`seq 11, 12`, `n=11,687`): AUC `0.7414` (`+0.1834`)
   - Round 2 (`seq 17`, `n=6,327`): AUC `0.8290` (`+0.2487`)
   - Deep Fearless Games 3–5 (`n=7,235`): AUC `0.7662` (`+0.1844`)
-  - Brier Score: `0.0833`; 10-bin **`ECE = 0.0165`** (mean calibration error across all 30,488 predictions).
+  - Research Ensemble: Brier `0.0835`, 10-bin `ECE = 0.0179` | Deployed 18-Feature Service LR (`C=0.05`): Brier `0.0849`, 10-bin `ECE = 0.0113`.
 
 - **Pruned Win-Probability & Series Engine (Architectural Inspiration: Dual Player-Aware Modeling)**  
   Drawing architectural inspiration from *Drafting for the Players* (Segan, Pysher & Lipson, Nov 2026) for player-champion comfort modeling (strictly as modeling inspiration, without cross-game metric comparison), we combined **Elo + Player-Aware Mastery/Comfort + Patch 15.9-Normalized `.zst` Macro** while pruning overfitting naive draft interaction terms (`-0.0051` OOS AUC). Hyperparameters were selected strictly on **2025-only 5-fold series-grouped CV (`AUC 0.7009`, `LogLoss 0.6279`)**:
@@ -93,7 +93,7 @@ Because **93.8%** of raw GRID lobby player slots were scrambled, we built a stri
 - **Interactive CRN Paired Bo5 Response Branching**  
   Using **Common Random Numbers (CRN)** inside vectorized NumPy rollouts reduces variance by **20x–550x+** compared to independent Monte Carlo sampling:
   - Series `2796222` (Finals G4 `seq 9`, vs FLY): `Corki` vs actual `Aurora` yields **`+2.31%` Bo5 EV (`95% CRN CI [+2.02%, +2.60%]`)** in the 10,000-rollout counterfactual audit (positive across all response branches); interactive `Compare Paths` (`Corki` vs `#2` `K'Sante`) runs all 3 branches in **`4.82 ms`** (`VRF 59.4x–79.8x`).
-  - Series `2796218` (Playoffs G5 `seq 9`, vs FLY — **Validation Case**): compares Cloud9's *actual* `Sejuani` denial (`71.5%` survival, `LOCK NOW`) against passing to `Aurora` (`93.1%` survival, `DELAYABLE`), confirming **`+2.48%` Bo5 EV** for C9's real-world lock.
+  - Series `2796218` (Playoffs G5 `seq 9`, vs FLY): cleanly separates **Model #1 (`Hwei` MID, `91.4%` survival)** from **Recorded C9 Pick (`Sejuani` JGL, Model Rank `#6`, `71.5%` survival — highest steal risk in pool, `+2.48%` Bo5 EV vs passing to `Aurora`)** without conflating them in `Review`.
   - Series `2825047` (Playoffs G5 `seq 9`, vs 100T): `Yone` (`74.1%` survival, `LOCK NOW`) vs actual `Leona` (`85.4%`, `CONTESTED`) yields **`+2.00%` Bo5 EV** in the 10,000-rollout audit.
 
 - **Stack:** FastAPI + Python 3.13 (`numpy`, `scipy`, `scikit-learn`, `lightgbm`, `zstandard`) backend; React 18 + TypeScript + Vite + Tailwind CSS v4 frontend; JetBrains PyCharm & WebStorm workflow; automated GitHub Pages deployment.
@@ -109,7 +109,7 @@ We deliberately exposed every limitation inside the app's **Model checks** tab r
 3. **Cutting Non-Replicable Single-Champion Macro Claims** — Single-champion macro disruption tests failed Benjamini-Hochberg FDR (`0 / 1,148` at `q < 0.10`, split-half `r ≈ 0`) and were removed entirely. Support (`SUP`) within-team comfort-cliff findings (`-1,440G` `p = 0.0025`, G3–5 `-1,848G` `p = 0.034`) are presented strictly as **correlational risk signals**, never causal claims.
 4. **Iterative Pruning Transparency** — 2026 OOS metrics reflect iterative feature pruning (removing Naive Draft); all hyperparameter tuning remained locked strictly to 2025-only 5-fold series-grouped CV (`AUC 0.7009`, `LogLoss 0.6279`).
 5. **Patch 15.9 Void Grubs Confounder & 2026 First Selection** — Discovering and correcting both mid-dataset rule changes prevented major silent regressions across 2025→2026 generalization.
-6. **Strict GRID Data Governance** — Zero raw GRID `.zst` feeds or derived match databases are redistributed. The public demo runs purely on aggregated snapshot outputs (`demoSnapshot.json`, `156 KB`).
+6. **Strict GRID Data Governance & Automated Causal Invariance Tests** — Zero raw GRID `.zst` feeds or derived match databases are redistributed (`demoSnapshot.json` is `163 KB` of aggregated outputs only). Automated tests (`tests/check_fearless_snapshot.py` & `tests/test_causal_invariance.py`) prove `0` UI/data contradictions and **100% bitwise turn-`seq` causal invariance** under post-decision draft/stat perturbations.
 
 ---
 
