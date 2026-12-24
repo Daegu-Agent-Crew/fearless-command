@@ -251,6 +251,14 @@ def _build_pick_slot_labels(blue_has_fp: bool) -> dict[int, str]:
     return labels
 
 
+def describe_model_lead(analysis: dict[str, Any]) -> str:
+    """Name the leading pick, or all of them when the model cannot separate them."""
+    champs = analysis["close_call"]["champions"]
+    if len(champs) < 2:
+        return f"the model's top priority pick was {champs[0]}"
+    return f"the model rated {', '.join(champs[:-1])} and {champs[-1]} about equally"
+
+
 def build_preset_payload(
     eng: FearlessCommandEngine,
     series: dict[str, Any],
@@ -504,18 +512,19 @@ def build_preset_payload(
     actual_c9_pick_item = _risk_snapshot(preset_out["actual_c9_pick"])
     model_matches_recorded = model_top_champ == preset_out["actual_c9_pick"]
 
+    model_lead = describe_model_lead(analysis) if top_rec else f"the model's top priority pick was {model_top_champ}"
     dynamic_post_review_summaries = {
         "c9_fly_playoffs_2796218_g5_s9": (
             f"Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) "
-            f"and FlyQuest answered with Ziggs + Tristana, while the model's top priority pick was {model_top_champ}."
+            f"and FlyQuest answered with Ziggs + Tristana, while {model_lead}."
         ),
         "c9_fly_finals_2796222_g4_s9": (
             f"Recorded draft · Cloud9 took Aurora at R2 and FlyQuest answered with Corki + Nautilus, "
-            f"while the model's top priority pick was {model_top_champ}."
+            f"while {model_lead}."
         ),
         "c9_100t_playoffs_2825047_g5_s9": (
             f"Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, "
-            f"while the model's top priority pick was {model_top_champ}."
+            f"while {model_lead}."
         ),
     }
     if preset_out["id"] in dynamic_post_review_summaries:

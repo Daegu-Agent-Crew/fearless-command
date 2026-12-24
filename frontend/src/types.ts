@@ -47,6 +47,18 @@ export interface Recommendation {
   opp_comfort_left_after: number;
   flex_entropy: number;
   sup_bot_risk_signal: boolean;
+  ranking_score?: number;
+  gap_pp?: number;
+  gap_se_pp?: number;
+  is_close_call?: boolean;
+}
+
+/** Candidates the model cannot clearly separate from the leader (leader included). */
+export interface CloseCall {
+  is_close: boolean;
+  champions: string[];
+  margin_pp: number;
+  method: 'paired_crn' | 'estimated_se';
 }
 
 export interface NextMyOption {
@@ -102,6 +114,7 @@ export interface DraftAnalysis {
   intervening_opp_picks: number;
   intervening_opp_bans: number;
   recommendations: Recommendation[];
+  close_call?: CloseCall;
   response_branches: ResponseBranch[];
   revisit_info?: RevisitInfo | null;
   focus_candidate?: string | null;

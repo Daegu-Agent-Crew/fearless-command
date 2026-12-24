@@ -3,6 +3,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  Equal,
   Eye,
   GitBranch,
   Info,
@@ -52,6 +53,10 @@ function formatEventMeta(title: string, date: string): string {
   // Insert a crisp middle dot between league and stage if present (e.g. "LTA North Split 2 Finals")
   const formattedPrefix = rawPrefix.replace(/^(LTA North|LCK|LEC|MSI|Worlds)\s+/i, '$1 · ');
   return `${formattedPrefix} · ${formatShortDate(date)}`;
+}
+
+function joinNames(names: string[]): string {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
 function shortTeamName(name: string): string {
@@ -171,6 +176,14 @@ export const CommandRoom: React.FC<Props> = ({
 
   const isTopPick = Boolean(selectedRec && topRec && selectedRec.champion === topRec.champion);
 
+  // Candidates the model cannot separate from the leader; empty when one pick clearly leads
+  const similarChamps = useMemo(
+    () => (analysis.close_call?.is_close ? analysis.close_call.champions : []),
+    [analysis.close_call],
+  );
+  const isCloseCall = similarChamps.length > 1;
+  const isSelectedSimilar = isCloseCall && Boolean(selectedRec?.is_close_call);
+
   const myDisplayName = shortTeamName(presetDetail.my_team.name);
   const oppDisplayName = shortTeamName(presetDetail.opp_team.name);
   const mySide = presetDetail.my_team.side.toUpperCase();
@@ -271,6 +284,11 @@ export const CommandRoom: React.FC<Props> = ({
     const oppTurnPhrase =
       oppPicksCount === 2 ? 'picks twice' : oppPicksCount === 1 ? 'picks once' : `picks ${oppPicksCount} times`;
 
+    if (isSelectedSimilar) {
+      const others = similarChamps.filter((c) => c !== selectedRec.champion);
+      return `Too close to call: the model can't clearly separate ${selectedRec.champion} from ${others.length > 4 ? `${others.length} other picks` : joinNames(others)}. Choose on comfort and game plan.`;
+    }
+
     if (isTopPick) {
       if (revisit && revisit.champion.toLowerCase() !== topRec.champion.toLowerCase()) {
         if (topRec.p_lost > revisit.p_lost) {
@@ -286,7 +304,7 @@ export const CommandRoom: React.FC<Props> = ({
       return `Taking ${selectedRec.champion} leaves ${topRec.champion} open. The model puts this path ${evGap.toFixed(1)} points below the ${topRec.champion} pick.`;
     }
     return `Taking ${selectedRec.champion} leaves ${topRec.champion} open while holding ${selectedRec.est_bo5_ev.toFixed(1)}% projected series win chance.`;
-  }, [selectedRec, topRec, isTopPick, revisit, oppDisplayName, analysis.intervening_opp_picks, presetDetail.preset.practice_prompt]);
+  }, [selectedRec, topRec, isTopPick, isSelectedSimilar, similarChamps, revisit, oppDisplayName, analysis.intervening_opp_picks, presetDetail.preset.practice_prompt]);
 
   const timelineItems = useMemo(() => {
     const raw = presetDetail.turn_timeline;
@@ -295,11 +313,12 @@ export const CommandRoom: React.FC<Props> = ({
 
   const visibleCandidates = useMemo(() => {
     if (showAllCandidates) return analysis.recommendations;
-    const top3 = analysis.recommendations.slice(0, 3);
-    if (selectedRec && !top3.some((r) => r.champion === selectedRec.champion)) {
-      return [...top3, selectedRec];
+    // Never hide part of a close call behind "Show all"
+    const lead = analysis.recommendations.filter((r, i) => i < 3 || r.is_close_call);
+    if (selectedRec && !lead.some((r) => r.champion === selectedRec.champion)) {
+      return [...lead, selectedRec];
     }
-    return top3;
+    return lead;
   }, [analysis.recommendations, showAllCandidates, selectedRec]);
 
   const handleSimulateReplyClick = async () => {
@@ -583,7 +602,12 @@ export const CommandRoom: React.FC<Props> = ({
 
               <div>
                 <div className="relative z-10 flex flex-wrap items-center gap-2">
-                  {isTopPick ? (
+                  {isSelectedSimilar ? (
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/80 text-violet-300 border border-violet-400/50 backdrop-blur-sm">
+                      <Equal className="w-3 h-3" />
+                      {similarChamps.length} SIMILAR PICKS · {selectedRec?.role ?? ''}
+                    </span>
+                  ) : isTopPick ? (
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/80 text-sky-300 border border-[#00AEEF]/50 backdrop-blur-sm">
                       <Sparkles className="w-3 h-3" />
                       RECOMMENDED · {selectedRec?.role ?? ''}
@@ -596,7 +620,9 @@ export const CommandRoom: React.FC<Props> = ({
                       </span>
                       {topRec && (
                         <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/80 text-amber-300 border border-amber-500/40 backdrop-blur-sm">
-                          {topRec.champion.toUpperCase()} LEADS
+                          {isCloseCall
+                            ? `${similarChamps.length} similar picks lead`
+                            : `${topRec.champion.toUpperCase()} LEADS`}
                         </span>
                       )}
                     </>
@@ -605,7 +631,7 @@ export const CommandRoom: React.FC<Props> = ({
 
                 <div className="relative z-10 mt-3">
                   <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
-                    {isTopPick ? 'SECURE' : 'PREVIEW'} {activeChamp.toUpperCase()}
+                    {isSelectedSimilar ? 'CONSIDER' : isTopPick ? 'SECURE' : 'PREVIEW'} {activeChamp.toUpperCase()}
                   </h1>
                   <p className="mt-1.5 text-sm text-slate-100/95 leading-relaxed max-w-xl drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
                     {heroSubtitle}
@@ -661,7 +687,7 @@ export const CommandRoom: React.FC<Props> = ({
                     className="text-xs font-medium text-slate-400 hover:text-[#00AEEF] transition cursor-pointer"
                   >
                     {showAllCandidates
-                      ? 'Show top 3'
+                      ? 'Show fewer'
                       : `Show all (${analysis.recommendations.length})`}
                   </button>
                 )}
@@ -709,7 +735,12 @@ export const CommandRoom: React.FC<Props> = ({
                                   <span className="text-sm font-bold text-white truncate">
                                     {rec.champion}
                                   </span>
-                                  {isRowTop && (
+                                  {rec.is_close_call && (
+                                    <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-400/35">
+                                      SIMILAR
+                                    </span>
+                                  )}
+                                  {isRowTop && !isCloseCall && (
                                     <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#00AEEF]/15 text-[#00AEEF] border border-[#00AEEF]/35">
                                       TOP PICK
                                     </span>
@@ -747,7 +778,7 @@ export const CommandRoom: React.FC<Props> = ({
                           <td className="py-3 pl-3 text-right tabular-nums">
                             <span
                               className={`text-sm font-bold ${
-                                isSelected || isRowTop ? 'text-[#00AEEF]' : 'text-slate-100'
+                                isSelected || (isRowTop && !isCloseCall) ? 'text-[#00AEEF]' : 'text-slate-100'
                               }`}
                             >
                               {rec.est_bo5_ev.toFixed(1)}%
@@ -759,6 +790,14 @@ export const CommandRoom: React.FC<Props> = ({
                   </tbody>
                 </table>
               </div>
+              {isCloseCall && analysis.close_call && (
+                <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
+                  Similar = not clearly more than {analysis.close_call.margin_pp.toFixed(1)} point behind the
+                  leader on series win plus delay risk. Their order is not a recommendation.
+                  {analysis.close_call.method === 'estimated_se' &&
+                    ' Saved analysis: simulation error is estimated.'}
+                </p>
+              )}
             </div>
           </div>
 
