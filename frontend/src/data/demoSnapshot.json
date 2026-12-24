@@ -1,466 +1,8 @@
 {
   "mode": "public_demo_snapshot",
-  "license_notice": "Aggregated hackathon demo outputs derived from official GRID data for Cloud9 x JetBrains Hackathon 2026 judging only. Contains no raw GRID feeds.",
-  "teams": [
-    {
-      "id": "47351",
-      "name": "Cloud9 Kia",
-      "elo": 1591.6,
-      "series_wins": 38,
-      "series_losses": 15,
-      "roster": {
-        "TOP": "Thanatos",
-        "JGL": "Blaber",
-        "MID": "Loki",
-        "BOT": "Tactical",
-        "SUP": "Vulcan"
-      }
-    },
-    {
-      "id": "47558",
-      "name": "Gen.G Esports",
-      "elo": 1771.2,
-      "series_wins": 36,
-      "series_losses": 6,
-      "roster": {
-        "TOP": "Kiin",
-        "JGL": "Canyon",
-        "MID": "Chovy",
-        "BOT": "Ruler",
-        "SUP": "Duro"
-      }
-    },
-    {
-      "id": "47380",
-      "name": "G2 Esports",
-      "elo": 1726.0,
-      "series_wins": 39,
-      "series_losses": 16,
-      "roster": {
-        "TOP": "LECTest1",
-        "JGL": "SkewMond",
-        "MID": "Caps",
-        "BOT": "Hans Sama",
-        "SUP": "Labrov"
-      }
-    },
-    {
-      "id": "406",
-      "name": "Hanwha Life Esports",
-      "elo": 1681.2,
-      "series_wins": 28,
-      "series_losses": 14,
-      "roster": {
-        "TOP": "Viper",
-        "JGL": "Peanut",
-        "MID": "Zeus",
-        "BOT": "Zeka",
-        "SUP": "Delight"
-      }
-    },
-    {
-      "id": "54198",
-      "name": "LYON",
-      "elo": 1675.7,
-      "series_wins": 20,
-      "series_losses": 17,
-      "roster": {
-        "TOP": "Dhokla",
-        "JGL": "Inspired",
-        "MID": "Saint",
-        "BOT": "Berserker",
-        "SUP": "Isles"
-      }
-    },
-    {
-      "id": "53165",
-      "name": "Karmine Corp",
-      "elo": 1673.4,
-      "series_wins": 46,
-      "series_losses": 18,
-      "roster": {
-        "TOP": "Canna",
-        "JGL": "Yike",
-        "MID": "kyeahoo",
-        "BOT": "Caliste",
-        "SUP": "Busio"
-      }
-    },
-    {
-      "id": "47494",
-      "name": "T1",
-      "elo": 1646.5,
-      "series_wins": 28,
-      "series_losses": 11,
-      "roster": {
-        "TOP": "Doran",
-        "JGL": "Oner",
-        "MID": "Faker",
-        "BOT": "Gumayusi",
-        "SUP": "Keria"
-      }
-    },
-    {
-      "id": "47363",
-      "name": "Team Liquid Alienware",
-      "elo": 1633.9,
-      "series_wins": 27,
-      "series_losses": 19,
-      "roster": {
-        "TOP": "Morgan",
-        "JGL": "Josedeodo",
-        "MID": "Quid",
-        "BOT": "Yeon",
-        "SUP": "CoreJJ"
-      }
-    },
-    {
-      "id": "47619",
-      "name": "Movistar KOI",
-      "elo": 1617.5,
-      "series_wins": 35,
-      "series_losses": 22,
-      "roster": {
-        "TOP": "Myrwn",
-        "JGL": "Elyoya",
-        "MID": "Jojopyun",
-        "BOT": "Supa",
-        "SUP": "Alvaro"
-      }
-    },
-    {
-      "id": "48173",
-      "name": "Vivo Keyd Stars",
-      "elo": 1612.2,
-      "series_wins": 14,
-      "series_losses": 11,
-      "roster": {
-        "TOP": "Boal",
-        "JGL": "Disamis",
-        "MID": "Mireu",
-        "BOT": "Morttheus",
-        "SUP": "Trymbi"
-      }
-    },
-    {
-      "id": "47497",
-      "name": "100 Thieves",
-      "elo": 1603.7,
-      "series_wins": 18,
-      "series_losses": 11,
-      "roster": {
-        "TOP": "Dhokla",
-        "JGL": "River",
-        "MID": "Quid",
-        "BOT": "FBI",
-        "SUP": "Eyla"
-      }
-    },
-    {
-      "id": "340",
-      "name": "FlyQuest",
-      "elo": 1570.5,
-      "series_wins": 32,
-      "series_losses": 12,
-      "roster": {
-        "TOP": "Gakgos",
-        "JGL": "Gryffinn",
-        "MID": "Quad",
-        "BOT": "Massu",
-        "SUP": "Cryogen"
-      }
-    },
-    {
-      "id": "407",
-      "name": "KT Rolster",
-      "elo": 1556.2,
-      "series_wins": 22,
-      "series_losses": 20,
-      "roster": {
-        "TOP": "PerfecT",
-        "JGL": "Cuzz",
-        "MID": "Bdd",
-        "BOT": "deokdam",
-        "SUP": "Peter"
-      }
-    },
-    {
-      "id": "47370",
-      "name": "Team Vitality",
-      "elo": 1542.9,
-      "series_wins": 28,
-      "series_losses": 23,
-      "roster": {
-        "TOP": "Naak Nako",
-        "JGL": "Lyncas",
-        "MID": "Humanoid",
-        "BOT": "Carzzy",
-        "SUP": "Fleshy"
-      }
-    },
-    {
-      "id": "47960",
-      "name": "LOUD",
-      "elo": 1524.3,
-      "series_wins": 12,
-      "series_losses": 12,
-      "roster": {
-        "TOP": "Robo",
-        "JGL": "Gryffinn",
-        "MID": "Jool",
-        "BOT": "Route",
-        "SUP": "RedBert"
-      }
-    },
-    {
-      "id": "48179",
-      "name": "Dplus KIA",
-      "elo": 1524.0,
-      "series_wins": 27,
-      "series_losses": 18,
-      "roster": {
-        "TOP": "ShowMaker",
-        "JGL": "Lucid",
-        "MID": "Siwoo",
-        "BOT": "Aiming",
-        "SUP": "BeryL"
-      }
-    },
-    {
-      "id": "53168",
-      "name": "GIANTX",
-      "elo": 1520.7,
-      "series_wins": 26,
-      "series_losses": 27,
-      "roster": {
-        "TOP": "Lot",
-        "JGL": "ISMA",
-        "MID": "Jackies",
-        "BOT": "Noah",
-        "SUP": "Jun"
-      }
-    },
-    {
-      "id": "52573",
-      "name": "RED Kalunga",
-      "elo": 1519.1,
-      "series_wins": 13,
-      "series_losses": 12,
-      "roster": {
-        "TOP": "fNb",
-        "JGL": "DOOM",
-        "MID": "Kaze",
-        "BOT": "Rabelo",
-        "SUP": "frostyy"
-      }
-    },
-    {
-      "id": "47389",
-      "name": "FURIA",
-      "elo": 1516.7,
-      "series_wins": 13,
-      "series_losses": 10,
-      "roster": {
-        "TOP": "Guigo",
-        "JGL": "Tatu",
-        "MID": "Tutsz",
-        "BOT": "Ayu",
-        "SUP": "JoJo"
-      }
-    },
-    {
-      "id": "52416",
-      "name": "Disguised",
-      "elo": 1510.1,
-      "series_wins": 10,
-      "series_losses": 25,
-      "roster": {
-        "TOP": "Srtty",
-        "JGL": "KryRa",
-        "MID": "Callme",
-        "BOT": "sajed",
-        "SUP": "Lyonz"
-      }
-    },
-    {
-      "id": "47376",
-      "name": "Fnatic",
-      "elo": 1502.5,
-      "series_wins": 32,
-      "series_losses": 23,
-      "roster": {
-        "TOP": "Empyros",
-        "JGL": "Razork",
-        "MID": "Vladi",
-        "BOT": "Upset",
-        "SUP": "Lospa"
-      }
-    },
-    {
-      "id": "54398",
-      "name": "Los Ratones",
-      "elo": 1498.1,
-      "series_wins": 5,
-      "series_losses": 6,
-      "roster": {
-        "TOP": "Baus",
-        "JGL": "Velja",
-        "MID": "Nemesis",
-        "BOT": "Crownie",
-        "SUP": "Rekkles"
-      }
-    },
-    {
-      "id": "55749",
-      "name": "Natus Vincere",
-      "elo": 1497.0,
-      "series_wins": 12,
-      "series_losses": 14,
-      "roster": {
-        "TOP": "Maynter",
-        "JGL": "Rhilech",
-        "MID": "Poby",
-        "BOT": "SamD",
-        "SUP": "Parus"
-      }
-    },
-    {
-      "id": "3389",
-      "name": "Pain Gaming",
-      "elo": 1495.2,
-      "series_wins": 17,
-      "series_losses": 9,
-      "roster": {
-        "TOP": "Roamer",
-        "JGL": "CarioK",
-        "MID": "Wizer",
-        "BOT": "TitaN",
-        "SUP": "Kuri"
-      }
-    }
-  ],
-  "champions": [
-    "Xin Zhao",
-    "Rumble",
-    "Ezreal",
-    "Corki",
-    "Azir",
-    "Alistar",
-    "Rell",
-    "Rakan",
-    "Ambessa",
-    "Taliyah",
-    "Varus",
-    "Vi",
-    "Wukong",
-    "Nautilus",
-    "Ryze",
-    "K'Sante",
-    "Pantheon",
-    "Sion",
-    "Aurora",
-    "Kai'Sa",
-    "Sejuani",
-    "Jayce",
-    "Ahri",
-    "Jhin",
-    "Neeko",
-    "Viktor",
-    "Orianna",
-    "Renekton",
-    "Leona",
-    "Gwen",
-    "Braum",
-    "Poppy",
-    "Yone",
-    "Skarner",
-    "Galio",
-    "Jarvan IV",
-    "Bard",
-    "Gnar",
-    "Miss Fortune",
-    "Lucian",
-    "Ashe",
-    "Xayah",
-    "Yunara",
-    "Annie",
-    "Maokai",
-    "Jax",
-    "Aatrox",
-    "Sivir",
-    "Trundle",
-    "Naafiri",
-    "Nocturne",
-    "Sylas",
-    "Lulu",
-    "Karma",
-    "Nami",
-    "Kalista",
-    "Renata Glasc",
-    "Akali",
-    "Caitlyn",
-    "Ornn",
-    "Zeri",
-    "Yorick",
-    "Seraphine",
-    "Senna",
-    "Ziggs",
-    "Nidalee",
-    "Cassiopeia",
-    "Lee Sin",
-    "Aphelios",
-    "Gragas",
-    "Lillia",
-    "Camille",
-    "Anivia",
-    "Hwei",
-    "Viego",
-    "Zyra",
-    "Jinx",
-    "Milio",
-    "Elise",
-    "Tristana",
-    "Dr. Mundo",
-    "Smolder",
-    "Syndra",
-    "Shen",
-    "Twisted Fate",
-    "Cho'Gath",
-    "Ivern",
-    "Blitzcrank",
-    "Zaahen",
-    "Olaf",
-    "LeBlanc",
-    "Mel",
-    "Kennen",
-    "Thresh",
-    "Rek'Sai",
-    "Yasuo",
-    "Pyke",
-    "Qiyana",
-    "Draven",
-    "Volibear",
-    "Zed",
-    "Vayne",
-    "Malphite",
-    "Tahm Kench",
-    "Zoe",
-    "Kled",
-    "Aurelion Sol",
-    "Gangplank",
-    "Swain",
-    "Brand",
-    "Vladimir",
-    "Irelia",
-    "Sett",
-    "Garen",
-    "Lissandra",
-    "Shyvana",
-    "Xerath",
-    "Urgot",
-    "Kha'Zix",
-    "Locke"
-  ],
+  "license_notice": "Minimized, aggregated hackathon demo outputs (3 scenarios, zero raw GRID feeds, zero raw draftAction logs, zero GRID internal IDs/UUIDs).",
+  "teams": [],
+  "champions": [],
   "presets": [
     {
       "id": "c9_fly_finals_2796222_g4_s9",
@@ -475,7 +17,7 @@
       "headline": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
       "post_review_summary": "Recorded draft · Cloud9 took Aurora at R2 and FlyQuest answered with Corki + Nautilus, while the model's top priority pick was Corki.",
       "featured_champ": "Corki",
-      "revisit_champion": "K'Sante",
+      "revisit_champion": "Hwei",
       "actual_c9_pick": "Aurora",
       "recommended_pick": "Corki",
       "comparison_note": "Model-estimated counterfactual at seq 9 comparing Model #1 Corki vs Recorded Aurora (accounting for seq 10-11 FLY responses)."
@@ -493,7 +35,7 @@
       "headline": "40 champions locked in Game 5 decider vs FlyQuest. Which contested carry or jungler must be locked now?",
       "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model's top priority pick was Hwei.",
       "featured_champ": "Hwei",
-      "revisit_champion": "Zyra",
+      "revisit_champion": "Ziggs",
       "actual_c9_pick": "Sejuani",
       "recommended_pick": "Hwei",
       "comparison_note": "Model-estimated comparison at seq 9 comparing Model #1 Hwei vs Recorded C9 Sejuani denial."
@@ -509,11 +51,11 @@
       "opp_wins": 2,
       "practice_prompt": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
       "headline": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
-      "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model's top priority pick was Yone.",
-      "featured_champ": "Yone",
-      "revisit_champion": "Camille",
+      "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model's top priority pick was Jayce.",
+      "featured_champ": "Jayce",
+      "revisit_champion": "Ziggs",
       "actual_c9_pick": "Leona",
-      "recommended_pick": "Yone",
+      "recommended_pick": "Jayce",
       "comparison_note": "Model-estimated counterfactual at seq 9 comparing Model #1 Yone vs Recorded Leona."
     }
   ],
@@ -532,13 +74,13 @@
         "headline": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
         "post_review_summary": "Recorded draft · Cloud9 took Aurora at R2 and FlyQuest answered with Corki + Nautilus, while the model's top priority pick was Corki.",
         "featured_champ": "Corki",
-        "revisit_champion": "K'Sante",
+        "revisit_champion": "Hwei",
         "actual_c9_pick": "Aurora",
         "recommended_pick": "Corki",
         "comparison_note": "Model-estimated counterfactual at seq 9 comparing Model #1 Corki vs Recorded Aurora (accounting for seq 10-11 FLY responses)."
       },
       "my_team": {
-        "id": "47351",
+        "id": "demo_c9",
         "name": "Cloud9 Kia",
         "abbr": "C9",
         "side": "red",
@@ -552,7 +94,7 @@
         "elo": 1641.6
       },
       "opp_team": {
-        "id": "340",
+        "id": "demo_fly",
         "name": "FlyQuest",
         "abbr": "FLY",
         "side": "blue",
@@ -581,23 +123,7 @@
             "Renekton",
             "Azir"
           ],
-          "c9_picks": [
-            "Rell",
-            "Varus",
-            "Wukong",
-            "Rumble",
-            "Sylas"
-          ],
-          "opp_picks": [
-            "Neeko",
-            "Sejuani",
-            "Kai'Sa",
-            "Renekton",
-            "Azir"
-          ],
-          "winner_name": "FlyQuest",
-          "winner_abbr": "FLY",
-          "winner_side": "blue"
+          "winner_abbr": "FLY"
         },
         {
           "game": 2,
@@ -613,23 +139,7 @@
             "Aatrox",
             "Annie"
           ],
-          "c9_picks": [
-            "Karma",
-            "Ezreal",
-            "Maokai",
-            "Ambessa",
-            "Yone"
-          ],
-          "opp_picks": [
-            "Nami",
-            "Trundle",
-            "Lucian",
-            "Aatrox",
-            "Annie"
-          ],
-          "winner_name": "Cloud9 Kia",
-          "winner_abbr": "C9",
-          "winner_side": "blue"
+          "winner_abbr": "C9"
         },
         {
           "game": 3,
@@ -645,23 +155,7 @@
             "Sion",
             "Ryze"
           ],
-          "c9_picks": [
-            "Alistar",
-            "Senna",
-            "Poppy",
-            "Gnar",
-            "Orianna"
-          ],
-          "opp_picks": [
-            "Rakan",
-            "Xin Zhao",
-            "Smolder",
-            "Sion",
-            "Ryze"
-          ],
-          "winner_name": "Cloud9 Kia",
-          "winner_abbr": "C9",
-          "winner_side": "red"
+          "winner_abbr": "C9"
         }
       ],
       "locked_prior": [
@@ -771,7 +265,7 @@
           {
             "seq": 9,
             "slot_label": "R2",
-            "team_id": "47351",
+            "team_id": "demo_c9",
             "team_name": "Cloud9 Kia",
             "team_abbr": "C9",
             "side": "red",
@@ -782,7 +276,7 @@
           {
             "seq": 10,
             "slot_label": "B2",
-            "team_id": "340",
+            "team_id": "demo_fly",
             "team_name": "FlyQuest",
             "team_abbr": "FLY",
             "side": "blue",
@@ -793,7 +287,7 @@
           {
             "seq": 11,
             "slot_label": "B3",
-            "team_id": "340",
+            "team_id": "demo_fly",
             "team_name": "FlyQuest",
             "team_abbr": "FLY",
             "side": "blue",
@@ -804,7 +298,7 @@
           {
             "seq": 12,
             "slot_label": "R3",
-            "team_id": "47351",
+            "team_id": "demo_c9",
             "team_name": "Cloud9 Kia",
             "team_abbr": "C9",
             "side": "red",
@@ -821,10 +315,10 @@
             "p_survive": 90.4,
             "p_lost": 9.6,
             "urgency": "CONTESTED",
-            "delay_risk_ev": 0.153,
-            "loss_if_lost_ev": 1.6,
-            "est_bo5_ev": 66.76,
-            "est_game_wr": 36.88,
+            "delay_risk_ev": 0.157,
+            "loss_if_lost_ev": 1.64,
+            "est_bo5_ev": 66.12,
+            "est_game_wr": 36.9,
             "my_player": "Zven",
             "opp_player": "Massu",
             "opp_games": 5
@@ -836,10 +330,10 @@
             "p_survive": 90.4,
             "p_lost": 9.6,
             "urgency": "CONTESTED",
-            "delay_risk_ev": 0.153,
-            "loss_if_lost_ev": 1.6,
-            "est_bo5_ev": 66.76,
-            "est_game_wr": 36.88,
+            "delay_risk_ev": 0.157,
+            "loss_if_lost_ev": 1.64,
+            "est_bo5_ev": 66.12,
+            "est_game_wr": 36.9,
             "my_player": "Zven",
             "opp_player": "Massu",
             "opp_games": 5
@@ -847,14 +341,14 @@
           "actual_c9_pick": {
             "champion": "Aurora",
             "role": "MID",
-            "model_rank": 12,
+            "model_rank": 9,
             "p_survive": 97.4,
             "p_lost": 2.6,
             "urgency": "DELAYABLE",
             "delay_risk_ev": 0.0,
             "loss_if_lost_ev": 0.0,
-            "est_bo5_ev": 63.34,
-            "est_game_wr": 34.8,
+            "est_bo5_ev": 64.48,
+            "est_game_wr": 34.92,
             "my_player": "Loki",
             "opp_player": "Quad",
             "opp_games": 0
@@ -863,92 +357,6 @@
           "is_validation_case": false
         }
       },
-      "actual_draft_remaining": [
-        {
-          "seq": 9,
-          "type": "pick",
-          "team_id": "47351",
-          "champion": "Aurora",
-          "champion_id": "2bf2eedb-58ef-39d3-8be6-88508b55ffc3"
-        },
-        {
-          "seq": 10,
-          "type": "pick",
-          "team_id": "340",
-          "champion": "Corki",
-          "champion_id": "e7a28e21-1e51-3ff4-ae76-2e7dc7a69ace"
-        },
-        {
-          "seq": 11,
-          "type": "pick",
-          "team_id": "340",
-          "champion": "Nautilus",
-          "champion_id": "5fb5f03b-af85-31e8-a476-bf7f73a4819a"
-        },
-        {
-          "seq": 12,
-          "type": "pick",
-          "team_id": "47351",
-          "champion": "Jayce",
-          "champion_id": "fa136dcc-94b9-35e2-aaff-cc4c2c46f7a3"
-        },
-        {
-          "seq": 13,
-          "type": "ban",
-          "team_id": "47351",
-          "champion": "Ornn",
-          "champion_id": "73de7cf4-356a-3850-89bc-41a575bd660a"
-        },
-        {
-          "seq": 14,
-          "type": "ban",
-          "team_id": "340",
-          "champion": "Leona",
-          "champion_id": "3f8c659e-ac1f-3a2e-877d-3af99bbc027b"
-        },
-        {
-          "seq": 15,
-          "type": "ban",
-          "team_id": "47351",
-          "champion": "Gragas",
-          "champion_id": "65428cd5-ead8-3e43-9465-5789d23ec79a"
-        },
-        {
-          "seq": 16,
-          "type": "ban",
-          "team_id": "340",
-          "champion": "Bard",
-          "champion_id": "2bcecd67-6a8c-3c44-be6a-bd120bc1dcc5"
-        },
-        {
-          "seq": 17,
-          "type": "pick",
-          "team_id": "47351",
-          "champion": "Braum",
-          "champion_id": "787b7cb3-d9ef-3d55-91f6-7e076ba8b0c5"
-        },
-        {
-          "seq": 18,
-          "type": "pick",
-          "team_id": "340",
-          "champion": "Nocturne",
-          "champion_id": "5179b7c8-f751-3f66-b40d-6671d54aab37"
-        },
-        {
-          "seq": 19,
-          "type": "pick",
-          "team_id": "340",
-          "champion": "Cho'Gath",
-          "champion_id": "bacc778e-19db-33cb-b045-500e57bde996"
-        },
-        {
-          "seq": 20,
-          "type": "pick",
-          "team_id": "47351",
-          "champion": "Tristana",
-          "champion_id": "362848c1-8982-3378-a4fd-b49296f5bdb4"
-        }
-      ],
       "analysis": {
         "seq": 9,
         "game_number": 4,
@@ -957,18 +365,18 @@
         "intervening_opp_picks": 2,
         "intervening_opp_bans": 0,
         "focus_candidate": "Corki",
-        "compare_candidate": "K'Sante",
+        "compare_candidate": "Hwei",
         "revisit_info": {
-          "champion": "K'Sante",
-          "role": "TOP",
-          "p_survive": 94.2,
-          "p_lost": 5.8,
+          "champion": "Hwei",
+          "role": "MID",
+          "p_survive": 98.0,
+          "p_lost": 2.0,
           "urgency": "DELAYABLE",
-          "delay_risk_ev": 0.058,
-          "loss_if_lost_ev": 1.0,
-          "est_bo5_ev": 65.54,
-          "est_game_wr": 35.64,
-          "my_player": "Thanatos"
+          "delay_risk_ev": 0.053,
+          "loss_if_lost_ev": 2.68,
+          "est_bo5_ev": 65.38,
+          "est_game_wr": 36.34,
+          "my_player": "Loki"
         },
         "recommendations": [
           {
@@ -976,17 +384,17 @@
             "role": "BOT",
             "p_survive": 90.4,
             "p_lost": 9.6,
-            "loss_if_lost_ev": 1.6,
-            "delay_risk_ev": 0.153,
+            "loss_if_lost_ev": 1.64,
+            "delay_risk_ev": 0.157,
             "urgency": "CONTESTED",
-            "est_game_wr": 36.88,
-            "est_bo5_ev": 66.76,
+            "est_game_wr": 36.9,
+            "est_bo5_ev": 66.12,
             "crn_ci95": [
-              1.25,
-              1.95
+              1.29,
+              1.99
             ],
-            "crn_paired_se": 0.177,
-            "runtime_ms": 1.95,
+            "crn_paired_se": 0.18,
+            "runtime_ms": 1.89,
             "my_player": "Zven",
             "my_games": 4,
             "my_bayesian_wr": 60.2,
@@ -997,21 +405,46 @@
             "sup_bot_risk_signal": true
           },
           {
+            "champion": "Hwei",
+            "role": "MID",
+            "p_survive": 98.0,
+            "p_lost": 2.0,
+            "loss_if_lost_ev": 2.68,
+            "delay_risk_ev": 0.053,
+            "urgency": "DELAYABLE",
+            "est_game_wr": 36.34,
+            "est_bo5_ev": 65.38,
+            "crn_ci95": [
+              2.23,
+              3.13
+            ],
+            "crn_paired_se": 0.228,
+            "runtime_ms": 1.62,
+            "my_player": "Loki",
+            "my_games": 2,
+            "my_bayesian_wr": 69.4,
+            "opp_player": "Quad",
+            "opp_games": 2,
+            "opp_comfort_left_after": 2,
+            "flex_entropy": 0.72,
+            "sup_bot_risk_signal": false
+          },
+          {
             "champion": "K'Sante",
             "role": "TOP",
             "p_survive": 94.2,
             "p_lost": 5.8,
-            "loss_if_lost_ev": 1.0,
-            "delay_risk_ev": 0.058,
+            "loss_if_lost_ev": 0.9,
+            "delay_risk_ev": 0.052,
             "urgency": "DELAYABLE",
-            "est_game_wr": 35.64,
-            "est_bo5_ev": 65.54,
+            "est_game_wr": 35.62,
+            "est_bo5_ev": 65.38,
             "crn_ci95": [
-              0.72,
-              1.28
+              0.64,
+              1.16
             ],
-            "crn_paired_se": 0.141,
-            "runtime_ms": 1.97,
+            "crn_paired_se": 0.134,
+            "runtime_ms": 2.12,
             "my_player": "Thanatos",
             "my_games": 1,
             "my_bayesian_wr": 59.8,
@@ -1026,17 +459,17 @@
             "role": "TOP",
             "p_survive": 87.8,
             "p_lost": 12.2,
-            "loss_if_lost_ev": 1.48,
-            "delay_risk_ev": 0.18,
+            "loss_if_lost_ev": 1.52,
+            "delay_risk_ev": 0.185,
             "urgency": "CONTESTED",
-            "est_game_wr": 34.62,
-            "est_bo5_ev": 65.14,
+            "est_game_wr": 35.02,
+            "est_bo5_ev": 64.8,
             "crn_ci95": [
-              1.15,
-              1.81
+              1.18,
+              1.86
             ],
-            "crn_paired_se": 0.171,
-            "runtime_ms": 2.09,
+            "crn_paired_se": 0.173,
+            "runtime_ms": 1.65,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 48.6,
@@ -1047,6 +480,31 @@
             "sup_bot_risk_signal": false
           },
           {
+            "champion": "Galio",
+            "role": "TOP",
+            "p_survive": 96.4,
+            "p_lost": 3.6,
+            "loss_if_lost_ev": 1.52,
+            "delay_risk_ev": 0.054,
+            "urgency": "DELAYABLE",
+            "est_game_wr": 35.0,
+            "est_bo5_ev": 64.86,
+            "crn_ci95": [
+              1.18,
+              1.86
+            ],
+            "crn_paired_se": 0.173,
+            "runtime_ms": 1.81,
+            "my_player": "Thanatos",
+            "my_games": 2,
+            "my_bayesian_wr": 66.1,
+            "opp_player": "Bwipo",
+            "opp_games": 2,
+            "opp_comfort_left_after": 6,
+            "flex_entropy": 1.52,
+            "sup_bot_risk_signal": false
+          },
+          {
             "champion": "Miss Fortune",
             "role": "BOT",
             "p_survive": 93.3,
@@ -1054,14 +512,14 @@
             "loss_if_lost_ev": 0.28,
             "delay_risk_ev": 0.019,
             "urgency": "DELAYABLE",
-            "est_game_wr": 35.84,
-            "est_bo5_ev": 65.38,
+            "est_game_wr": 35.54,
+            "est_bo5_ev": 64.9,
             "crn_ci95": [
-              0.05,
-              0.51
+              0.07,
+              0.49
             ],
-            "crn_paired_se": 0.117,
-            "runtime_ms": 2.07,
+            "crn_paired_se": 0.109,
+            "runtime_ms": 1.61,
             "my_player": "Zven",
             "my_games": 2,
             "my_bayesian_wr": 69.6,
@@ -1072,49 +530,24 @@
             "sup_bot_risk_signal": false
           },
           {
-            "champion": "Hwei",
-            "role": "MID",
-            "p_survive": 98.0,
-            "p_lost": 2.0,
-            "loss_if_lost_ev": 2.9,
-            "delay_risk_ev": 0.057,
-            "urgency": "DELAYABLE",
-            "est_game_wr": 36.46,
-            "est_bo5_ev": 65.24,
-            "crn_ci95": [
-              2.43,
-              3.37
-            ],
-            "crn_paired_se": 0.237,
-            "runtime_ms": 2.12,
-            "my_player": "Loki",
-            "my_games": 2,
-            "my_bayesian_wr": 69.4,
-            "opp_player": "Quad",
-            "opp_games": 2,
-            "opp_comfort_left_after": 2,
-            "flex_entropy": 0.72,
-            "sup_bot_risk_signal": false
-          },
-          {
-            "champion": "Leona",
+            "champion": "Braum",
             "role": "SUP",
-            "p_survive": 90.7,
-            "p_lost": 9.3,
-            "loss_if_lost_ev": 0.0,
-            "delay_risk_ev": 0.0,
+            "p_survive": 85.8,
+            "p_lost": 14.2,
+            "loss_if_lost_ev": 0.72,
+            "delay_risk_ev": 0.102,
             "urgency": "CONTESTED",
-            "est_game_wr": 35.16,
-            "est_bo5_ev": 64.66,
+            "est_game_wr": 34.92,
+            "est_bo5_ev": 64.48,
             "crn_ci95": [
-              -0.06,
-              0.02
+              0.49,
+              0.95
             ],
-            "crn_paired_se": 0.02,
-            "runtime_ms": 2.02,
+            "crn_paired_se": 0.12,
+            "runtime_ms": 1.61,
             "my_player": "Vulcan",
             "my_games": 3,
-            "my_bayesian_wr": 38.1,
+            "my_bayesian_wr": 75.7,
             "opp_player": "Busio",
             "opp_games": 3,
             "opp_comfort_left_after": 4,
@@ -1136,7 +569,7 @@
               1.52
             ],
             "crn_paired_se": 0.155,
-            "runtime_ms": 2.06,
+            "runtime_ms": 2.01,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 78.8,
@@ -1147,78 +580,28 @@
             "sup_bot_risk_signal": false
           },
           {
-            "champion": "Bard",
-            "role": "SUP",
-            "p_survive": 95.2,
-            "p_lost": 4.8,
+            "champion": "Aurora",
+            "role": "MID",
+            "p_survive": 97.4,
+            "p_lost": 2.6,
             "loss_if_lost_ev": 0.0,
             "delay_risk_ev": 0.0,
             "urgency": "DELAYABLE",
-            "est_game_wr": 34.38,
-            "est_bo5_ev": 64.34,
+            "est_game_wr": 34.92,
+            "est_bo5_ev": 64.48,
             "crn_ci95": [
-              -0.16,
-              -0.0
+              -0.67,
+              -0.29
             ],
-            "crn_paired_se": 0.04,
-            "runtime_ms": 2.02,
-            "my_player": "Vulcan",
-            "my_games": 3,
-            "my_bayesian_wr": 70.3,
-            "opp_player": "Busio",
-            "opp_games": 2,
-            "opp_comfort_left_after": 4,
-            "flex_entropy": -0.0,
-            "sup_bot_risk_signal": false
-          },
-          {
-            "champion": "Braum",
-            "role": "SUP",
-            "p_survive": 85.8,
-            "p_lost": 14.2,
-            "loss_if_lost_ev": 0.44,
-            "delay_risk_ev": 0.062,
-            "urgency": "CONTESTED",
-            "est_game_wr": 33.84,
-            "est_bo5_ev": 64.04,
-            "crn_ci95": [
-              0.26,
-              0.62
-            ],
-            "crn_paired_se": 0.094,
-            "runtime_ms": 1.92,
-            "my_player": "Vulcan",
-            "my_games": 3,
-            "my_bayesian_wr": 75.7,
-            "opp_player": "Busio",
-            "opp_games": 3,
-            "opp_comfort_left_after": 4,
-            "flex_entropy": -0.0,
-            "sup_bot_risk_signal": false
-          },
-          {
-            "champion": "Galio",
-            "role": "TOP",
-            "p_survive": 96.4,
-            "p_lost": 3.6,
-            "loss_if_lost_ev": 1.88,
-            "delay_risk_ev": 0.067,
-            "urgency": "DELAYABLE",
-            "est_game_wr": 34.44,
-            "est_bo5_ev": 63.82,
-            "crn_ci95": [
-              1.5,
-              2.26
-            ],
-            "crn_paired_se": 0.192,
-            "runtime_ms": 2.04,
-            "my_player": "Thanatos",
-            "my_games": 2,
-            "my_bayesian_wr": 66.1,
-            "opp_player": "Bwipo",
-            "opp_games": 2,
-            "opp_comfort_left_after": 6,
-            "flex_entropy": 1.52,
+            "crn_paired_se": 0.098,
+            "runtime_ms": 1.66,
+            "my_player": "Loki",
+            "my_games": 4,
+            "my_bayesian_wr": 77.1,
+            "opp_player": "Quad",
+            "opp_games": 0,
+            "opp_comfort_left_after": 3,
+            "flex_entropy": 1.09,
             "sup_bot_risk_signal": false
           },
           {
@@ -1229,14 +612,14 @@
             "loss_if_lost_ev": 0.0,
             "delay_risk_ev": 0.0,
             "urgency": "DELAYABLE",
-            "est_game_wr": 33.78,
-            "est_bo5_ev": 63.38,
+            "est_game_wr": 34.92,
+            "est_bo5_ev": 64.48,
             "crn_ci95": [
-              -0.1,
+              -0.06,
               0.02
             ],
-            "crn_paired_se": 0.028,
-            "runtime_ms": 1.95,
+            "crn_paired_se": 0.02,
+            "runtime_ms": 1.6,
             "my_player": "Zven",
             "my_games": 4,
             "my_bayesian_wr": 65.3,
@@ -1247,28 +630,53 @@
             "sup_bot_risk_signal": false
           },
           {
-            "champion": "Aurora",
-            "role": "MID",
-            "p_survive": 97.4,
-            "p_lost": 2.6,
+            "champion": "Leona",
+            "role": "SUP",
+            "p_survive": 90.7,
+            "p_lost": 9.3,
+            "loss_if_lost_ev": 0.0,
+            "delay_risk_ev": 0.0,
+            "urgency": "CONTESTED",
+            "est_game_wr": 34.76,
+            "est_bo5_ev": 64.4,
+            "crn_ci95": [
+              -0.16,
+              -0.0
+            ],
+            "crn_paired_se": 0.04,
+            "runtime_ms": 1.8,
+            "my_player": "Vulcan",
+            "my_games": 3,
+            "my_bayesian_wr": 38.1,
+            "opp_player": "Busio",
+            "opp_games": 3,
+            "opp_comfort_left_after": 4,
+            "flex_entropy": -0.0,
+            "sup_bot_risk_signal": false
+          },
+          {
+            "champion": "Bard",
+            "role": "SUP",
+            "p_survive": 95.2,
+            "p_lost": 4.8,
             "loss_if_lost_ev": 0.0,
             "delay_risk_ev": 0.0,
             "urgency": "DELAYABLE",
-            "est_game_wr": 34.8,
-            "est_bo5_ev": 63.34,
+            "est_game_wr": 33.8,
+            "est_bo5_ev": 63.76,
             "crn_ci95": [
-              -0.81,
-              -0.39
+              -0.22,
+              -0.02
             ],
-            "crn_paired_se": 0.109,
-            "runtime_ms": 2.57,
-            "my_player": "Loki",
-            "my_games": 4,
-            "my_bayesian_wr": 77.1,
-            "opp_player": "Quad",
-            "opp_games": 0,
-            "opp_comfort_left_after": 3,
-            "flex_entropy": 1.09,
+            "crn_paired_se": 0.049,
+            "runtime_ms": 1.71,
+            "my_player": "Vulcan",
+            "my_games": 3,
+            "my_bayesian_wr": 70.3,
+            "opp_player": "Busio",
+            "opp_games": 2,
+            "opp_comfort_left_after": 4,
+            "flex_entropy": -0.0,
             "sup_bot_risk_signal": false
           }
         ],
@@ -1281,7 +689,7 @@
               "K'Sante (TOP)"
             ],
             "branch_a_pick": "Corki (BOT)",
-            "branch_b_pick": "K'Sante (TOP)",
+            "branch_b_pick": "Hwei (MID)",
             "branch_b_opp_take": {
               "champion": "Corki",
               "role": "BOT",
@@ -1289,54 +697,54 @@
               "taken_branch_a": true
             },
             "branch_a_bo5_ev": 64.48,
-            "branch_b_bo5_ev": 63.78,
-            "delta_bo5_ev": 0.7,
+            "branch_b_bo5_ev": 63.56,
+            "delta_bo5_ev": 0.92,
             "ci95": [
-              0.47,
-              0.93
+              0.66,
+              1.18
             ],
-            "crn_paired_se": 0.118,
-            "vrf": 66.2,
-            "runtime_ms": 1.84,
+            "crn_paired_se": 0.135,
+            "vrf": 50.5,
+            "runtime_ms": 1.9,
             "next_my_option": {
-              "champion": "Jayce",
-              "role": "TOP",
-              "p_survive": 87.8,
-              "p_lost": 12.2,
-              "reason": "Next open option (opponent took K'Sante)"
+              "champion": "Hwei",
+              "role": "MID",
+              "p_survive": 98.0,
+              "p_lost": 2.0,
+              "reason": "Revisit target stays open"
             }
           },
           {
             "id": "resp_2",
-            "label": "Deny K'Sante",
+            "label": "Secondary Core",
             "opp_response": [
               "K'Sante (TOP)",
               "Ivern (JGL)"
             ],
             "branch_a_pick": "Corki (BOT)",
-            "branch_b_pick": "K'Sante (TOP)",
+            "branch_b_pick": "Hwei (MID)",
             "branch_b_opp_take": {
               "champion": "Corki",
               "role": "BOT",
               "player": "Massu",
               "taken_branch_a": true
             },
-            "branch_a_bo5_ev": 66.54,
-            "branch_b_bo5_ev": 65.78,
-            "delta_bo5_ev": 0.76,
+            "branch_a_bo5_ev": 64.48,
+            "branch_b_bo5_ev": 63.56,
+            "delta_bo5_ev": 0.92,
             "ci95": [
-              0.52,
-              1.0
+              0.66,
+              1.18
             ],
-            "crn_paired_se": 0.123,
-            "vrf": 59.4,
+            "crn_paired_se": 0.135,
+            "vrf": 50.5,
             "runtime_ms": 1.78,
             "next_my_option": {
-              "champion": "Jayce",
-              "role": "TOP",
-              "p_survive": 87.8,
-              "p_lost": 12.2,
-              "reason": "Next open option (opponent took K'Sante)"
+              "champion": "Hwei",
+              "role": "MID",
+              "p_survive": 98.0,
+              "p_lost": 2.0,
+              "reason": "Revisit target stays open"
             }
           },
           {
@@ -1347,38 +755,38 @@
               "Ivern (JGL)"
             ],
             "branch_a_pick": "Corki (BOT)",
-            "branch_b_pick": "K'Sante (TOP)",
+            "branch_b_pick": "Hwei (MID)",
             "branch_b_opp_take": {
               "champion": "Corki",
               "role": "BOT",
               "player": "Massu",
               "taken_branch_a": true
             },
-            "branch_a_bo5_ev": 66.92,
-            "branch_b_bo5_ev": 66.36,
-            "delta_bo5_ev": 0.56,
+            "branch_a_bo5_ev": 64.42,
+            "branch_b_bo5_ev": 63.56,
+            "delta_bo5_ev": 0.86,
             "ci95": [
-              0.35,
-              0.77
+              0.6,
+              1.12
             ],
-            "crn_paired_se": 0.106,
-            "vrf": 79.8,
-            "runtime_ms": 1.97,
+            "crn_paired_se": 0.131,
+            "vrf": 54.0,
+            "runtime_ms": 1.73,
             "next_my_option": {
-              "champion": "K'Sante",
-              "role": "TOP",
-              "p_survive": 94.2,
-              "p_lost": 5.8,
+              "champion": "Hwei",
+              "role": "MID",
+              "p_survive": 98.0,
+              "p_lost": 2.0,
               "reason": "Revisit target stays open"
             }
           }
         ],
-        "branches_runtime_ms": 5.92,
+        "branches_runtime_ms": 5.7,
         "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
       },
       "scouting": {
         "my_team": {
-          "id": "47351",
+          "id": "demo_c9",
           "name": "Cloud9 Kia",
           "elo": 1641.6,
           "macro": {
@@ -1392,7 +800,7 @@
           }
         },
         "opp_team": {
-          "id": "340",
+          "id": "demo_fly",
           "name": "FlyQuest",
           "elo": 1665.6,
           "series_wins": 16,
@@ -1423,7 +831,7 @@
         "roster_matrix": [
           {
             "role": "TOP",
-            "player_id": "23969",
+            "player_id": "demo_fly_TOP",
             "player_name": "Bwipo",
             "pool_depth_pct": 79,
             "comfort_count": 8,
@@ -1585,7 +993,7 @@
           },
           {
             "role": "JGL",
-            "player_id": "20697",
+            "player_id": "demo_fly_JGL",
             "player_name": "Inspired",
             "pool_depth_pct": 64,
             "comfort_count": 7,
@@ -1720,7 +1128,7 @@
           },
           {
             "role": "MID",
-            "player_id": "24908",
+            "player_id": "demo_fly_MID",
             "player_name": "Quad",
             "pool_depth_pct": 87,
             "comfort_count": 4,
@@ -1855,7 +1263,7 @@
           },
           {
             "role": "BOT",
-            "player_id": "26927",
+            "player_id": "demo_fly_BOT",
             "player_name": "Massu",
             "pool_depth_pct": 89,
             "comfort_count": 4,
@@ -1972,7 +1380,7 @@
           },
           {
             "role": "SUP",
-            "player_id": "23604",
+            "player_id": "demo_fly_SUP",
             "player_name": "Busio",
             "pool_depth_pct": 73,
             "comfort_count": 5,
@@ -2165,13 +1573,13 @@
         "headline": "40 champions locked in Game 5 decider vs FlyQuest. Which contested carry or jungler must be locked now?",
         "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model's top priority pick was Hwei.",
         "featured_champ": "Hwei",
-        "revisit_champion": "Zyra",
+        "revisit_champion": "Ziggs",
         "actual_c9_pick": "Sejuani",
         "recommended_pick": "Hwei",
         "comparison_note": "Model-estimated comparison at seq 9 comparing Model #1 Hwei vs Recorded C9 Sejuani denial."
       },
       "my_team": {
-        "id": "47351",
+        "id": "demo_c9",
         "name": "Cloud9 Kia",
         "abbr": "C9",
         "side": "red",
@@ -2185,7 +1593,7 @@
         "elo": 1621.2
       },
       "opp_team": {
-        "id": "340",
+        "id": "demo_fly",
         "name": "FlyQuest",
         "abbr": "FLY",
         "side": "blue",
@@ -2214,23 +1622,7 @@
             "Yorick",
             "Ryze"
           ],
-          "c9_picks": [
-            "Rell",
-            "Senna",
-            "Pantheon",
-            "Yorick",
-            "Ryze"
-          ],
-          "opp_picks": [
-            "Alistar",
-            "Xin Zhao",
-            "Varus",
-            "Cho'Gath",
-            "Cassiopeia"
-          ],
-          "winner_name": "FlyQuest",
-          "winner_abbr": "FLY",
-          "winner_side": "blue"
+          "winner_abbr": "FLY"
         },
         {
           "game": 2,
@@ -2246,23 +1638,7 @@
             "Gwen",
             "Corki"
           ],
-          "c9_picks": [
-            "Milio",
-            "Lucian",
-            "Maokai",
-            "Gwen",
-            "Corki"
-          ],
-          "opp_picks": [
-            "Renata Glasc",
-            "Wukong",
-            "Kalista",
-            "Sett",
-            "Annie"
-          ],
-          "winner_name": "FlyQuest",
-          "winner_abbr": "FLY",
-          "winner_side": "red"
+          "winner_abbr": "FLY"
         },
         {
           "game": 3,
@@ -2278,23 +1654,7 @@
             "Renekton",
             "Azir"
           ],
-          "c9_picks": [
-            "Nautilus",
-            "Kai'Sa",
-            "Trundle",
-            "Renekton",
-            "Azir"
-          ],
-          "opp_picks": [
-            "Bard",
-            "Poppy",
-            "Ezreal",
-            "Nidalee",
-            "Taliyah"
-          ],
-          "winner_name": "Cloud9 Kia",
-          "winner_abbr": "C9",
-          "winner_side": "blue"
+          "winner_abbr": "C9"
         },
         {
           "game": 4,
@@ -2310,23 +1670,7 @@
             "Ambessa",
             "Sylas"
           ],
-          "c9_picks": [
-            "Rakan",
-            "Sivir",
-            "Skarner",
-            "Ambessa",
-            "Sylas"
-          ],
-          "opp_picks": [
-            "Braum",
-            "Naafiri",
-            "Kog'Maw",
-            "Shen",
-            "Viktor"
-          ],
-          "winner_name": "Cloud9 Kia",
-          "winner_abbr": "C9",
-          "winner_side": "red"
+          "winner_abbr": "C9"
         }
       ],
       "locked_prior": [
@@ -2446,7 +1790,7 @@
           {
             "seq": 9,
             "slot_label": "R2",
-            "team_id": "47351",
+            "team_id": "demo_c9",
             "team_name": "Cloud9 Kia",
             "team_abbr": "C9",
             "side": "red",
@@ -2457,7 +1801,7 @@
           {
             "seq": 10,
             "slot_label": "B2",
-            "team_id": "340",
+            "team_id": "demo_fly",
             "team_name": "FlyQuest",
             "team_abbr": "FLY",
             "side": "blue",
@@ -2468,7 +1812,7 @@
           {
             "seq": 11,
             "slot_label": "B3",
-            "team_id": "340",
+            "team_id": "demo_fly",
             "team_name": "FlyQuest",
             "team_abbr": "FLY",
             "side": "blue",
@@ -2479,7 +1823,7 @@
           {
             "seq": 12,
             "slot_label": "R3",
-            "team_id": "47351",
+            "team_id": "demo_c9",
             "team_name": "Cloud9 Kia",
             "team_abbr": "C9",
             "side": "red",
@@ -2496,10 +1840,10 @@
             "p_survive": 91.4,
             "p_lost": 8.6,
             "urgency": "CONTESTED",
-            "delay_risk_ev": 0.173,
-            "loss_if_lost_ev": 2.02,
-            "est_bo5_ev": 32.26,
-            "est_game_wr": 32.26,
+            "delay_risk_ev": 0.171,
+            "loss_if_lost_ev": 2.0,
+            "est_bo5_ev": 32.8,
+            "est_game_wr": 32.8,
             "my_player": "Loki",
             "opp_player": "Quad",
             "opp_games": 2
@@ -2511,10 +1855,10 @@
             "p_survive": 91.4,
             "p_lost": 8.6,
             "urgency": "CONTESTED",
-            "delay_risk_ev": 0.173,
-            "loss_if_lost_ev": 2.02,
-            "est_bo5_ev": 32.26,
-            "est_game_wr": 32.26,
+            "delay_risk_ev": 0.171,
+            "loss_if_lost_ev": 2.0,
+            "est_bo5_ev": 32.8,
+            "est_game_wr": 32.8,
             "my_player": "Loki",
             "opp_player": "Quad",
             "opp_games": 2
@@ -2522,7 +1866,7 @@
           "actual_c9_pick": {
             "champion": "Sejuani",
             "role": "JGL",
-            "model_rank": 6,
+            "model_rank": 7,
             "p_survive": 71.5,
             "p_lost": 28.5,
             "urgency": "LOCK NOW",
@@ -2538,92 +1882,6 @@
           "is_validation_case": false
         }
       },
-      "actual_draft_remaining": [
-        {
-          "seq": 9,
-          "type": "pick",
-          "team_id": "47351",
-          "champion": "Sejuani",
-          "champion_id": "8092e614-e064-36f3-87b7-0c5ac018d7cc"
-        },
-        {
-          "seq": 10,
-          "type": "pick",
-          "team_id": "340",
-          "champion": "Ziggs",
-          "champion_id": "b4221d04-e00b-3e8a-8a6b-2d7cecc54ef7"
-        },
-        {
-          "seq": 11,
-          "type": "pick",
-          "team_id": "340",
-          "champion": "Tristana",
-          "champion_id": "362848c1-8982-3378-a4fd-b49296f5bdb4"
-        },
-        {
-          "seq": 12,
-          "type": "pick",
-          "team_id": "47351",
-          "champion": "Akali",
-          "champion_id": "a493c24b-17f8-34e5-ba90-0bdb40523099"
-        },
-        {
-          "seq": 13,
-          "type": "ban",
-          "team_id": "47351",
-          "champion": "Ivern",
-          "champion_id": "613fec9e-f951-31c3-9268-f529a9aea1ea"
-        },
-        {
-          "seq": 14,
-          "type": "ban",
-          "team_id": "340",
-          "champion": "Jhin",
-          "champion_id": "5748a92e-ed31-3fbf-854d-a37923f7c7ae"
-        },
-        {
-          "seq": 15,
-          "type": "ban",
-          "team_id": "47351",
-          "champion": "Lillia",
-          "champion_id": "7927c3c0-d37c-36f0-922a-8c422f5ce170"
-        },
-        {
-          "seq": 16,
-          "type": "ban",
-          "team_id": "340",
-          "champion": "Miss Fortune",
-          "champion_id": "ca371e80-177a-3738-b51c-62f85a56916c"
-        },
-        {
-          "seq": 17,
-          "type": "pick",
-          "team_id": "47351",
-          "champion": "Zeri",
-          "champion_id": "1dc7e56e-efef-35da-b827-dd31dd8812bf"
-        },
-        {
-          "seq": 18,
-          "type": "pick",
-          "team_id": "340",
-          "champion": "Lee Sin",
-          "champion_id": "a0b6984e-e1ec-3e4c-a98d-34a6ba4aec9f"
-        },
-        {
-          "seq": 19,
-          "type": "pick",
-          "team_id": "340",
-          "champion": "Gragas",
-          "champion_id": "65428cd5-ead8-3e43-9465-5789d23ec79a"
-        },
-        {
-          "seq": 20,
-          "type": "pick",
-          "team_id": "47351",
-          "champion": "Lulu",
-          "champion_id": "e5a58f35-4cf1-302e-85fc-e99e161c38ab"
-        }
-      ],
       "analysis": {
         "seq": 9,
         "game_number": 5,
@@ -2634,16 +1892,16 @@
         "focus_candidate": "Hwei",
         "compare_candidate": "Jhin",
         "revisit_info": {
-          "champion": "Zyra",
-          "role": "JGL",
-          "p_survive": 96.5,
-          "p_lost": 3.5,
+          "champion": "Ziggs",
+          "role": "BOT",
+          "p_survive": 95.0,
+          "p_lost": 5.0,
           "urgency": "DELAYABLE",
-          "delay_risk_ev": 0.0,
-          "loss_if_lost_ev": 0.0,
-          "est_bo5_ev": 30.58,
-          "est_game_wr": 30.58,
-          "my_player": "Blaber"
+          "delay_risk_ev": 0.069,
+          "loss_if_lost_ev": 1.38,
+          "est_bo5_ev": 30.8,
+          "est_game_wr": 30.8,
+          "my_player": "Zven"
         },
         "recommendations": [
           {
@@ -2651,17 +1909,17 @@
             "role": "MID",
             "p_survive": 91.4,
             "p_lost": 8.6,
-            "loss_if_lost_ev": 2.02,
-            "delay_risk_ev": 0.173,
+            "loss_if_lost_ev": 2.0,
+            "delay_risk_ev": 0.171,
             "urgency": "CONTESTED",
-            "est_game_wr": 32.26,
-            "est_bo5_ev": 32.26,
+            "est_game_wr": 32.8,
+            "est_bo5_ev": 32.8,
             "crn_ci95": [
-              1.63,
-              2.41
+              1.61,
+              2.39
             ],
-            "crn_paired_se": 0.199,
-            "runtime_ms": 1.0,
+            "crn_paired_se": 0.198,
+            "runtime_ms": 1.1,
             "my_player": "Loki",
             "my_games": 2,
             "my_bayesian_wr": 69.4,
@@ -2676,17 +1934,17 @@
             "role": "BOT",
             "p_survive": 80.2,
             "p_lost": 19.8,
-            "loss_if_lost_ev": 1.18,
-            "delay_risk_ev": 0.234,
+            "loss_if_lost_ev": 1.44,
+            "delay_risk_ev": 0.285,
             "urgency": "LOCK NOW",
-            "est_game_wr": 32.04,
-            "est_bo5_ev": 32.04,
+            "est_game_wr": 32.24,
+            "est_bo5_ev": 32.24,
             "crn_ci95": [
-              0.88,
-              1.48
+              1.11,
+              1.77
             ],
-            "crn_paired_se": 0.153,
-            "runtime_ms": 1.06,
+            "crn_paired_se": 0.168,
+            "runtime_ms": 1.05,
             "my_player": "Zven",
             "my_games": 2,
             "my_bayesian_wr": 68.7,
@@ -2697,46 +1955,21 @@
             "sup_bot_risk_signal": true
           },
           {
-            "champion": "Xayah",
-            "role": "BOT",
-            "p_survive": 87.2,
-            "p_lost": 12.8,
-            "loss_if_lost_ev": 1.62,
-            "delay_risk_ev": 0.207,
-            "urgency": "CONTESTED",
-            "est_game_wr": 32.1,
-            "est_bo5_ev": 32.1,
-            "crn_ci95": [
-              1.27,
-              1.97
-            ],
-            "crn_paired_se": 0.179,
-            "runtime_ms": 1.09,
-            "my_player": "Zven",
-            "my_games": 1,
-            "my_bayesian_wr": 67.1,
-            "opp_player": "Massu",
-            "opp_games": 1,
-            "opp_comfort_left_after": 2,
-            "flex_entropy": 0.48,
-            "sup_bot_risk_signal": false
-          },
-          {
             "champion": "Orianna",
             "role": "MID",
             "p_survive": 91.4,
             "p_lost": 8.6,
-            "loss_if_lost_ev": 1.38,
-            "delay_risk_ev": 0.119,
+            "loss_if_lost_ev": 1.08,
+            "delay_risk_ev": 0.093,
             "urgency": "CONTESTED",
-            "est_game_wr": 32.28,
-            "est_bo5_ev": 32.28,
+            "est_game_wr": 32.62,
+            "est_bo5_ev": 32.62,
             "crn_ci95": [
-              1.06,
-              1.7
+              0.79,
+              1.37
             ],
-            "crn_paired_se": 0.165,
-            "runtime_ms": 1.07,
+            "crn_paired_se": 0.146,
+            "runtime_ms": 1.1,
             "my_player": "Loki",
             "my_games": 0,
             "my_bayesian_wr": 39.7,
@@ -2747,21 +1980,71 @@
             "sup_bot_risk_signal": false
           },
           {
+            "champion": "Ahri",
+            "role": "MID",
+            "p_survive": 72.6,
+            "p_lost": 27.4,
+            "loss_if_lost_ev": 0.94,
+            "delay_risk_ev": 0.258,
+            "urgency": "LOCK NOW",
+            "est_game_wr": 31.76,
+            "est_bo5_ev": 31.76,
+            "crn_ci95": [
+              0.67,
+              1.21
+            ],
+            "crn_paired_se": 0.136,
+            "runtime_ms": 1.12,
+            "my_player": "Loki",
+            "my_games": 2,
+            "my_bayesian_wr": 28.6,
+            "opp_player": "Quad",
+            "opp_games": 0,
+            "opp_comfort_left_after": 2,
+            "flex_entropy": 0.95,
+            "sup_bot_risk_signal": false
+          },
+          {
+            "champion": "Xayah",
+            "role": "BOT",
+            "p_survive": 87.2,
+            "p_lost": 12.8,
+            "loss_if_lost_ev": 1.6,
+            "delay_risk_ev": 0.204,
+            "urgency": "CONTESTED",
+            "est_game_wr": 31.54,
+            "est_bo5_ev": 31.54,
+            "crn_ci95": [
+              1.25,
+              1.95
+            ],
+            "crn_paired_se": 0.177,
+            "runtime_ms": 1.57,
+            "my_player": "Zven",
+            "my_games": 1,
+            "my_bayesian_wr": 67.1,
+            "opp_player": "Massu",
+            "opp_games": 1,
+            "opp_comfort_left_after": 2,
+            "flex_entropy": 0.48,
+            "sup_bot_risk_signal": false
+          },
+          {
             "champion": "Miss Fortune",
             "role": "BOT",
             "p_survive": 86.0,
             "p_lost": 14.0,
-            "loss_if_lost_ev": 1.46,
-            "delay_risk_ev": 0.204,
+            "loss_if_lost_ev": 1.84,
+            "delay_risk_ev": 0.257,
             "urgency": "CONTESTED",
-            "est_game_wr": 31.2,
-            "est_bo5_ev": 31.2,
+            "est_game_wr": 31.1,
+            "est_bo5_ev": 31.1,
             "crn_ci95": [
-              1.13,
-              1.79
+              1.47,
+              2.21
             ],
-            "crn_paired_se": 0.17,
-            "runtime_ms": 1.0,
+            "crn_paired_se": 0.19,
+            "runtime_ms": 1.21,
             "my_player": "Zven",
             "my_games": 2,
             "my_bayesian_wr": 70.0,
@@ -2786,7 +2069,7 @@
               1.41
             ],
             "crn_paired_se": 0.149,
-            "runtime_ms": 1.29,
+            "runtime_ms": 1.54,
             "my_player": "Blaber",
             "my_games": 7,
             "my_bayesian_wr": 54.1,
@@ -2797,28 +2080,28 @@
             "sup_bot_risk_signal": false
           },
           {
-            "champion": "Ahri",
-            "role": "MID",
-            "p_survive": 72.6,
-            "p_lost": 27.4,
-            "loss_if_lost_ev": 0.62,
-            "delay_risk_ev": 0.17,
-            "urgency": "LOCK NOW",
-            "est_game_wr": 30.72,
-            "est_bo5_ev": 30.72,
+            "champion": "Ziggs",
+            "role": "BOT",
+            "p_survive": 95.0,
+            "p_lost": 5.0,
+            "loss_if_lost_ev": 1.38,
+            "delay_risk_ev": 0.069,
+            "urgency": "DELAYABLE",
+            "est_game_wr": 30.8,
+            "est_bo5_ev": 30.8,
             "crn_ci95": [
-              0.4,
-              0.84
+              1.06,
+              1.7
             ],
-            "crn_paired_se": 0.111,
-            "runtime_ms": 1.1,
-            "my_player": "Loki",
-            "my_games": 2,
-            "my_bayesian_wr": 28.6,
-            "opp_player": "Quad",
+            "crn_paired_se": 0.165,
+            "runtime_ms": 1.09,
+            "my_player": "Zven",
+            "my_games": 3,
+            "my_bayesian_wr": 58.3,
+            "opp_player": "Massu",
             "opp_games": 0,
             "opp_comfort_left_after": 2,
-            "flex_entropy": 0.95,
+            "flex_entropy": 1.02,
             "sup_bot_risk_signal": false
           },
           {
@@ -2829,14 +2112,14 @@
             "loss_if_lost_ev": 0.0,
             "delay_risk_ev": 0.0,
             "urgency": "DELAYABLE",
-            "est_game_wr": 30.98,
-            "est_bo5_ev": 30.98,
+            "est_game_wr": 30.8,
+            "est_bo5_ev": 30.8,
             "crn_ci95": [
-              -0.1,
+              -0.06,
               0.02
             ],
-            "crn_paired_se": 0.028,
-            "runtime_ms": 1.06,
+            "crn_paired_se": 0.02,
+            "runtime_ms": 1.38,
             "my_player": "Loki",
             "my_games": 4,
             "my_bayesian_wr": 76.6,
@@ -2854,14 +2137,14 @@
             "loss_if_lost_ev": 0.0,
             "delay_risk_ev": 0.0,
             "urgency": "DELAYABLE",
-            "est_game_wr": 30.58,
-            "est_bo5_ev": 30.58,
+            "est_game_wr": 30.1,
+            "est_bo5_ev": 30.1,
             "crn_ci95": [
               -0.22,
               -0.02
             ],
             "crn_paired_se": 0.049,
-            "runtime_ms": 1.13,
+            "runtime_ms": 1.25,
             "my_player": "Blaber",
             "my_games": 1,
             "my_bayesian_wr": 60.7,
@@ -2879,14 +2162,14 @@
             "loss_if_lost_ev": 0.0,
             "delay_risk_ev": 0.0,
             "urgency": "DELAYABLE",
-            "est_game_wr": 30.14,
-            "est_bo5_ev": 30.14,
+            "est_game_wr": 29.94,
+            "est_bo5_ev": 29.94,
             "crn_ci95": [
               -0.4,
               -0.12
             ],
             "crn_paired_se": 0.072,
-            "runtime_ms": 1.09,
+            "runtime_ms": 1.07,
             "my_player": "Blaber",
             "my_games": 1,
             "my_bayesian_wr": 32.5,
@@ -2897,46 +2180,21 @@
             "sup_bot_risk_signal": false
           },
           {
-            "champion": "Ziggs",
-            "role": "BOT",
-            "p_survive": 95.0,
-            "p_lost": 5.0,
-            "loss_if_lost_ev": 0.98,
-            "delay_risk_ev": 0.049,
-            "urgency": "DELAYABLE",
-            "est_game_wr": 29.28,
-            "est_bo5_ev": 29.28,
-            "crn_ci95": [
-              0.71,
-              1.25
-            ],
-            "crn_paired_se": 0.139,
-            "runtime_ms": 1.06,
-            "my_player": "Zven",
-            "my_games": 3,
-            "my_bayesian_wr": 58.3,
-            "opp_player": "Massu",
-            "opp_games": 0,
-            "opp_comfort_left_after": 2,
-            "flex_entropy": 1.02,
-            "sup_bot_risk_signal": false
-          },
-          {
             "champion": "Lillia",
             "role": "JGL",
             "p_survive": 93.8,
             "p_lost": 6.2,
-            "loss_if_lost_ev": 0.04,
-            "delay_risk_ev": 0.002,
+            "loss_if_lost_ev": 0.02,
+            "delay_risk_ev": 0.001,
             "urgency": "DELAYABLE",
-            "est_game_wr": 28.9,
-            "est_bo5_ev": 28.9,
+            "est_game_wr": 29.68,
+            "est_bo5_ev": 29.68,
             "crn_ci95": [
               -0.02,
-              0.1
+              0.06
             ],
-            "crn_paired_se": 0.028,
-            "runtime_ms": 1.04,
+            "crn_paired_se": 0.02,
+            "runtime_ms": 1.08,
             "my_player": "Blaber",
             "my_games": 2,
             "my_bayesian_wr": 72.2,
@@ -2972,12 +2230,12 @@
             ],
             "crn_paired_se": 0.094,
             "vrf": 97.8,
-            "runtime_ms": 1.3,
+            "runtime_ms": 1.03,
             "next_my_option": {
-              "champion": "Zyra",
-              "role": "JGL",
-              "p_survive": 96.5,
-              "p_lost": 3.5,
+              "champion": "Ziggs",
+              "role": "BOT",
+              "p_survive": 95.0,
+              "p_lost": 5.0,
               "reason": "Revisit target stays open"
             }
           },
@@ -2996,21 +2254,21 @@
               "player": "Quad",
               "taken_branch_a": true
             },
-            "branch_a_bo5_ev": 32.54,
-            "branch_b_bo5_ev": 31.74,
-            "delta_bo5_ev": 0.8,
+            "branch_a_bo5_ev": 31.8,
+            "branch_b_bo5_ev": 31.32,
+            "delta_bo5_ev": 0.48,
             "ci95": [
-              0.55,
-              1.05
+              0.29,
+              0.67
             ],
-            "crn_paired_se": 0.126,
-            "vrf": 55.0,
-            "runtime_ms": 1.07,
+            "crn_paired_se": 0.098,
+            "vrf": 90.4,
+            "runtime_ms": 0.98,
             "next_my_option": {
-              "champion": "Zyra",
-              "role": "JGL",
-              "p_survive": 96.5,
-              "p_lost": 3.5,
+              "champion": "Ziggs",
+              "role": "BOT",
+              "p_survive": 95.0,
+              "p_lost": 5.0,
               "reason": "Revisit target stays open"
             }
           },
@@ -3029,31 +2287,31 @@
               "player": "Quad",
               "taken_branch_a": true
             },
-            "branch_a_bo5_ev": 32.64,
-            "branch_b_bo5_ev": 32.08,
-            "delta_bo5_ev": 0.56,
+            "branch_a_bo5_ev": 31.8,
+            "branch_b_bo5_ev": 31.32,
+            "delta_bo5_ev": 0.48,
             "ci95": [
-              0.35,
-              0.77
+              0.29,
+              0.67
             ],
-            "crn_paired_se": 0.106,
-            "vrf": 78.6,
-            "runtime_ms": 1.17,
+            "crn_paired_se": 0.098,
+            "vrf": 90.4,
+            "runtime_ms": 0.98,
             "next_my_option": {
-              "champion": "Zyra",
-              "role": "JGL",
-              "p_survive": 96.5,
-              "p_lost": 3.5,
+              "champion": "Ziggs",
+              "role": "BOT",
+              "p_survive": 95.0,
+              "p_lost": 5.0,
               "reason": "Revisit target stays open"
             }
           }
         ],
-        "branches_runtime_ms": 3.75,
+        "branches_runtime_ms": 3.22,
         "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
       },
       "scouting": {
         "my_team": {
-          "id": "47351",
+          "id": "demo_c9",
           "name": "Cloud9 Kia",
           "elo": 1621.2,
           "macro": {
@@ -3067,7 +2325,7 @@
           }
         },
         "opp_team": {
-          "id": "340",
+          "id": "demo_fly",
           "name": "FlyQuest",
           "elo": 1662.6,
           "series_wins": 15,
@@ -3098,7 +2356,7 @@
         "roster_matrix": [
           {
             "role": "TOP",
-            "player_id": "23969",
+            "player_id": "demo_fly_TOP",
             "player_name": "Bwipo",
             "pool_depth_pct": 71,
             "comfort_count": 7,
@@ -3251,7 +2509,7 @@
           },
           {
             "role": "JGL",
-            "player_id": "20697",
+            "player_id": "demo_fly_JGL",
             "player_name": "Inspired",
             "pool_depth_pct": 92,
             "comfort_count": 5,
@@ -3377,7 +2635,7 @@
           },
           {
             "role": "MID",
-            "player_id": "24908",
+            "player_id": "demo_fly_MID",
             "player_name": "Quad",
             "pool_depth_pct": 54,
             "comfort_count": 3,
@@ -3503,7 +2761,7 @@
           },
           {
             "role": "BOT",
-            "player_id": "26927",
+            "player_id": "demo_fly_BOT",
             "player_name": "Massu",
             "pool_depth_pct": 67,
             "comfort_count": 2,
@@ -3611,7 +2869,7 @@
           },
           {
             "role": "SUP",
-            "player_id": "23604",
+            "player_id": "demo_fly_SUP",
             "player_name": "Busio",
             "pool_depth_pct": 35,
             "comfort_count": 2,
@@ -3764,15 +3022,15 @@
         "opp_wins": 2,
         "practice_prompt": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
         "headline": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
-        "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model's top priority pick was Yone.",
-        "featured_champ": "Yone",
-        "revisit_champion": "Camille",
+        "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model's top priority pick was Jayce.",
+        "featured_champ": "Jayce",
+        "revisit_champion": "Ziggs",
         "actual_c9_pick": "Leona",
-        "recommended_pick": "Yone",
+        "recommended_pick": "Jayce",
         "comparison_note": "Model-estimated counterfactual at seq 9 comparing Model #1 Yone vs Recorded Leona."
       },
       "my_team": {
-        "id": "47351",
+        "id": "demo_c9",
         "name": "Cloud9 Kia",
         "abbr": "C9",
         "side": "red",
@@ -3786,7 +3044,7 @@
         "elo": 1613.3
       },
       "opp_team": {
-        "id": "47497",
+        "id": "demo_100t",
         "name": "100 Thieves",
         "abbr": "100T",
         "side": "blue",
@@ -3815,23 +3073,7 @@
             "Galio",
             "Orianna"
           ],
-          "c9_picks": [
-            "Nautilus",
-            "Corki",
-            "Nocturne",
-            "Galio",
-            "Orianna"
-          ],
-          "opp_picks": [
-            "Akali",
-            "Ezreal",
-            "Vi",
-            "Rell",
-            "Rumble"
-          ],
-          "winner_name": "100 Thieves",
-          "winner_abbr": "100T",
-          "winner_side": "red"
+          "winner_abbr": "100T"
         },
         {
           "game": 2,
@@ -3847,23 +3089,7 @@
             "Renekton",
             "Aurora"
           ],
-          "c9_picks": [
-            "Neeko",
-            "Yunara",
-            "Poppy",
-            "Renekton",
-            "Aurora"
-          ],
-          "opp_picks": [
-            "Ryze",
-            "Varus",
-            "Wukong",
-            "Bard",
-            "K'Sante"
-          ],
-          "winner_name": "Cloud9 Kia",
-          "winner_abbr": "C9",
-          "winner_side": "blue"
+          "winner_abbr": "C9"
         },
         {
           "game": 3,
@@ -3879,23 +3105,7 @@
             "Gnar",
             "Taliyah"
           ],
-          "c9_picks": [
-            "Alistar",
-            "Lucian",
-            "Skarner",
-            "Gnar",
-            "Taliyah"
-          ],
-          "opp_picks": [
-            "Viktor",
-            "Aphelios",
-            "Jarvan IV",
-            "Braum",
-            "Ambessa"
-          ],
-          "winner_name": "100 Thieves",
-          "winner_abbr": "100T",
-          "winner_side": "blue"
+          "winner_abbr": "100T"
         },
         {
           "game": 4,
@@ -3911,23 +3121,7 @@
             "Sion",
             "Sylas"
           ],
-          "c9_picks": [
-            "Renata Glasc",
-            "Sivir",
-            "Xin Zhao",
-            "Sion",
-            "Sylas"
-          ],
-          "opp_picks": [
-            "Viego",
-            "Kai'Sa",
-            "Sejuani",
-            "Rakan",
-            "Aatrox"
-          ],
-          "winner_name": "Cloud9 Kia",
-          "winner_abbr": "C9",
-          "winner_side": "blue"
+          "winner_abbr": "C9"
         }
       ],
       "locked_prior": [
@@ -4042,12 +3236,12 @@
         }
       ],
       "review_sequence": {
-        "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model's top priority pick was Yone.",
+        "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model's top priority pick was Jayce.",
         "turns": [
           {
             "seq": 9,
             "slot_label": "R2",
-            "team_id": "47351",
+            "team_id": "demo_c9",
             "team_name": "Cloud9 Kia",
             "team_abbr": "C9",
             "side": "red",
@@ -4058,7 +3252,7 @@
           {
             "seq": 10,
             "slot_label": "B2",
-            "team_id": "47497",
+            "team_id": "demo_100t",
             "team_name": "100 Thieves",
             "team_abbr": "100T",
             "side": "blue",
@@ -4069,7 +3263,7 @@
           {
             "seq": 11,
             "slot_label": "B3",
-            "team_id": "47497",
+            "team_id": "demo_100t",
             "team_name": "100 Thieves",
             "team_abbr": "100T",
             "side": "blue",
@@ -4080,7 +3274,7 @@
           {
             "seq": 12,
             "slot_label": "R3",
-            "team_id": "47351",
+            "team_id": "demo_c9",
             "team_name": "Cloud9 Kia",
             "team_abbr": "C9",
             "side": "red",
@@ -4091,46 +3285,46 @@
         ],
         "what_was_at_risk": {
           "recommended_pick": {
-            "champion": "Yone",
-            "role": "MID",
+            "champion": "Jayce",
+            "role": "TOP",
             "model_rank": 1,
-            "p_survive": 74.1,
-            "p_lost": 25.9,
-            "urgency": "LOCK NOW",
-            "delay_risk_ev": 0.374,
-            "loss_if_lost_ev": 1.44,
-            "est_bo5_ev": 69.14,
-            "est_game_wr": 69.14,
-            "my_player": "Loki",
-            "opp_player": "Quid",
-            "opp_games": 4
+            "p_survive": 92.5,
+            "p_lost": 7.5,
+            "urgency": "DELAYABLE",
+            "delay_risk_ev": 0.11,
+            "loss_if_lost_ev": 1.46,
+            "est_bo5_ev": 70.84,
+            "est_game_wr": 70.84,
+            "my_player": "Thanatos",
+            "opp_player": "Dhokla",
+            "opp_games": 0
           },
           "model_top_pick": {
-            "champion": "Yone",
-            "role": "MID",
+            "champion": "Jayce",
+            "role": "TOP",
             "model_rank": 1,
-            "p_survive": 74.1,
-            "p_lost": 25.9,
-            "urgency": "LOCK NOW",
-            "delay_risk_ev": 0.374,
-            "loss_if_lost_ev": 1.44,
-            "est_bo5_ev": 69.14,
-            "est_game_wr": 69.14,
-            "my_player": "Loki",
-            "opp_player": "Quid",
-            "opp_games": 4
+            "p_survive": 92.5,
+            "p_lost": 7.5,
+            "urgency": "DELAYABLE",
+            "delay_risk_ev": 0.11,
+            "loss_if_lost_ev": 1.46,
+            "est_bo5_ev": 70.84,
+            "est_game_wr": 70.84,
+            "my_player": "Thanatos",
+            "opp_player": "Dhokla",
+            "opp_games": 0
           },
           "actual_c9_pick": {
             "champion": "Leona",
             "role": "SUP",
-            "model_rank": 8,
+            "model_rank": 6,
             "p_survive": 85.4,
             "p_lost": 14.6,
             "urgency": "CONTESTED",
-            "delay_risk_ev": 0.114,
-            "loss_if_lost_ev": 0.78,
-            "est_bo5_ev": 68.04,
-            "est_game_wr": 68.04,
+            "delay_risk_ev": 0.148,
+            "loss_if_lost_ev": 1.02,
+            "est_bo5_ev": 69.38,
+            "est_game_wr": 69.38,
             "my_player": "Vulcan",
             "opp_player": "Eyla",
             "opp_games": 5
@@ -4139,92 +3333,6 @@
           "is_validation_case": false
         }
       },
-      "actual_draft_remaining": [
-        {
-          "seq": 9,
-          "type": "pick",
-          "team_id": "47351",
-          "champion": "Leona",
-          "champion_id": "3f8c659e-ac1f-3a2e-877d-3af99bbc027b"
-        },
-        {
-          "seq": 10,
-          "type": "pick",
-          "team_id": "47497",
-          "champion": "Yone",
-          "champion_id": "31822a27-64be-3b58-9cfa-17fd705fc871"
-        },
-        {
-          "seq": 11,
-          "type": "pick",
-          "team_id": "47497",
-          "champion": "Gwen",
-          "champion_id": "3d6dd0f6-f96f-3375-84f6-86ac9ff68538"
-        },
-        {
-          "seq": 12,
-          "type": "pick",
-          "team_id": "47351",
-          "champion": "Vladimir",
-          "champion_id": "5d2048ce-467c-3674-97fe-93c4eddf6609"
-        },
-        {
-          "seq": 13,
-          "type": "ban",
-          "team_id": "47351",
-          "champion": "Ziggs",
-          "champion_id": "b4221d04-e00b-3e8a-8a6b-2d7cecc54ef7"
-        },
-        {
-          "seq": 14,
-          "type": "ban",
-          "team_id": "47497",
-          "champion": "Ahri",
-          "champion_id": "d50bfa6a-0179-375a-b583-e23a79a16908"
-        },
-        {
-          "seq": 15,
-          "type": "ban",
-          "team_id": "47351",
-          "champion": "Shen",
-          "champion_id": "dbdf46d6-7941-3291-bfd7-aaf8bf553022"
-        },
-        {
-          "seq": 16,
-          "type": "ban",
-          "team_id": "47497",
-          "champion": "Jhin",
-          "champion_id": "5748a92e-ed31-3fbf-854d-a37923f7c7ae"
-        },
-        {
-          "seq": 17,
-          "type": "pick",
-          "team_id": "47351",
-          "champion": "Senna",
-          "champion_id": "1e62a140-7265-3823-884d-621be47f2b00"
-        },
-        {
-          "seq": 18,
-          "type": "pick",
-          "team_id": "47497",
-          "champion": "Smolder",
-          "champion_id": "84342d87-2ee5-3cfa-8dbb-e2ee7998fa18"
-        },
-        {
-          "seq": 19,
-          "type": "pick",
-          "team_id": "47497",
-          "champion": "Taric",
-          "champion_id": "212b2efc-50c6-314f-88fd-613a1a0dac9d"
-        },
-        {
-          "seq": 20,
-          "type": "pick",
-          "team_id": "47351",
-          "champion": "Twisted Fate",
-          "champion_id": "8c254736-e657-3ae4-8d0d-d322b2619582"
-        }
-      ],
       "analysis": {
         "seq": 9,
         "game_number": 5,
@@ -4232,37 +3340,87 @@
         "blue_has_first_pick": true,
         "intervening_opp_picks": 2,
         "intervening_opp_bans": 0,
-        "focus_candidate": "Yone",
-        "compare_candidate": "Ziggs",
+        "focus_candidate": "Jayce",
+        "compare_candidate": "Jhin",
         "revisit_info": {
-          "champion": "Camille",
-          "role": "TOP",
-          "p_survive": 96.0,
-          "p_lost": 4.0,
-          "urgency": "DELAYABLE",
-          "delay_risk_ev": 0.067,
-          "loss_if_lost_ev": 1.68,
-          "est_bo5_ev": 69.66,
-          "est_game_wr": 69.66,
-          "my_player": "Thanatos"
+          "champion": "Ziggs",
+          "role": "BOT",
+          "p_survive": 90.0,
+          "p_lost": 10.0,
+          "urgency": "CONTESTED",
+          "delay_risk_ev": 0.146,
+          "loss_if_lost_ev": 1.46,
+          "est_bo5_ev": 69.58,
+          "est_game_wr": 69.58,
+          "my_player": "Zven"
         },
         "recommendations": [
+          {
+            "champion": "Jayce",
+            "role": "TOP",
+            "p_survive": 92.5,
+            "p_lost": 7.5,
+            "loss_if_lost_ev": 1.46,
+            "delay_risk_ev": 0.11,
+            "urgency": "DELAYABLE",
+            "est_game_wr": 70.84,
+            "est_bo5_ev": 70.84,
+            "crn_ci95": [
+              1.13,
+              1.79
+            ],
+            "crn_paired_se": 0.17,
+            "runtime_ms": 1.13,
+            "my_player": "Thanatos",
+            "my_games": 3,
+            "my_bayesian_wr": 40.1,
+            "opp_player": "Dhokla",
+            "opp_games": 0,
+            "opp_comfort_left_after": 0,
+            "flex_entropy": 0.91,
+            "sup_bot_risk_signal": false
+          },
+          {
+            "champion": "Jhin",
+            "role": "BOT",
+            "p_survive": 79.3,
+            "p_lost": 20.7,
+            "loss_if_lost_ev": 1.18,
+            "delay_risk_ev": 0.245,
+            "urgency": "LOCK NOW",
+            "est_game_wr": 70.1,
+            "est_bo5_ev": 70.1,
+            "crn_ci95": [
+              0.88,
+              1.48
+            ],
+            "crn_paired_se": 0.153,
+            "runtime_ms": 1.1,
+            "my_player": "Zven",
+            "my_games": 4,
+            "my_bayesian_wr": 62.6,
+            "opp_player": "FBI",
+            "opp_games": 5,
+            "opp_comfort_left_after": 6,
+            "flex_entropy": 0.36,
+            "sup_bot_risk_signal": false
+          },
           {
             "champion": "Yone",
             "role": "MID",
             "p_survive": 74.1,
             "p_lost": 25.9,
-            "loss_if_lost_ev": 1.44,
-            "delay_risk_ev": 0.374,
+            "loss_if_lost_ev": 1.5,
+            "delay_risk_ev": 0.389,
             "urgency": "LOCK NOW",
-            "est_game_wr": 69.14,
-            "est_bo5_ev": 69.14,
+            "est_game_wr": 69.38,
+            "est_bo5_ev": 69.38,
             "crn_ci95": [
-              1.11,
-              1.77
+              1.16,
+              1.84
             ],
-            "crn_paired_se": 0.168,
-            "runtime_ms": 1.21,
+            "crn_paired_se": 0.172,
+            "runtime_ms": 1.15,
             "my_player": "Loki",
             "my_games": 7,
             "my_bayesian_wr": 67.3,
@@ -4273,46 +3431,21 @@
             "sup_bot_risk_signal": false
           },
           {
-            "champion": "Ziggs",
-            "role": "BOT",
-            "p_survive": 90.0,
-            "p_lost": 10.0,
-            "loss_if_lost_ev": 1.5,
-            "delay_risk_ev": 0.15,
-            "urgency": "CONTESTED",
-            "est_game_wr": 69.44,
-            "est_bo5_ev": 69.44,
-            "crn_ci95": [
-              1.16,
-              1.84
-            ],
-            "crn_paired_se": 0.172,
-            "runtime_ms": 1.36,
-            "my_player": "Zven",
-            "my_games": 5,
-            "my_bayesian_wr": 58.6,
-            "opp_player": "FBI",
-            "opp_games": 2,
-            "opp_comfort_left_after": 6,
-            "flex_entropy": 1.22,
-            "sup_bot_risk_signal": false
-          },
-          {
             "champion": "Camille",
             "role": "TOP",
             "p_survive": 96.0,
             "p_lost": 4.0,
-            "loss_if_lost_ev": 1.68,
-            "delay_risk_ev": 0.067,
+            "loss_if_lost_ev": 1.98,
+            "delay_risk_ev": 0.079,
             "urgency": "DELAYABLE",
-            "est_game_wr": 69.66,
-            "est_bo5_ev": 69.66,
+            "est_game_wr": 70.28,
+            "est_bo5_ev": 70.28,
             "crn_ci95": [
-              1.32,
-              2.04
+              1.59,
+              2.37
             ],
-            "crn_paired_se": 0.182,
-            "runtime_ms": 1.39,
+            "crn_paired_se": 0.197,
+            "runtime_ms": 1.49,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 76.4,
@@ -4323,28 +3456,78 @@
             "sup_bot_risk_signal": false
           },
           {
-            "champion": "Jhin",
+            "champion": "Ziggs",
             "role": "BOT",
-            "p_survive": 79.3,
-            "p_lost": 20.7,
-            "loss_if_lost_ev": 0.84,
-            "delay_risk_ev": 0.174,
-            "urgency": "LOCK NOW",
-            "est_game_wr": 69.04,
-            "est_bo5_ev": 69.04,
+            "p_survive": 90.0,
+            "p_lost": 10.0,
+            "loss_if_lost_ev": 1.46,
+            "delay_risk_ev": 0.146,
+            "urgency": "CONTESTED",
+            "est_game_wr": 69.58,
+            "est_bo5_ev": 69.58,
             "crn_ci95": [
-              0.59,
-              1.09
+              1.13,
+              1.79
             ],
-            "crn_paired_se": 0.129,
-            "runtime_ms": 1.21,
+            "crn_paired_se": 0.17,
+            "runtime_ms": 1.08,
             "my_player": "Zven",
-            "my_games": 4,
-            "my_bayesian_wr": 62.6,
+            "my_games": 5,
+            "my_bayesian_wr": 58.6,
             "opp_player": "FBI",
-            "opp_games": 5,
+            "opp_games": 2,
             "opp_comfort_left_after": 6,
-            "flex_entropy": 0.36,
+            "flex_entropy": 1.22,
+            "sup_bot_risk_signal": false
+          },
+          {
+            "champion": "Leona",
+            "role": "SUP",
+            "p_survive": 85.4,
+            "p_lost": 14.6,
+            "loss_if_lost_ev": 1.02,
+            "delay_risk_ev": 0.148,
+            "urgency": "CONTESTED",
+            "est_game_wr": 69.38,
+            "est_bo5_ev": 69.38,
+            "crn_ci95": [
+              0.74,
+              1.3
+            ],
+            "crn_paired_se": 0.142,
+            "runtime_ms": 1.08,
+            "my_player": "Vulcan",
+            "my_games": 4,
+            "my_bayesian_wr": 47.5,
+            "opp_player": "Eyla",
+            "opp_games": 5,
+            "opp_comfort_left_after": 0,
+            "flex_entropy": -0.0,
+            "sup_bot_risk_signal": true
+          },
+          {
+            "champion": "Senna",
+            "role": "BOT",
+            "p_survive": 95.4,
+            "p_lost": 4.6,
+            "loss_if_lost_ev": 0.96,
+            "delay_risk_ev": 0.044,
+            "urgency": "DELAYABLE",
+            "est_game_wr": 69.38,
+            "est_bo5_ev": 69.38,
+            "crn_ci95": [
+              0.69,
+              1.23
+            ],
+            "crn_paired_se": 0.138,
+            "runtime_ms": 1.1,
+            "my_player": "Zven",
+            "my_games": 5,
+            "my_bayesian_wr": 68.5,
+            "opp_player": "FBI",
+            "opp_games": 1,
+            "opp_comfort_left_after": 7,
+            "flex_entropy": 0.46,
             "sup_bot_risk_signal": false
           },
           {
@@ -4362,7 +3545,7 @@
               0.27
             ],
             "crn_paired_se": 0.057,
-            "runtime_ms": 1.54,
+            "runtime_ms": 1.4,
             "my_player": "Thanatos",
             "my_games": 5,
             "my_bayesian_wr": 56.8,
@@ -4373,81 +3556,6 @@
             "sup_bot_risk_signal": false
           },
           {
-            "champion": "Senna",
-            "role": "BOT",
-            "p_survive": 95.4,
-            "p_lost": 4.6,
-            "loss_if_lost_ev": 0.78,
-            "delay_risk_ev": 0.036,
-            "urgency": "DELAYABLE",
-            "est_game_wr": 69.02,
-            "est_bo5_ev": 69.02,
-            "crn_ci95": [
-              0.54,
-              1.02
-            ],
-            "crn_paired_se": 0.124,
-            "runtime_ms": 1.29,
-            "my_player": "Zven",
-            "my_games": 5,
-            "my_bayesian_wr": 68.5,
-            "opp_player": "FBI",
-            "opp_games": 1,
-            "opp_comfort_left_after": 7,
-            "flex_entropy": 0.46,
-            "sup_bot_risk_signal": false
-          },
-          {
-            "champion": "Jayce",
-            "role": "TOP",
-            "p_survive": 92.5,
-            "p_lost": 7.5,
-            "loss_if_lost_ev": 1.06,
-            "delay_risk_ev": 0.08,
-            "urgency": "DELAYABLE",
-            "est_game_wr": 68.74,
-            "est_bo5_ev": 68.74,
-            "crn_ci95": [
-              0.78,
-              1.34
-            ],
-            "crn_paired_se": 0.145,
-            "runtime_ms": 1.23,
-            "my_player": "Thanatos",
-            "my_games": 3,
-            "my_bayesian_wr": 40.1,
-            "opp_player": "Dhokla",
-            "opp_games": 0,
-            "opp_comfort_left_after": 0,
-            "flex_entropy": 0.91,
-            "sup_bot_risk_signal": false
-          },
-          {
-            "champion": "Leona",
-            "role": "SUP",
-            "p_survive": 85.4,
-            "p_lost": 14.6,
-            "loss_if_lost_ev": 0.78,
-            "delay_risk_ev": 0.114,
-            "urgency": "CONTESTED",
-            "est_game_wr": 68.04,
-            "est_bo5_ev": 68.04,
-            "crn_ci95": [
-              0.54,
-              1.02
-            ],
-            "crn_paired_se": 0.124,
-            "runtime_ms": 1.28,
-            "my_player": "Vulcan",
-            "my_games": 4,
-            "my_bayesian_wr": 47.5,
-            "opp_player": "Eyla",
-            "opp_games": 5,
-            "opp_comfort_left_after": 0,
-            "flex_entropy": -0.0,
-            "sup_bot_risk_signal": true
-          },
-          {
             "champion": "Ahri",
             "role": "MID",
             "p_survive": 86.8,
@@ -4455,14 +3563,14 @@
             "loss_if_lost_ev": 0.0,
             "delay_risk_ev": 0.0,
             "urgency": "CONTESTED",
-            "est_game_wr": 68.22,
-            "est_bo5_ev": 68.22,
+            "est_game_wr": 68.7,
+            "est_bo5_ev": 68.7,
             "crn_ci95": [
-              -0.79,
-              -0.37
+              -0.91,
+              -0.45
             ],
-            "crn_paired_se": 0.107,
-            "runtime_ms": 1.25,
+            "crn_paired_se": 0.116,
+            "runtime_ms": 1.19,
             "my_player": "Loki",
             "my_games": 2,
             "my_bayesian_wr": 26.5,
@@ -4477,17 +3585,17 @@
             "role": "SUP",
             "p_survive": 93.2,
             "p_lost": 6.8,
-            "loss_if_lost_ev": 0.46,
-            "delay_risk_ev": 0.031,
+            "loss_if_lost_ev": 0.3,
+            "delay_risk_ev": 0.02,
             "urgency": "DELAYABLE",
-            "est_game_wr": 67.76,
-            "est_bo5_ev": 67.76,
+            "est_game_wr": 68.36,
+            "est_bo5_ev": 68.36,
             "crn_ci95": [
-              0.27,
-              0.65
+              0.15,
+              0.45
             ],
-            "crn_paired_se": 0.096,
-            "runtime_ms": 1.38,
+            "crn_paired_se": 0.077,
+            "runtime_ms": 1.1,
             "my_player": "Vulcan",
             "my_games": 2,
             "my_bayesian_wr": 68.5,
@@ -4498,31 +3606,6 @@
             "sup_bot_risk_signal": false
           },
           {
-            "champion": "Hwei",
-            "role": "MID",
-            "p_survive": 96.3,
-            "p_lost": 3.7,
-            "loss_if_lost_ev": 0.0,
-            "delay_risk_ev": 0.0,
-            "urgency": "DELAYABLE",
-            "est_game_wr": 67.3,
-            "est_bo5_ev": 67.3,
-            "crn_ci95": [
-              -0.62,
-              -0.26
-            ],
-            "crn_paired_se": 0.094,
-            "runtime_ms": 1.49,
-            "my_player": "Loki",
-            "my_games": 4,
-            "my_bayesian_wr": 48.4,
-            "opp_player": "Quid",
-            "opp_games": 0,
-            "opp_comfort_left_after": 3,
-            "flex_entropy": 0.68,
-            "sup_bot_risk_signal": false
-          },
-          {
             "champion": "Milio",
             "role": "SUP",
             "p_survive": 97.1,
@@ -4530,14 +3613,14 @@
             "loss_if_lost_ev": 0.0,
             "delay_risk_ev": 0.0,
             "urgency": "DELAYABLE",
-            "est_game_wr": 66.8,
-            "est_bo5_ev": 66.8,
+            "est_game_wr": 67.98,
+            "est_bo5_ev": 67.98,
             "crn_ci95": [
-              -0.53,
-              -0.19
+              -0.24,
+              -0.04
             ],
-            "crn_paired_se": 0.085,
-            "runtime_ms": 1.24,
+            "crn_paired_se": 0.053,
+            "runtime_ms": 1.12,
             "my_player": "Vulcan",
             "my_games": 2,
             "my_bayesian_wr": 22.5,
@@ -4545,6 +3628,31 @@
             "opp_games": 0,
             "opp_comfort_left_after": 1,
             "flex_entropy": -0.0,
+            "sup_bot_risk_signal": false
+          },
+          {
+            "champion": "Hwei",
+            "role": "MID",
+            "p_survive": 96.3,
+            "p_lost": 3.7,
+            "loss_if_lost_ev": 0.0,
+            "delay_risk_ev": 0.0,
+            "urgency": "DELAYABLE",
+            "est_game_wr": 67.88,
+            "est_bo5_ev": 67.88,
+            "crn_ci95": [
+              -0.45,
+              -0.15
+            ],
+            "crn_paired_se": 0.077,
+            "runtime_ms": 1.21,
+            "my_player": "Loki",
+            "my_games": 4,
+            "my_bayesian_wr": 48.4,
+            "opp_player": "Quid",
+            "opp_games": 0,
+            "opp_comfort_left_after": 3,
+            "flex_entropy": 0.68,
             "sup_bot_risk_signal": false
           }
         ],
@@ -4556,62 +3664,62 @@
               "Miss Fortune (BOT)",
               "Leona (SUP)"
             ],
-            "branch_a_pick": "Yone (MID)",
-            "branch_b_pick": "Ziggs (BOT)",
+            "branch_a_pick": "Jayce (TOP)",
+            "branch_b_pick": "Jhin (BOT)",
             "branch_b_opp_take": {
-              "champion": "Yone",
-              "role": "MID",
-              "player": "Quid",
+              "champion": "Jayce",
+              "role": "TOP",
+              "player": "Dhokla",
               "taken_branch_a": true
             },
-            "branch_a_bo5_ev": 66.46,
-            "branch_b_bo5_ev": 66.14,
-            "delta_bo5_ev": 0.32,
+            "branch_a_bo5_ev": 67.38,
+            "branch_b_bo5_ev": 67.64,
+            "delta_bo5_ev": -0.26,
             "ci95": [
-              0.16,
-              0.48
+              -0.4,
+              -0.12
             ],
-            "crn_paired_se": 0.08,
-            "vrf": 140.1,
-            "runtime_ms": 1.11,
+            "crn_paired_se": 0.072,
+            "vrf": 169.1,
+            "runtime_ms": 1.12,
             "next_my_option": {
-              "champion": "Camille",
-              "role": "TOP",
-              "p_survive": 96.0,
-              "p_lost": 4.0,
+              "champion": "Ziggs",
+              "role": "BOT",
+              "p_survive": 90.0,
+              "p_lost": 10.0,
               "reason": "Revisit target stays open"
             }
           },
           {
             "id": "resp_2",
-            "label": "Deny Ziggs",
+            "label": "Deny Jhin",
             "opp_response": [
-              "Ziggs (BOT)",
+              "Jhin (BOT)",
               "Leona (SUP)"
             ],
-            "branch_a_pick": "Yone (MID)",
-            "branch_b_pick": "Ziggs (BOT)",
+            "branch_a_pick": "Jayce (TOP)",
+            "branch_b_pick": "Jhin (BOT)",
             "branch_b_opp_take": {
-              "champion": "Yone",
-              "role": "MID",
-              "player": "Quid",
+              "champion": "Jayce",
+              "role": "TOP",
+              "player": "Dhokla",
               "taken_branch_a": true
             },
-            "branch_a_bo5_ev": 66.9,
-            "branch_b_bo5_ev": 67.52,
-            "delta_bo5_ev": -0.62,
+            "branch_a_bo5_ev": 66.96,
+            "branch_b_bo5_ev": 67.64,
+            "delta_bo5_ev": -0.68,
             "ci95": [
-              -0.84,
-              -0.4
+              -0.91,
+              -0.45
             ],
-            "crn_paired_se": 0.111,
-            "vrf": 71.5,
-            "runtime_ms": 1.11,
+            "crn_paired_se": 0.116,
+            "vrf": 65.2,
+            "runtime_ms": 1.06,
             "next_my_option": {
-              "champion": "Camille",
-              "role": "TOP",
-              "p_survive": 96.0,
-              "p_lost": 4.0,
+              "champion": "Ziggs",
+              "role": "BOT",
+              "p_survive": 90.0,
+              "p_lost": 10.0,
               "reason": "Revisit target stays open"
             }
           },
@@ -4619,42 +3727,42 @@
             "id": "resp_3",
             "label": "Alt Fallback",
             "opp_response": [
-              "Jhin (BOT)",
-              "Leona (SUP)"
+              "Leona (SUP)",
+              "Yone (MID)"
             ],
-            "branch_a_pick": "Yone (MID)",
-            "branch_b_pick": "Ziggs (BOT)",
+            "branch_a_pick": "Jayce (TOP)",
+            "branch_b_pick": "Jhin (BOT)",
             "branch_b_opp_take": {
-              "champion": "Yone",
-              "role": "MID",
-              "player": "Quid",
+              "champion": "Jayce",
+              "role": "TOP",
+              "player": "Dhokla",
               "taken_branch_a": true
             },
-            "branch_a_bo5_ev": 66.78,
-            "branch_b_bo5_ev": 66.86,
-            "delta_bo5_ev": -0.08,
+            "branch_a_bo5_ev": 65.98,
+            "branch_b_bo5_ev": 67.64,
+            "delta_bo5_ev": -1.66,
             "ci95": [
-              -0.16,
-              -0.0
+              -2.01,
+              -1.31
             ],
-            "crn_paired_se": 0.04,
-            "vrf": 554.6,
-            "runtime_ms": 1.12,
+            "crn_paired_se": 0.181,
+            "vrf": 27.2,
+            "runtime_ms": 1.03,
             "next_my_option": {
-              "champion": "Camille",
-              "role": "TOP",
-              "p_survive": 96.0,
-              "p_lost": 4.0,
+              "champion": "Ziggs",
+              "role": "BOT",
+              "p_survive": 90.0,
+              "p_lost": 10.0,
               "reason": "Revisit target stays open"
             }
           }
         ],
-        "branches_runtime_ms": 3.53,
+        "branches_runtime_ms": 3.43,
         "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
       },
       "scouting": {
         "my_team": {
-          "id": "47351",
+          "id": "demo_c9",
           "name": "Cloud9 Kia",
           "elo": 1613.3,
           "macro": {
@@ -4668,7 +3776,7 @@
           }
         },
         "opp_team": {
-          "id": "47497",
+          "id": "demo_100t",
           "name": "100 Thieves",
           "elo": 1518.8,
           "series_wins": 14,
@@ -4699,7 +3807,7 @@
         "roster_matrix": [
           {
             "role": "TOP",
-            "player_id": "21900",
+            "player_id": "demo_100t_TOP",
             "player_name": "Dhokla",
             "pool_depth_pct": 25,
             "comfort_count": 0,
@@ -4770,7 +3878,7 @@
           },
           {
             "role": "JGL",
-            "player_id": "22660",
+            "player_id": "demo_100t_JGL",
             "player_name": "River",
             "pool_depth_pct": 52,
             "comfort_count": 4,
@@ -4923,7 +4031,7 @@
           },
           {
             "role": "MID",
-            "player_id": "23783",
+            "player_id": "demo_100t_MID",
             "player_name": "Quid",
             "pool_depth_pct": 67,
             "comfort_count": 4,
@@ -5085,7 +4193,7 @@
           },
           {
             "role": "BOT",
-            "player_id": "20579",
+            "player_id": "demo_100t_BOT",
             "player_name": "FBI",
             "pool_depth_pct": 86,
             "comfort_count": 7,
@@ -5238,7 +4346,7 @@
           },
           {
             "role": "SUP",
-            "player_id": "21380",
+            "player_id": "demo_100t_SUP",
             "player_name": "Eyla",
             "pool_depth_pct": 52,
             "comfort_count": 1,

@@ -36,7 +36,7 @@ export async function fetchTeams(): Promise<{ teams: TeamSummary[]; champions: s
     const res = await fetch('/api/teams');
     if (res.ok) return res.json();
   }
-  return { teams: snapshot.teams, champions: snapshot.champions };
+  return { teams: snapshot.teams ?? [], champions: snapshot.champions ?? [] };
 }
 
 export async function fetchPresets(): Promise<PresetMeta[]> {

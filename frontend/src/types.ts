@@ -242,7 +242,7 @@ export interface PresetDetail {
   opp_picks_map: Record<string, string>;
   turn_timeline?: TurnTimelineItem[];
   review_sequence?: ReviewSequence;
-  actual_draft_remaining: { seq: number; type: string; team_id: string; champion: string }[];
+  actual_draft_remaining?: { seq: number; type: string; team_id: string; champion: string }[];
   analysis: DraftAnalysis;
   scouting: ScoutingData;
 }

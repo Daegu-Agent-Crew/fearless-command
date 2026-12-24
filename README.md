@@ -6,7 +6,8 @@
 Built for the **Cloud9 × JetBrains: Sky's The Limit Hackathon 2026 — Category 2 (League of Legends)** and targeting the **Best AI-Powered Workflow Story** bonus prize ([`AI_SHOWCASE.md`](AI_SHOWCASE.md)).
 
 ### Live Public Demo & Submission Docs
-- **Live Public Demo (GitHub Pages):** https://daegu-agent-crew.github.io/fearless-command/ *(runs purely on aggregated `demoSnapshot.json`, `163 KB` — zero raw GRID data)*
+- **Live Public Demo (GitHub Pages):** https://daegu-agent-crew.github.io/fearless-command/ *(runs purely on minimized, sanitized aggregated `demoSnapshot.json`, `~145 KB` — zero raw GRID data, zero raw `draftActions`, zero GRID internal UUIDs/`team_id`/`player_id`, zero unused bulk team rosters)*
+- **Reproducible Evaluation Suite:** [`evaluation/README.md`](evaluation/README.md) *(reproduces every `README.md` & `Model checks` empirical number end-to-end from this repository)*
 - **AI-Powered Workflow Story:** [`AI_SHOWCASE.md`](AI_SHOWCASE.md) *(how multi-agent AI + adversarial QA + JetBrains workflow caught 5 major methodological traps + 10 pre-submission QA defects)*
 - **Devpost Submission & Video Script Packet:** [`docs/DEVPOST_SUBMISSION.md`](docs/DEVPOST_SUBMISSION.md)
 - **English 3-Minute Demo Video (1080p):** [`docs/fearless_command_demo_en.mp4`](docs/fearless_command_demo_en.mp4)
@@ -23,7 +24,7 @@ FEARLESS COMMAND is organized around a 30-second live coaching workflow with str
    - **Recorded first pick indicator (decoupled side & pick order in 2026 live mode)**.
    - **Pick Survival Probability & Urgency Badges** (`LOCK NOW` / `CONTESTED` / `DELAYABLE`) + **Delay Risk (`P(Lost) × Loss if Lost`)**.
    - **Zero-Spoiler Decision Drill** — coaches lock their pick before seeing historical outcomes.
-   - **Interactive CRN Branching (`Compare Paths`)** — compare `ΔBo5 EV` across 3 concrete opponent response branches (`Comfort Core`, `Deny Target`, `Alt Fallback`) with explicit Monte Carlo precision 95% CIs (`< 5 ms` interactive snapshot / `< 280 ms` full 10,000-rollout audit).
+   - **Interactive CRN Branching (`Compare Paths`)** — compare `ΔBo5 EV` across 3 concrete opponent response branches (`Comfort Core`, `Deny Target`, `Alt Fallback`) with explicit Monte Carlo precision 95% CIs (`< 5 ms` interactive snapshot / `< 280 ms` full 10,000-rollout audit). All ranked candidates share a **unified Common Random Numbers (CRN) seed** so candidate-to-candidate rankings eliminate independent Monte Carlo noise.
 4. **Fearless pool (`FearlessPool.tsx`)** — Full `G1–G5` permanently locked champion ribbon, active game bans, and role-level availability tracking.
 5. **Review (`ReviewScreen.tsx`)** — Post-lock reveal comparing your chosen pick against the recorded GRID turn sequence (`seq 9–12`) and single-source *"What Was at Risk"* metrics.
 6. **Model checks (`BacktestLab.tsx`)** — Anti-black-box audit lab displaying full `1,741 → 1,602` data reconciliation, 2026 OOS win-probability ablation, `T0 → T1 → T2` series trajectory, Pick Survival calibration curve (`30,488` turns), and explicit scientific caveats.
@@ -36,9 +37,9 @@ All numbers below come directly from the production `FearlessCommandEngine` (str
 
 | Series (GRID ID) | Context | Key Decision (`seq 9` / `R2`) | Survival & Urgency (Single-Source) | Counterfactual / Validation Finding |
 | :--- | :--- | :--- | :--- | :--- |
-| **`2796222`** (2025-06-15) | LTA North Split 2 Finals vs FlyQuest (G4, C9 leads 2–1) | **Lock `Corki` (BOT)** vs Actual **`Aurora` (MID)** | **`Corki`: `90.4%` survival (`9.6%` loss risk, `CONTESTED`, `0.153%` Delay Risk)** vs **`Aurora`: `97.4%` survival (`2.6%` loss risk, `DELAYABLE`)** after FLY already locked `Taliyah (MID)` at `B1` | 10k CRN audit: **`Corki` `+2.31%` Bo5 EV** (`95% CRN CI [+2.02%, +2.60%]`, positive across all response branches). Recorded draft: C9 took `Aurora`, FLY immediately took `Corki` at `seq 10`. |
-| **`2796218`** (2025-06-07) | LTA North Split 2 Playoffs vs FlyQuest (G5 decider, 40 locked) | **Model #1 `Hwei` (MID)** vs Recorded C9 **`Sejuani` (JGL)** (`Model Rank #6`) | **`Hwei`: `91.4%` survival (`8.6%` loss risk, `CONTESTED`, `0.173%` Delay Risk)** vs **`Sejuani`: `71.5%` survival (`28.5%` steal risk — highest in pool, `LOCK NOW`, `0.319%` Delay Risk)** | **Clean separation in `Review`:** Model #1 (`Hwei`) and Cloud9's actual pick (`Sejuani`, highest steal risk against Inspired; `+2.48%` Bo5 EV vs passing to `Aurora`) are displayed distinctly without conflating them. |
-| **`2825047`** (2025-09-05) | LTA North Split 3 Playoffs vs 100 Thieves (G5 decider, 40 locked) | **Lock `Yone` (MID)** vs Actual **`Leona` (SUP)** | **`Yone`: `74.1%` survival (`25.9%` loss risk, `LOCK NOW`, `0.374%` Delay Risk)** vs **`Leona`: `85.4%` survival (`14.6%` loss risk, `CONTESTED`)** | 10k CRN audit: **`Yone` `+2.00%` Bo5 EV** vs actual `Leona` (100T took `Yone + Gwen` on the next turn). |
+| **`2796222`** (2025-06-15) | LTA North Split 2 Finals vs FlyQuest (G4, C9 leads 2–1) | **Model #1 `Corki` (BOT)** vs Recorded **`Aurora` (MID)** | **`Corki`: `90.4%` survival (`9.6%` loss risk, `CONTESTED`)** vs **`Aurora`: `97.4%` survival (`2.6%` loss risk, `DELAYABLE`)** after FLY already locked `Taliyah (MID)` at `B1` | 10k CRN audit (`exp2_crn_branching.py`): **`Corki` `+2.31%` Bo5 EV** (`95% CRN CI [+2.02%, +2.60%]`, positive across all response branches). Recorded draft: C9 took `Aurora`, FLY immediately took `Corki` at `seq 10`. |
+| **`2796218`** (2025-06-07) | LTA North Split 2 Playoffs vs FlyQuest (G5 decider, 40 locked) | **Model #1 `Hwei` (MID)** vs Recorded C9 **`Sejuani` (JGL)** (`Model Rank #6`) | **`Hwei`: `91.4%` survival (`8.6%` loss risk, `CONTESTED`)** vs **`Sejuani`: `71.5%` survival (`28.5%` steal risk — highest in pool, `LOCK NOW`)** | **Clean separation in `Review`:** Model #1 (`Hwei`) and Cloud9's actual pick (`Sejuani`, highest steal risk against Inspired; `+2.48%` Bo5 EV vs passing to `Aurora` in `exp2`) are displayed distinctly without conflating them. |
+| **`2825047`** (2025-09-05) | LTA North Split 3 Playoffs vs 100 Thieves (G5 decider, 40 locked) | **Model #1 `Jayce` (TOP)** · **`Yone` (MID, `#3`, `LOCK NOW`)** vs Recorded **`Leona` (SUP)** | **Unified-CRN #1 `Jayce` (TOP, `70.8%` EV)**; **`Yone`: `74.1%` survival (`25.9%` loss risk, `LOCK NOW`)** vs **`Leona`: `85.4%` survival (`14.6%` loss risk, `CONTESTED`)** | 10k CRN counterfactual (`exp2_crn_branching.py`): **`Yone` `+2.00%` Bo5 EV** vs recorded `Leona` (100T took `Yone + Gwen` on the next turn). Unified CRN seeding keeps top-5 order 5/5 identical across `N=5,000` and `N=10,000`. |
 
 ---
 
@@ -110,7 +111,7 @@ All numbers below come directly from the production `FearlessCommandEngine` (str
 ## Quick Start (Local Full GRID Mode vs Public Demo Mode)
 
 ### GRID Data License Compliance
-This repository contains **zero** raw GRID `.zst` feeds, `.jsonl` extracts, or derived match databases. The Public Live Demo uses aggregated outputs only (`frontend/src/data/demoSnapshot.json`, `163 KB`). For local full-engine mode, clone the official hackathon starter data repo **as a sibling folder** (never inside this repo):
+This repository contains **zero** raw GRID `.zst` feeds, `.jsonl` extracts, or derived match databases. The Public Live Demo uses a strictly minimized & sanitized aggregated snapshot (`frontend/src/data/demoSnapshot.json`, `~145 KB` — zero raw `draftActions`, zero GRID internal UUIDs / `team_id` / `player_id`, and zero unused bulk team rosters). For local full-engine mode, clone the official hackathon starter data repo **as a sibling folder** (never inside this repo):
 
 ```bash
 # 1. Clone official GRID starter data next to this repository & build local gitignored cache
@@ -134,6 +135,20 @@ python tests/check_fearless_snapshot.py
 
 # Prove strict pre-turn causality (100% bitwise invariance under post-seq 9 & post-game perturbations)
 python tests/test_causal_invariance.py
+```
+
+### Reproduce All README & Model Checks Metrics
+Every headline empirical number in this README and in the in-app **Model checks** tab is 100% reproducible directly from this repository once `backend/build_cache.py` has been run (zero files written to the repo unless `--out-json` / `--out-dir` is explicitly passed; see [`evaluation/README.md`](evaluation/README.md) for the complete claim-to-script map):
+
+```bash
+# Run all 4 strictly causal evaluation audits end-to-end
+python evaluation/run_all_audits.py
+
+# Or run individual evaluation scripts directly
+python evaluation/stage0_pruned_audit.py      # 1,741 -> 1,602 reconciliation, 2026 OOS Win-Prob ablation, T0a..T2 series, 2026 First Selection
+python evaluation/exp1_pick_survival.py       # 2026 OOS Pick Survival (n=30,488): 58-feat Research Ensemble + 18-feat Deployed Service LR + 8-bin calibration
+python evaluation/exp2_crn_branching.py       # 10,000-rollout CRN paired Bo5 counterfactuals (2796222 G4, 2796218 G5, 2825047 G5) & VRF/runtime
+python evaluation/exp3_macro_breakpoint.py    # Patch 15.9 Void Grubs (6 -> 3), 0/1,148 BH-FDR null test & SUP comfort-cliff correlation
 ```
 
 Open **http://127.0.0.1:8000** (or run `cd frontend && npm run dev` for standalone Public Demo Snapshot Mode).

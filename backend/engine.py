@@ -950,6 +950,7 @@ class FearlessCommandEngine:
             if fb_champ:
                 my_if_stolen[role] = fb_champ
 
+            # Unified CRN seed across all candidates so candidate-to-candidate rankings share identical Monte Carlo draws
             crn = self.simulate_crn_branch_pair(
                 my_tid, opp_tid, my_roster, opp_roster,
                 my_wins, opp_wins, my_is_blue,
@@ -957,7 +958,7 @@ class FearlessCommandEngine:
                 my_if_lock, opp_if_lock,
                 my_if_stolen, opp_if_stolen,
                 n_rollouts=n_rollouts,
-                seed=2026 + len(recommendations),
+                seed=2026,
             )
             loss_if_lost = max(0.0, crn["delta_bo5_ev"])
             delay_risk = round(p_lost * loss_if_lost, 3)
@@ -1190,6 +1191,7 @@ class FearlessCommandEngine:
                         opp_a[rr] = cc
                         resp_labels.append(f"{cc} ({rr})")
                         opp_taken_champs.append(cc)
+                # Unified CRN seed across all opponent response branches so branch-to-branch EV comparisons share identical draws
                 sim = self.simulate_crn_branch_pair(
                     my_tid, opp_tid, my_roster, opp_roster,
                     my_wins, opp_wins, my_is_blue,
@@ -1197,7 +1199,7 @@ class FearlessCommandEngine:
                     my_a, opp_a,
                     my_b, opp_b,
                     n_rollouts=max(3000, n_rollouts),
-                    seed=7777 + idx_b,
+                    seed=7777,
                 )
                 # Bug 01 fix: branch-conditioned next_my_option guaranteed NOT in opp_response, unavail, or branch_a_pick
                 opp_taken_set = set(opp_taken_champs)

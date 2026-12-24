@@ -546,7 +546,6 @@ def build_preset_payload(
         "opp_picks_map": opp_picks_map,
         "turn_timeline": turn_timeline,
         "review_sequence": review_sequence,
-        "actual_draft_remaining": [a for a in draft if a["seq"] >= dec_seq],
         "analysis": analysis,
         "scouting": scouting_data,
     }

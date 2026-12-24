@@ -15,8 +15,13 @@ from __future__ import annotations
 import copy
 import json
 import os
+import re
 import sys
 from pathlib import Path
+from typing import Any
+
+UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE)
+DIGITS_ONLY_RE = re.compile(r"^\d+$")
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BACKEND_DIR = REPO_ROOT / "backend"
@@ -217,6 +222,132 @@ def check_audit(audit: dict, errors: list[str]) -> None:
         errors.append(f"[audit] Calibration bin sum {total_n} != 30488")
 
 
+def check_grid_hygiene(snap: dict[str, Any], raw_text: str, errors: list[str]) -> None:
+    """Strict GRID Redistribution Hygiene Assertions on public demoSnapshot.json."""
+    if len(snap.get("teams", [])) != 0:
+        errors.append(f"[hygiene] Expected len(snapshot['teams']) == 0, got {len(snap.get('teams', []))}")
+    if len(snap.get("champions", [])) != 0:
+        errors.append(f"[hygiene] Expected len(snapshot['champions']) == 0, got {len(snap.get('champions', []))}")
+    if '"champion_id"' in raw_text:
+        errors.append("[hygiene] Key 'champion_id' found in demoSnapshot.json")
+    if '"actual_draft_remaining"' in raw_text:
+        errors.append("[hygiene] Key 'actual_draft_remaining' found in demoSnapshot.json")
+    if "LECTest1" in raw_text:
+        errors.append("[hygiene] Test roster string 'LECTest1' found in demoSnapshot.json")
+
+    uuid_hits = UUID_RE.findall(raw_text)
+    if uuid_hits:
+        errors.append(f"[hygiene] Found {len(uuid_hits)} UUID(s) in demoSnapshot.json (e.g. {uuid_hits[0]})")
+
+    def _walk(obj: Any, path: str = "root") -> None:
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                cur = f"{path}.{k}"
+                if k == "champion_id":
+                    errors.append(f"[hygiene] Forbidden key 'champion_id' at {cur}")
+                if k in ("player_id", "team_id"):
+                    if not isinstance(v, str) or DIGITS_ONLY_RE.match(v):
+                        errors.append(f"[hygiene] Raw numeric GRID {k}={v!r} at {cur}")
+                _walk(v, cur)
+        elif isinstance(obj, list):
+            for idx, item in enumerate(obj):
+                _walk(item, f"{path}[{idx}]")
+
+    _walk(snap)
+
+    for pid, detail in snap.get("preset_details", {}).items():
+        if "actual_draft_remaining" in detail:
+            errors.append(f"[hygiene:{pid}] actual_draft_remaining present in preset_details")
+        my_id = str(detail["my_team"]["id"])
+        opp_id = str(detail["opp_team"]["id"])
+        if not my_id.startswith("demo_") or DIGITS_ONLY_RE.match(my_id):
+            errors.append(f"[hygiene:{pid}] Raw/invalid my_team.id={my_id!r}")
+        if not opp_id.startswith("demo_") or DIGITS_ONLY_RE.match(opp_id):
+            errors.append(f"[hygiene:{pid}] Raw/invalid opp_team.id={opp_id!r}")
+        if detail["scouting"]["my_team"]["id"] != my_id:
+            errors.append(f"[hygiene:{pid}] scouting.my_team.id != my_team.id")
+        if detail["scouting"]["opp_team"]["id"] != opp_id:
+            errors.append(f"[hygiene:{pid}] scouting.opp_team.id != opp_team.id")
+        for turn in detail.get("review_sequence", {}).get("turns", []):
+            expected_tid = my_id if turn["is_my_team"] else opp_id
+            if turn.get("team_id") != expected_tid:
+                errors.append(f"[hygiene:{pid}] review turn team_id={turn.get('team_id')!r} != {expected_tid!r}")
+        for row in detail.get("scouting", {}).get("roster_matrix", []):
+            expected_pid = f"{opp_id}_{row['role']}"
+            if row.get("player_id") != expected_pid:
+                errors.append(f"[hygiene:{pid}] roster player_id={row.get('player_id')!r} != {expected_pid!r}")
+        for entry in detail.get("locked_by_game", []):
+            if set(entry.keys()) != {"game", "champions", "winner_abbr"}:
+                errors.append(f"[hygiene:{pid}] locked_by_game has unexpected keys: {sorted(entry.keys())}")
+
+
+def check_crn_ranking_stability(errors: list[str]) -> None:
+    """Verify unified CRN seeding yields stable top-candidate ordering & consistent paired CRN CIs across N=5000 vs N=10000."""
+    for p in api_main.TIME_MACHINE_PRESETS:
+        pid = p["id"]
+        d5k = api_main.load_preset(pid, n_rollouts=5000)
+        d10k = api_main.load_preset(pid, n_rollouts=10000)
+        recs5 = d5k["analysis"]["recommendations"]
+        recs10 = d10k["analysis"]["recommendations"]
+
+        # 1. Model #1 champion must be identical across 5k and 10k rollouts
+        if recs5[0]["champion"] != recs10[0]["champion"]:
+            errors.append(
+                f"[crn-stability:{pid}] #1 flipped between 5k ({recs5[0]['champion']}) and 10k ({recs10[0]['champion']})"
+            )
+
+        # 2. Top-3 candidate set must be identical across 5k and 10k rollouts
+        top3_5 = {r["champion"] for r in recs5[:3]}
+        top3_10 = {r["champion"] for r in recs10[:3]}
+        if top3_5 != top3_10:
+            errors.append(f"[crn-stability:{pid}] Top-3 set shifted: 5k={sorted(top3_5)} vs 10k={sorted(top3_10)}")
+
+        # 3. Paired CRN intervals for top-3 candidates must be well-formed, tight, and consistent between 5k and 10k
+        rec10_by_ch = {r["champion"]: r for r in recs10}
+        for r5 in recs5[:3]:
+            ch = r5["champion"]
+            r10 = rec10_by_ch.get(ch)
+            if not r10:
+                errors.append(f"[crn-stability:{pid}] Candidate {ch} missing at N=10000")
+                continue
+            lo5, hi5 = r5["crn_ci95"]
+            lo10, hi10 = r10["crn_ci95"]
+            if lo5 > hi5 or lo10 > hi10:
+                errors.append(f"[crn-stability:{pid}:{ch}] Inverted crn_ci95: 5k={[lo5, hi5]} 10k={[lo10, hi10]}")
+            if r5["crn_paired_se"] >= 0.50 or r10["crn_paired_se"] >= 0.50:
+                errors.append(
+                    f"[crn-stability:{pid}:{ch}] High paired SE: 5k={r5['crn_paired_se']} 10k={r10['crn_paired_se']}"
+                )
+            # 95% CRN intervals from N=5000 and N=10000 must overlap
+            if hi5 < lo10 or hi10 < lo5:
+                errors.append(
+                    f"[crn-stability:{pid}:{ch}] Disjoint 5k vs 10k crn_ci95: {[lo5, hi5]} vs {[lo10, hi10]}"
+                )
+
+        # 4. Unified branch seed (seed=7777): all 3 response branches share the exact same branch_b_bo5_ev
+        for tag, det in (("5k", d5k), ("10k", d10k)):
+            brs = det["analysis"]["response_branches"]
+            b_evs = {br["branch_b_bo5_ev"] for br in brs}
+            if len(b_evs) != 1:
+                errors.append(f"[crn-stability:{pid}:{tag}] Non-identical branch_b_bo5_ev across branches: {b_evs}")
+
+        # 5. For branches sharing the same (branch_a_pick, branch_b_pick, opp_response), 5k & 10k CIs must overlap
+        br10_by_key = {
+            (br["branch_a_pick"], br["branch_b_pick"], tuple(br["opp_response"])): br
+            for br in d10k["analysis"]["response_branches"]
+        }
+        for br5 in d5k["analysis"]["response_branches"]:
+            key = (br5["branch_a_pick"], br5["branch_b_pick"], tuple(br5["opp_response"]))
+            br10 = br10_by_key.get(key)
+            if br10 is not None:
+                lo5, hi5 = br5["ci95"]
+                lo10, hi10 = br10["ci95"]
+                if hi5 < lo10 or hi10 < lo5:
+                    errors.append(
+                        f"[crn-stability:{pid}:{br5['id']}] Disjoint branch 5k vs 10k ci95: {[lo5, hi5]} vs {[lo10, hi10]}"
+                    )
+
+
 def main() -> int:
     errors: list[str] = []
     skipped: list[str] = []
@@ -231,12 +362,14 @@ def main() -> int:
     if not SNAPSHOT_PATH.exists():
         print(f"FAIL: Missing snapshot file at {SNAPSHOT_PATH}")
         return 1
-    snap = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+    snap_raw = SNAPSHOT_PATH.read_text(encoding="utf-8")
+    snap = json.loads(snap_raw)
     check_audit(snap["audit"], errors)
+    check_grid_hygiene(snap, snap_raw, errors)
     for p in snap["presets"]:
         pid = p["id"]
         validate_preset_detail(pid, snap["preset_details"][pid], errors)
-    print(f"[1/3] Snapshot JSON checks ({len(snap['presets'])} presets + audit): {len(errors)} error(s)")
+    print(f"[1/3] Snapshot JSON + GRID hygiene checks ({len(snap['presets'])} presets + audit): {len(errors)} error(s)")
 
     # 2. Verify live API endpoints (when local GRID cache is available)
     if api_main.resolve_local_cache_path() is not None:
@@ -384,7 +517,10 @@ def main() -> int:
                         f"[live:risk-fallback] Expected explicit {null_k}=None on unranked fallback, got {unranked_snap.get(null_k)!r}"
                     )
 
-        print(f"[2/3] Live GRID API endpoint checks: {len(errors)} cumulative error(s)")
+        # (c) Unified CRN Ranking Stability Test (N=5000 vs N=10000 across all 3 presets)
+        check_crn_ranking_stability(errors)
+
+        print(f"[2/3] Live GRID API + CRN stability checks: {len(errors)} cumulative error(s)")
     else:
         skipped.append("Live GRID API — no local cache")
         print("[2/3] SKIP: Live GRID API checks skipped (no local cache)")
@@ -397,8 +533,8 @@ def main() -> int:
         if fb_health.get("status") != "ok" or fb_health.get("mode") != "snapshot_fallback":
             errors.append(f"[fallback] Unexpected health response: {fb_health}")
         fb_teams = api_main.list_teams()
-        if not fb_teams.get("teams"):
-            errors.append("[fallback] /api/teams returned empty teams")
+        if fb_teams.get("teams") != [] or fb_teams.get("champions") != []:
+            errors.append(f"[fallback] /api/teams expected minimized empty lists, got {fb_teams}")
         fb_presets = api_main.list_presets()
         if len(fb_presets.get("presets", [])) != 3:
             errors.append(f"[fallback] /api/presets returned {len(fb_presets.get('presets', []))} presets")

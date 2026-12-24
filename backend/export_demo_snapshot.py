@@ -1,16 +1,149 @@
 """
-Export a GRID-compliant, aggregated Public Demo Snapshot JSON for static/fallback frontend viewing.
+Export a GRID-compliant, minimized Public Demo Snapshot JSON for static/fallback frontend viewing.
 Contains ONLY high-level aggregated statistics and 3 Time-Machine simulation snapshots
-(ZERO raw GRID event feeds, ZERO reconstructable match telemetry).
+(ZERO raw GRID event feeds, ZERO raw draftAction logs, ZERO GRID internal IDs/UUIDs).
 """
 
+import copy
 import json
+import re
 from pathlib import Path
-from main import AUDIT_SUMMARY, list_presets, list_teams, load_preset
+from typing import Any
+from main import AUDIT_SUMMARY, list_presets, load_preset
+
+UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE)
+DIGITS_ONLY_RE = re.compile(r"^\d+$")
+MINIMIZED_LICENSE_NOTICE = (
+    "Minimized, aggregated hackathon demo outputs "
+    "(3 scenarios, zero raw GRID feeds, zero raw draftAction logs, zero GRID internal IDs/UUIDs)."
+)
 
 
 def _extract_champ_from_resp_label(label: str) -> str:
     return label.split(" (")[0].strip()
+
+
+def _team_demo_slug(team_obj: dict[str, Any]) -> str:
+    raw = str(team_obj.get("abbr") or team_obj.get("name") or "team").lower()
+    clean = re.sub(r"[^a-z0-9]+", "_", raw).strip("_")
+    return f"demo_{clean}"
+
+
+def _strip_key_recursive(obj: Any, key_to_remove: str) -> Any:
+    if isinstance(obj, dict):
+        return {
+            k: _strip_key_recursive(v, key_to_remove)
+            for k, v in obj.items()
+            if k != key_to_remove
+        }
+    if isinstance(obj, list):
+        return [_strip_key_recursive(item, key_to_remove) for item in obj]
+    return obj
+
+
+def _sanitize_public_snapshot(snapshot: dict[str, Any]) -> dict[str, Any]:
+    """
+    Sanitize and minimize public demoSnapshot.json for strict GRID compliance:
+      1. Drop unused bulk teams & champions lists.
+      2. Remove actual_draft_remaining and any champion_id keys recursively.
+      3. Consistently remap raw numeric GRID team_id and player_id to clean demo_* slugs.
+      4. Trim locked_by_game entries to only UI-rendered fields (game, champions, winner_abbr).
+      5. Set minimized license_notice.
+    """
+    sanitized = copy.deepcopy(snapshot)
+    sanitized = _strip_key_recursive(sanitized, "champion_id")
+    sanitized["license_notice"] = MINIMIZED_LICENSE_NOTICE
+    sanitized["teams"] = []
+    sanitized["champions"] = []
+
+    for pid, detail in sanitized.get("preset_details", {}).items():
+        detail.pop("actual_draft_remaining", None)
+
+        my_team = detail["my_team"]
+        opp_team = detail["opp_team"]
+        raw_my_tid = str(my_team["id"])
+        raw_opp_tid = str(opp_team["id"])
+        my_slug = _team_demo_slug(my_team)
+        opp_slug = _team_demo_slug(opp_team)
+        tid_map = {raw_my_tid: my_slug, raw_opp_tid: opp_slug}
+
+        my_team["id"] = my_slug
+        opp_team["id"] = opp_slug
+
+        scouting = detail.get("scouting")
+        if isinstance(scouting, dict):
+            if isinstance(scouting.get("my_team"), dict):
+                scouting["my_team"]["id"] = tid_map.get(str(scouting["my_team"].get("id")), my_slug)
+            if isinstance(scouting.get("opp_team"), dict):
+                scouting["opp_team"]["id"] = tid_map.get(str(scouting["opp_team"].get("id")), opp_slug)
+            for row in scouting.get("roster_matrix", []):
+                role = str(row.get("role", "UNK")).upper()
+                row["player_id"] = f"{opp_slug}_{role}"
+
+        review_seq = detail.get("review_sequence")
+        if isinstance(review_seq, dict):
+            for turn in review_seq.get("turns", []):
+                raw_tid = str(turn.get("team_id", ""))
+                fallback_slug = my_slug if turn.get("is_my_team") else opp_slug
+                turn["team_id"] = tid_map.get(raw_tid, fallback_slug)
+
+        # Keep only the fields actually rendered by FearlessPool.tsx
+        detail["locked_by_game"] = [
+            {
+                "game": entry["game"],
+                "champions": list(entry["champions"]),
+                "winner_abbr": entry.get("winner_abbr"),
+            }
+            for entry in detail.get("locked_by_game", [])
+        ]
+
+    return sanitized
+
+
+def _assert_grid_hygiene(snapshot: dict[str, Any]) -> None:
+    """Assert strict GRID redistribution hygiene on the sanitized public snapshot."""
+    assert len(snapshot.get("teams", [])) == 0, f"Public snapshot must have empty teams list, got {len(snapshot.get('teams', []))}"
+    assert len(snapshot.get("champions", [])) == 0, f"Public snapshot must have empty champions list, got {len(snapshot.get('champions', []))}"
+
+    serialized = json.dumps(snapshot, ensure_ascii=False)
+    assert '"champion_id"' not in serialized, "Raw GRID key 'champion_id' found in public snapshot"
+    assert '"actual_draft_remaining"' not in serialized, "Raw 'actual_draft_remaining' found in public snapshot"
+    assert not UUID_RE.search(serialized), f"UUID pattern leaked in public snapshot: {UUID_RE.findall(serialized)[:3]}"
+
+    def _walk_ids(obj: Any, path: str = "root") -> None:
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                cur = f"{path}.{k}"
+                assert k != "champion_id", f"Forbidden key champion_id at {cur}"
+                if k in ("player_id", "team_id"):
+                    assert isinstance(v, str) and not DIGITS_ONLY_RE.match(v), (
+                        f"Raw numeric GRID {k}={v!r} leaked at {cur}"
+                    )
+                _walk_ids(v, cur)
+        elif isinstance(obj, list):
+            for idx, item in enumerate(obj):
+                _walk_ids(item, f"{path}[{idx}]")
+
+    _walk_ids(snapshot)
+
+    for pid, detail in snapshot.get("preset_details", {}).items():
+        assert "actual_draft_remaining" not in detail, f"actual_draft_remaining present in {pid}"
+        my_id = str(detail["my_team"]["id"])
+        opp_id = str(detail["opp_team"]["id"])
+        assert my_id.startswith("demo_") and not DIGITS_ONLY_RE.match(my_id), f"Invalid my_team.id={my_id!r} in {pid}"
+        assert opp_id.startswith("demo_") and not DIGITS_ONLY_RE.match(opp_id), f"Invalid opp_team.id={opp_id!r} in {pid}"
+        assert detail["scouting"]["my_team"]["id"] == my_id, f"scouting.my_team.id mismatch in {pid}"
+        assert detail["scouting"]["opp_team"]["id"] == opp_id, f"scouting.opp_team.id mismatch in {pid}"
+        for turn in detail["review_sequence"]["turns"]:
+            expected_tid = my_id if turn["is_my_team"] else opp_id
+            assert turn["team_id"] == expected_tid, f"review turn team_id={turn['team_id']!r} != {expected_tid!r} in {pid}"
+        for row in detail["scouting"]["roster_matrix"]:
+            expected_pid = f"{opp_id}_{row['role']}"
+            assert row["player_id"] == expected_pid, f"roster player_id={row['player_id']!r} != {expected_pid!r} in {pid}"
+        for entry in detail.get("locked_by_game", []):
+            assert set(entry.keys()) == {"game", "champions", "winner_abbr"}, (
+                f"Unexpected locked_by_game keys {set(entry.keys())} in {pid}"
+            )
 
 
 def _verify_snapshot(snapshot: dict) -> None:
@@ -134,12 +267,14 @@ def _verify_snapshot(snapshot: dict) -> None:
             assert sig["status"] == "AVAILABLE", f"Pinch signal {sig['champion']} not AVAILABLE in {pid}"
             assert sig["champion"] not in picked_now, f"Pinch signal {sig['champion']} already PICKED in {pid}"
 
+    # 7. Strict GRID redistribution hygiene checks
+    _assert_grid_hygiene(snapshot)
+
 
 def main():
     out_path = Path(__file__).resolve().parents[1] / "frontend" / "src" / "data" / "demoSnapshot.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    teams_resp = list_teams()
     presets_resp = list_presets()
     preset_payloads = {}
     updated_presets = []
@@ -148,15 +283,16 @@ def main():
         preset_payloads[p["id"]] = detail
         updated_presets.append(detail["preset"])
 
-    snapshot = {
+    raw_snapshot = {
         "mode": "public_demo_snapshot",
-        "license_notice": "Aggregated hackathon demo outputs derived from official GRID data for Cloud9 x JetBrains Hackathon 2026 judging only. Contains no raw GRID feeds.",
-        "teams": teams_resp["teams"][:24],
-        "champions": teams_resp["champions"][:120],
+        "license_notice": MINIMIZED_LICENSE_NOTICE,
+        "teams": [],
+        "champions": [],
         "presets": updated_presets,
         "preset_details": preset_payloads,
         "audit": AUDIT_SUMMARY,
     }
+    snapshot = _sanitize_public_snapshot(raw_snapshot)
     _verify_snapshot(snapshot)
     out_path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Wrote verified public demo snapshot: {out_path} ({out_path.stat().st_size / 1024:.1f} KB)")

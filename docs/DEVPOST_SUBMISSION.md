@@ -37,7 +37,7 @@ We built **FEARLESS COMMAND** so coaches can see **value × urgency × opponent 
 
 ### What It Does
 
-**FEARLESS COMMAND** is a 6-screen tactical Fearless Draft workbench built for **Cloud9 Kia** coaching staff, supporting both **Local Full GRID Mode** (live FastAPI + causal engine) and **Public Demo Snapshot Mode** (163 KB aggregated static snapshot, zero raw GRID files):
+**FEARLESS COMMAND** is a 6-screen tactical Fearless Draft workbench built for **Cloud9 Kia** coaching staff, supporting both **Local Full GRID Mode** (live FastAPI + causal engine) and **Public Demo Snapshot Mode** (strictly minimized & sanitized `~145 KB` aggregated static snapshot — zero raw GRID files, zero raw `draftActions`, zero GRID internal UUIDs/`team_id`/`player_id`, zero unused bulk team rosters):
 
 1. **Series desk** — Launch verified Cloud9 Kia Bo5 Time-Machine decision scenarios (Series `2796222` Finals G4, `2796218` Playoffs G5 validation case, `2825047` Playoffs G5 vs 100T) with strict pre-series temporal cutoffs so the model knows zero future data.
 2. **Scouting** — Inspect 5-role opponent pools under current Fearless locks, Patch 15.9-normalized `.zst` macro profiles, and **Support/Bot Fearless Risk Signals** (explicitly scoped to the empirically verified Support comfort-cliff correlation: `-1,440G` overall `p = 0.0025`, `-1,848G` in Games 3–5 `p = 0.034`).
@@ -45,7 +45,7 @@ We built **FEARLESS COMMAND** so coaches can see **value × urgency × opponent 
    - **Recorded first pick indicator (decoupled side & pick order in 2026 live mode)**.
    - **Pick Survival Probability & Urgency Badges** (`LOCK NOW`, `CONTESTED`, `DELAYABLE`) alongside **Delay Risk Decomposition (`P(Lost) × Loss if Lost`)**.
    - **Zero-Spoiler Decision Drill** — coaches preview candidates and lock their own call before seeing what historically happened.
-   - **Compare Paths (Interactive CRN Branching)** — inspect 3 concrete opponent response branches (`Comfort Core`, `Deny Target`, `Alt Fallback`) powered by **Common Random Numbers (CRN)** paired Bo5 simulation (`55x–555x` variance reduction, `< 5 ms` interactive branch refresh; `< 280 ms` for full 10,000-rollout audits).
+   - **Compare Paths (Interactive CRN Branching)** — inspect 3 concrete opponent response branches (`Comfort Core`, `Deny Target`, `Alt Fallback`) powered by **Common Random Numbers (CRN)** paired Bo5 simulation with a **unified CRN seed across ranked candidates** to eliminate independent Monte Carlo ranking noise (`55x–555x` variance reduction, `< 5 ms` interactive branch refresh; `< 280 ms` for full 10,000-rollout audits).
 4. **Fearless pool** — Full cross-game lock ribbon (`G1–G5`) showing all permanently removed champions, active bans, and role-level pool depletion.
 5. **Review** — Post-decision reveal comparing the coach's locked pick against the recorded GRID turn sequence (`seq 9–12`) and single-source *"What Was at Risk"* metrics, strictly separating **Recorded History** from **Model-Estimated Counterfactuals**.
 6. **Model checks** — An anti-black-box scientific audit lab exposing our full `1,741 → 1,602` data reconciliation table, 2026 OOS win-probability ablation, `T0 → T1 → T2` series trajectory, Pick Survival calibration curve (`30,488` turns), and explicit scientific caveats.
@@ -91,7 +91,7 @@ Because **93.8%** of raw GRID lobby player slots were scrambled, we built a stri
     - `[T2]` Live Post-G1 Result: `80.60%` (`108/134`, AUC `0.8950`)
 
 - **Interactive CRN Paired Bo5 Response Branching**  
-  Using **Common Random Numbers (CRN)** inside vectorized NumPy rollouts reduces variance by **20x–550x+** compared to independent Monte Carlo sampling:
+  Using **Common Random Numbers (CRN)** inside vectorized NumPy rollouts — with a **unified CRN seed across ranked candidates** so candidate-to-candidate rankings eliminate independent Monte Carlo noise — reduces variance by **20x–550x+** compared to independent Monte Carlo sampling:
   - Series `2796222` (Finals G4 `seq 9`, vs FLY): `Corki` vs actual `Aurora` yields **`+2.31%` Bo5 EV (`95% CRN CI [+2.02%, +2.60%]`)** in the 10,000-rollout counterfactual audit (positive across all response branches); interactive `Compare Paths` (`Corki` vs `#2` `K'Sante`) runs all 3 branches in **`4.82 ms`** (`VRF 59.4x–79.8x`).
   - Series `2796218` (Playoffs G5 `seq 9`, vs FLY): cleanly separates **Model #1 (`Hwei` MID, `91.4%` survival)** from **Recorded C9 Pick (`Sejuani` JGL, Model Rank `#6`, `71.5%` survival — highest steal risk in pool, `+2.48%` Bo5 EV vs passing to `Aurora`)** without conflating them in `Review`.
   - Series `2825047` (Playoffs G5 `seq 9`, vs 100T): `Yone` (`74.1%` survival, `LOCK NOW`) vs actual `Leona` (`85.4%`, `CONTESTED`) yields **`+2.00%` Bo5 EV** in the 10,000-rollout audit.
@@ -109,7 +109,7 @@ We deliberately exposed every limitation inside the app's **Model checks** tab r
 3. **Cutting Non-Replicable Single-Champion Macro Claims** — Single-champion macro disruption tests failed Benjamini-Hochberg FDR (`0 / 1,148` at `q < 0.10`, split-half `r ≈ 0`) and were removed entirely. Support (`SUP`) within-team comfort-cliff findings (`-1,440G` `p = 0.0025`, G3–5 `-1,848G` `p = 0.034`) are presented strictly as **correlational risk signals**, never causal claims.
 4. **Iterative Pruning Transparency** — 2026 OOS metrics reflect iterative feature pruning (removing Naive Draft); all hyperparameter tuning remained locked strictly to 2025-only 5-fold series-grouped CV (`AUC 0.7009`, `LogLoss 0.6279`).
 5. **Patch 15.9 Void Grubs Confounder & 2026 First Selection** — Discovering and correcting both mid-dataset rule changes prevented major silent regressions across 2025→2026 generalization.
-6. **Strict GRID Data Governance & Automated Causal Invariance Tests** — Zero raw GRID `.zst` feeds or derived match databases are redistributed (`demoSnapshot.json` is `163 KB` of aggregated outputs only). Automated tests (`tests/check_fearless_snapshot.py` & `tests/test_causal_invariance.py`) prove `0` UI/data contradictions and **100% bitwise turn-`seq` causal invariance** under post-decision draft/stat perturbations.
+6. **Strict GRID Data Governance, Reproducible Audits & Automated Causal Invariance Tests** — Zero raw GRID `.zst` feeds or derived match databases are redistributed (`demoSnapshot.json` is strictly minimized & sanitized at `~145 KB`: zero raw `draftActions`, zero GRID internal UUIDs/`team_id`/`player_id`, zero unused bulk team rosters). Every empirical metric is reproducible directly from the repo via `python evaluation/run_all_audits.py`, and automated tests (`tests/check_fearless_snapshot.py` & `tests/test_causal_invariance.py`) prove `0` UI/data contradictions and **100% bitwise turn-`seq` causal invariance** under post-decision draft/stat perturbations.
 
 ---
 

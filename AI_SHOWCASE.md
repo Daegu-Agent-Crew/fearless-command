@@ -31,7 +31,7 @@ flowchart LR
     B1 & B2 & B3 & B4 --> C["Adversarial AI Audit Gate\n(Leakage, FDR, Confounders, Single-Source Check)"]
     C -->|"KILL / PRUNE"| D["Rejected Features\n(Naive Draft, Single-Champ Macro)"]
     C -->|"ARCHITECTURE LOCK"| E["JetBrains Production Workflow\nPyCharm (FastAPI + Engine)\nWebStorm (React + TS 6-Tab UI)"]
-    E --> F["Live Dual-Mode Delivery\nLocal Full GRID + GitHub Pages Snapshot (163 KB)"]
+    E --> F["Live Dual-Mode Delivery\nLocal Full GRID + Sanitized Public Snapshot (~145 KB)"]
 ```
 
 ### How the Workflow Operated Day-to-Day
@@ -75,7 +75,7 @@ The single biggest return on our AI-assisted workflow was **not** boilerplate sp
   2. Early research prototypes printed slightly different survival percentages (e.g., an exploratory LR-only run vs the production ensemble) and initially showed the historical outcome (`Aurora` vs `Corki`) on the main practice screen — spoiling the coach's decision drill.
 - **How our AI workflow fixed it**:
   - Inspired architecturally by *Drafting for the Players* (Segan, Pysher & Lipson, Nov 2026) on Dual Player-Aware modeling, we pruned Naive Draft completely and kept only regularized **Elo + Player-Aware Mastery/Comfort + Patch-15.9 Normalized `.zst` Macro** (hyperparameters tuned strictly on 2025-only 5-fold series-grouped CV: `AUC 0.7009`, `LogLoss 0.6279`).
-  - We enforced a **Single-Source-of-Truth architecture**: every number in the `Draft room`, `Review` screen, and `demoSnapshot.json` (`163 KB`) comes directly from `FearlessCommandEngine` (e.g., Cloud9 Finals `2796222` G4 `seq 9`: **Aurora `97.4%` survival / `2.6%` loss risk `DELAYABLE`** vs **Corki `90.4%` survival / `9.6%` loss risk `CONTESTED`**).
+  - We enforced a **Single-Source-of-Truth architecture**: every number in the `Draft room`, `Review` screen, and sanitized `demoSnapshot.json` (`~145 KB` — zero raw `draftActions`, zero GRID internal UUIDs/`team_id`/`player_id`, zero unused bulk team rosters) comes directly from `FearlessCommandEngine` (e.g., Cloud9 Finals `2796222` G4 `seq 9`: **Aurora `97.4%` survival / `2.6%` loss risk `DELAYABLE`** vs **Corki `90.4%` survival / `9.6%` loss risk `CONTESTED`**). Ranked candidates share a **unified Common Random Numbers (CRN) seed** so candidate-to-candidate rankings eliminate independent Monte Carlo noise.
   - We introduced a **zero-spoiler decision gate**: the `Draft room` hides what Cloud9 historically picked until the coach clicks **Lock Decision**, at which point the `Review` tab unlocks the recorded turn sequence (`seq 9–12`) alongside the model-estimated counterfactual.
 
 ---
@@ -88,9 +88,10 @@ The single biggest return on our AI-assisted workflow was **not** boilerplate sp
 | **Pre-Game Role Inference** | `4,400 / 4,400` (`100.00%`) zero-leakage accuracy on 2026 OOS despite `93.8%` scrambled raw lobby slots |
 | **Pick Survival Calibration** | `30,488` OOS turns (all 8 non-empty bins reconciled `30,488/30,488`): Research LR+LGBM **ROC-AUC `0.7661` (`+0.1892*`, `ECE 0.0179`)** + Deployed 18-feat Service LR **ROC-AUC `0.7163` (`ECE 0.0113`)** transparently reported side-by-side |
 | **Causal & QA Guardrails** | `tests/test_causal_invariance.py` proves **100% bitwise pre-turn invariance** under post-`seq 9` perturbations; `tests/check_fearless_snapshot.py` verifies `0 errors` across Snapshot, Live API, and Clean-Environment Fallback |
-| **Real-Time CRN Branching** | Vectorized NumPy Common Random Numbers: **`55x–555x` variance reduction**, **`< 5 ms`** interactive 3-branch snapshot refresh (`< 280 ms` for full 10,000-rollout deep audit) |
+| **Real-Time CRN Branching** | Vectorized NumPy Common Random Numbers with a **unified CRN seed across ranked candidates** (eliminating independent Monte Carlo ranking noise): **`55x–555x` variance reduction**, **`< 5 ms`** interactive 3-branch snapshot refresh (`< 280 ms` for full 10,000-rollout deep audit) |
+| **Reproducible Evaluation Suite** | Self-contained `evaluation/` suite (`python evaluation/run_all_audits.py`) reproduces every `README.md` & `Model checks` claim directly from the public repo after `backend/build_cache.py` |
 | **Production App Scope** | **6 integrated coaching screens** (`Series desk`, `Scouting`, `Draft room` + `Compare Paths`, `Fearless pool`, `Review`, `Model checks`) + dual Local/Public Demo runtime |
-| **GRID Data Governance** | Zero raw GRID files redistributed; Public Live Demo ships purely aggregated JSON (`demoSnapshot.json`, `163 KB`); self-contained `backend/build_cache.py` reproduces full local mode cleanly |
+| **GRID Data Governance** | Zero raw GRID files redistributed; Public Live Demo ships strictly minimized & sanitized aggregated JSON (`demoSnapshot.json`, `~145 KB` — zero raw `draftActions`, zero GRID internal UUIDs/`team_id`/`player_id`, zero unused bulk team rosters); self-contained `backend/build_cache.py` reproduces full local mode cleanly |
 
 ---
 
