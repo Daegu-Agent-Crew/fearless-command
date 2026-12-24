@@ -14,7 +14,7 @@ Built for the **Cloud9 × JetBrains: Sky's The Limit Hackathon 2026 — Category
 
 ---
 
-## 6-Tab Coaching Workbench
+## 7-Tab Coaching Workbench
 
 FEARLESS COMMAND is organized around a 30-second live coaching workflow with strict separation between **Recorded Match History** and **Model-Estimated Counterfactuals**:
 
@@ -28,6 +28,7 @@ FEARLESS COMMAND is organized around a 30-second live coaching workflow with str
 4. **Fearless pool (`FearlessPool.tsx`)** — Full `G1–G5` permanently locked champion ribbon, active game bans, and role-level availability tracking.
 5. **Review (`ReviewScreen.tsx`)** — Post-lock reveal comparing your chosen pick against the recorded GRID turn sequence (`seq 9–12`) and single-source *"What Was at Risk"* metrics.
 6. **Model checks (`BacktestLab.tsx`)** — Anti-black-box audit lab displaying full `1,741 → 1,602` data reconciliation, 2026 OOS win-probability ablation, `T0 → T1 → T2` series trajectory, Pick Survival calibration curve (`30,488` turns), and explicit scientific caveats.
+7. **Your draft (`CustomDraft.tsx`)** — Enter your own teams, sides, score, locked champions and the 20 draft steps, then analyze any of your pick turns. Needs the local engine; the public demo accepts input but cannot analyze it.
 
 ---
 
@@ -138,8 +139,9 @@ python tests/test_causal_invariance.py
 ```
 
 ```bash
-# Close-call grouping, on synthetic matches (no GRID data needed)
+# Close-call grouping and custom drafts, on synthetic matches (no GRID data needed)
 python tests/test_close_calls.py
+python tests/test_custom_draft.py
 ```
 
 ### Close Calls

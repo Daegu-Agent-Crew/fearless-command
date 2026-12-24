@@ -14,10 +14,10 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ChampPortrait, ChampSplashBg } from './ChampArt';
-import type { DraftAnalysis, PresetDetail, Recommendation, TurnTimelineItem } from '../types';
+import type { DraftAnalysis, DraftBoardDetail, Recommendation, TurnTimelineItem } from '../types';
 
 interface Props {
-  presetDetail: PresetDetail;
+  presetDetail: DraftBoardDetail;
   analysis: DraftAnalysis;
   selectedChamp: string;
   onSelectChamp: (champ: string) => void;
@@ -26,8 +26,10 @@ interface Props {
   onSimulateReply: (champ: string) => Promise<void>;
   simulatingReply: boolean;
   blueFirstPick: boolean;
-  onToggleFirstSelection: () => void;
+  onToggleFirstSelection?: () => void;
   backendMode: 'live' | 'demo';
+  /** The board was typed in by the user rather than replayed from a recorded match. */
+  isCustom?: boolean;
 }
 
 const ROLES = ['TOP', 'JGL', 'MID', 'BOT', 'SUP'] as const;
@@ -63,7 +65,7 @@ function shortTeamName(name: string): string {
   return name.replace(/\s+(Kia|Esports|Alienware|Gaming)$/i, '').trim() || name;
 }
 
-function buildFallbackTimeline(presetDetail: PresetDetail, analysis: DraftAnalysis): TurnTimelineItem[] {
+function buildFallbackTimeline(presetDetail: DraftBoardDetail, analysis: DraftAnalysis): TurnTimelineItem[] {
   const myAbbr = presetDetail.my_team.abbr || shortTeamName(presetDetail.my_team.name).slice(0, 3).toUpperCase();
   const oppAbbr = presetDetail.opp_team.abbr || shortTeamName(presetDetail.opp_team.name).slice(0, 3).toUpperCase();
   const oppFirst = Object.values(presetDetail.opp_picks_map)[0] ?? null;
@@ -136,6 +138,7 @@ export const CommandRoom: React.FC<Props> = ({
   simulatingReply,
   blueFirstPick,
   backendMode,
+  isCustom = false,
 }) => {
   const [showAllCandidates, setShowAllCandidates] = useState(false);
   const [timerRunning, setTimerRunning] = useState(false);
@@ -174,6 +177,8 @@ export const CommandRoom: React.FC<Props> = ({
     [analysis.recommendations, activeChamp, topRec],
   );
 
+  const survivalBasis = analysis.survival_basis ?? 'model';
+  const isLastPick = survivalBasis === 'last_pick';
   const isTopPick = Boolean(selectedRec && topRec && selectedRec.champion === topRec.champion);
 
   // Candidates the model cannot separate from the leader; empty when one pick clearly leads
@@ -289,6 +294,13 @@ export const CommandRoom: React.FC<Props> = ({
       return `Too close to call: the model can't clearly separate ${selectedRec.champion} from ${others.length > 4 ? `${others.length} other picks` : joinNames(others)}. Choose on comfort and game plan.`;
     }
 
+    if (survivalBasis !== 'model' && topRec) {
+      const why = isLastPick
+        ? 'This is your last pick, so there is nothing to save for later.'
+        : 'You pick again before the opponent does, so nothing is lost by waiting one turn.';
+      return `${why} ${selectedRec.champion}: ${selectedRec.est_bo5_ev.toFixed(1)}% projected series win chance.`;
+    }
+
     if (isTopPick) {
       if (revisit && revisit.champion.toLowerCase() !== topRec.champion.toLowerCase()) {
         if (topRec.p_lost > revisit.p_lost) {
@@ -304,7 +316,7 @@ export const CommandRoom: React.FC<Props> = ({
       return `Taking ${selectedRec.champion} leaves ${topRec.champion} open. The model puts this path ${evGap.toFixed(1)} points below the ${topRec.champion} pick.`;
     }
     return `Taking ${selectedRec.champion} leaves ${topRec.champion} open while holding ${selectedRec.est_bo5_ev.toFixed(1)}% projected series win chance.`;
-  }, [selectedRec, topRec, isTopPick, isSelectedSimilar, similarChamps, revisit, oppDisplayName, analysis.intervening_opp_picks, presetDetail.preset.practice_prompt]);
+  }, [selectedRec, topRec, isTopPick, isSelectedSimilar, similarChamps, survivalBasis, isLastPick, revisit, oppDisplayName, analysis.intervening_opp_picks, presetDetail.preset.practice_prompt]);
 
   const timelineItems = useMemo(() => {
     const raw = presetDetail.turn_timeline;
@@ -360,7 +372,9 @@ export const CommandRoom: React.FC<Props> = ({
             GAME {presetDetail.preset.game_number}
           </span>
           <span className="text-xs text-slate-400">
-            {formatEventMeta(presetDetail.preset.title, presetDetail.preset.date)}
+            {isCustom
+              ? presetDetail.preset.title
+              : formatEventMeta(presetDetail.preset.title, presetDetail.preset.date)}
           </span>
         </div>
 
@@ -376,7 +390,11 @@ export const CommandRoom: React.FC<Props> = ({
 
           {/* Read-only 2026 First Selection pill in Recorded Time-Machine Replay (Bug 05 fix) */}
           <div
-            title="Locked to recorded match order in Time-Machine replay. Live custom drafts decouple Side and First Pick."
+            title={
+              isCustom
+                ? 'Set in your draft setup.'
+                : 'Locked to recorded match order in Time-Machine replay. Live custom drafts decouple Side and First Pick.'
+            }
             className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-[#0B0F17] border border-[#243044] text-slate-300 select-none cursor-help"
           >
             <Lock className="w-3 h-3 text-slate-400 shrink-0" />
@@ -389,7 +407,7 @@ export const CommandRoom: React.FC<Props> = ({
             >
               {recordedBlueFirstPick ? 'BLUE' : 'RED'} = 1st Pick
             </span>
-            <span className="text-[10px] font-medium text-slate-500">(Recorded)</span>
+            <span className="text-[10px] font-medium text-slate-500">({isCustom ? 'Your setup' : 'Recorded'})</span>
           </div>
 
           {/* Live clickable 00:30 countdown timer */}
@@ -644,16 +662,20 @@ export const CommandRoom: React.FC<Props> = ({
                 <div className="relative z-10 mt-4 grid grid-cols-3 gap-2.5 rounded-xl bg-slate-950/88 backdrop-blur-md border border-slate-700/70 px-3.5 py-2.5">
                   <div className="min-w-0">
                     <div className="text-lg sm:text-xl font-black text-emerald-300 tabular-nums leading-tight">
-                      {heroRevisitKpi ? `${heroRevisitKpi.pSurvive.toFixed(1)}%` : '—'}
+                      {heroRevisitKpi && !isLastPick ? `${heroRevisitKpi.pSurvive.toFixed(1)}%` : '—'}
                     </div>
                     <div className="mt-0.5 text-[11px] font-semibold text-slate-100 truncate">
-                      {heroRevisitKpi ? `${heroRevisitKpi.champion} stays open` : 'Revisit target'}
+                      {isLastPick
+                        ? 'No later pick'
+                        : heroRevisitKpi
+                          ? `${heroRevisitKpi.champion} stays open`
+                          : 'Revisit target'}
                     </div>
                   </div>
 
                   <div className="min-w-0 border-l border-slate-700/70 pl-3">
                     <div className="text-lg sm:text-xl font-black text-amber-300 tabular-nums leading-tight">
-                      {heroMetricTarget.p_lost.toFixed(1)}%
+                      {isLastPick ? '—' : `${heroMetricTarget.p_lost.toFixed(1)}%`}
                     </div>
                     <div className="mt-0.5 text-[11px] font-semibold text-slate-100 truncate">
                       Risk of losing {heroMetricTarget.champion}
@@ -662,7 +684,9 @@ export const CommandRoom: React.FC<Props> = ({
 
                   <div className="min-w-0 border-l border-slate-700/70 pl-3">
                     <div className="text-lg sm:text-xl font-black text-sky-300 tabular-nums leading-tight">
-                      {heroMetricTarget.loss_if_lost_ev > 0
+                      {isLastPick
+                        ? '—'
+                        : heroMetricTarget.loss_if_lost_ev > 0
                         ? `-${heroMetricTarget.loss_if_lost_ev.toFixed(1)} pp`
                         : '0.0 pp'}
                     </div>
@@ -763,13 +787,15 @@ export const CommandRoom: React.FC<Props> = ({
                                     : 'text-slate-200'
                               }`}
                             >
-                              {rec.p_lost.toFixed(1)}%
+                              {isLastPick ? '—' : `${rec.p_lost.toFixed(1)}%`}
                             </span>
                           </td>
 
                           <td className="py-3 px-3 text-right tabular-nums">
                             <span className="text-sm font-medium text-slate-300">
-                              {rec.loss_if_lost_ev > 0
+                              {isLastPick
+                                ? '—'
+                                : rec.loss_if_lost_ev > 0
                                 ? `-${rec.loss_if_lost_ev.toFixed(1)} pp`
                                 : '0.0 pp'}
                             </span>
@@ -813,7 +839,7 @@ export const CommandRoom: React.FC<Props> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
-                <button
+                {(firstBranch || !isCustom) && <button
                   type="button"
                   onClick={onOpenComparePaths}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-200 bg-[#131A26] border border-[#243044] hover:border-[#00AEEF]/60 hover:text-white transition cursor-pointer"
@@ -826,7 +852,7 @@ export const CommandRoom: React.FC<Props> = ({
                         : `Compare saved: ${savedBranchA} vs ${savedBranchB}`
                       : 'Compare paths'}
                   </span>
-                </button>
+                </button>}
 
                 <button
                   type="button"
@@ -840,7 +866,7 @@ export const CommandRoom: React.FC<Props> = ({
               </div>
             </div>
 
-            {firstBranch && !isSyncedWithCompare && (
+            {firstBranch && !isSyncedWithCompare && !isCustom && (
               <div className="flex items-center gap-1.5 text-[11px] text-amber-300/90 pt-1 border-t border-[#243044]/60">
                 <Info className="w-3.5 h-3.5 shrink-0 text-amber-400" />
                 <span>
@@ -942,7 +968,8 @@ export const CommandRoom: React.FC<Props> = ({
       </div>
 
       {/* 4. BOTTOM FULL-WIDTH OPPONENT-REPLY STRIP (Synchronized to activeChamp — Bug #1 fix) */}
-      <div className="bg-[#131A26] border border-[#243044] rounded-xl px-5 py-3.5">
+      {/* A completed draft has no opponent reply left to show */}
+      {!(isCustom && !firstBranch) && <div className="bg-[#131A26] border border-[#243044] rounded-xl px-5 py-3.5">
         {hasSavedReply ? (
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-3">
@@ -994,7 +1021,7 @@ export const CommandRoom: React.FC<Props> = ({
                   If we take <strong className="text-white font-bold">{activeChamp}</strong>
                 </div>
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/12 border border-amber-500/35 text-[#F59E0B]">
-                  NO SAVED REPLY
+                  {isCustom ? 'REPLY NOT SIMULATED' : 'NO SAVED REPLY'}
                 </span>
 
                 {topRec && (
@@ -1036,7 +1063,7 @@ export const CommandRoom: React.FC<Props> = ({
             )}
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 };

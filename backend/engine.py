@@ -154,6 +154,17 @@ def _norm_grubs_3(my_g: int, opp_g: int) -> float:
     return 3.0 * my_g / tot
 
 
+def survival_basis(seq: int) -> str:
+    """
+    How P(survive) is obtained at a pick turn. The model is trained only on turns where the opponent
+    acts before our next pick; on the others the answer follows from the draft order itself.
+    """
+    opp_picks, opp_bans, next_pick = INTERVENING_MAP.get(seq, (0, 0, None))
+    if next_pick is None:
+        return "last_pick"
+    return "model" if opp_picks + opp_bans > 0 else "no_opponent_action"
+
+
 def ranking_score(rec: dict[str, Any]) -> float:
     """Series win estimate plus the urgency bonus used to order candidates (percentage points)."""
     return round(rec["est_bo5_ev"] + 3.0 * rec["delay_risk_ev"], 3)
@@ -259,8 +270,12 @@ class FearlessCommandEngine:
         self,
         roster: dict[str, str],
         picked_champs: list[str],
+        fixed_roles: dict[str, str] | None = None,
     ) -> dict[str, str]:
-        """Assign already-picked champions (seq < decision_seq) to distinct open roles using ONLY causal priors."""
+        """
+        Assign already-picked champions (seq < decision_seq) to distinct open roles using ONLY causal priors.
+        `fixed_roles` (champion -> role, distinct roles) overrides the priors for those champions.
+        """
         if not picked_champs:
             return {}
         picks = picked_champs[:5]
@@ -272,6 +287,9 @@ class FearlessCommandEngine:
                 pid = roster.get(r_name, "")
                 p_cnt = self.player_champ_n[pid][ch] if pid else 0
                 score[i, r_idx] = 3.0 * float(c_probs[r_idx]) + math.log1p(p_cnt)
+            if fixed_roles and ch in fixed_roles:
+                score[i] = -1e6
+                score[i, ROLE_TO_IDX[fixed_roles[ch]]] = 1e6
         row_ind, col_ind = linear_sum_assignment(-score)
         return {ROLES[int(c)]: picks[int(r)] for r, c in zip(row_ind, col_ind)}
 
@@ -912,6 +930,11 @@ class FearlessCommandEngine:
         open_my_roles = [r for r in ROLES if r not in my_picks_map]
         open_opp_roles = [r for r in ROLES if r not in opp_picks_map]
 
+        basis = survival_basis(seq)
+
+        def _survival(feat: np.ndarray) -> float:
+            return self.predict_survival_prob(feat) if basis == "model" else 1.0
+
         def _best_open_role(ch_name: str) -> str:
             if not open_my_roles:
                 return self.get_champ_primary_role(ch_name)
@@ -984,7 +1007,7 @@ class FearlessCommandEngine:
                 ch, seq, my_tid, opp_tid, my_roster, opp_roster,
                 my_picks_list, opp_picks_list, unavail, game_number, int(blue_has_first_pick)
             )
-            p_surv = self.predict_survival_prob(sf)
+            p_surv = _survival(sf)
             p_surv_pct = round(100.0 * p_surv, 1)
             p_lost_pct = round(100.0 - p_surv_pct, 1)
             p_lost = 1.0 - p_surv
@@ -1098,7 +1121,7 @@ class FearlessCommandEngine:
                 revisit_champion, seq, my_tid, opp_tid, my_roster, opp_roster,
                 my_picks_list, opp_picks_list, unavail, game_number, int(blue_has_first_pick)
             )
-            p_s = self.predict_survival_prob(sf_rev)
+            p_s = _survival(sf_rev)
             p_s_pct = round(100.0 * p_s, 1)
             revisit_info = {
                 "champion": revisit_champion,
@@ -1138,7 +1161,7 @@ class FearlessCommandEngine:
         branches = []
         branch_a_cand: dict[str, Any] | None = None
         branch_b_cand: dict[str, Any] | None = None
-        if len(recommendations) >= 2:
+        if len(recommendations) >= 2 and open_opp_roles:  # no reply to simulate after the final pick
             if focus_candidate and focus_candidate in rec_by_champ:
                 branch_a_cand = rec_by_champ[focus_candidate]
                 if recommendations[0]["champion"] != branch_a_cand["champion"]:
@@ -1232,8 +1255,9 @@ class FearlessCommandEngine:
             my_b[branch_b_cand["role"]] = branch_b_cand["champion"]
             opp_b = dict(base_opp)
             # In Branch B (passing on Branch A), opponent snatches Branch A if that role is open!
+            # Not when we pick again immediately: the opponent has no turn to take it.
             branch_b_opp_take: dict[str, Any] | None = None
-            if branch_a_cand["role"] in open_opp_roles:
+            if branch_a_cand["role"] in open_opp_roles and basis != "no_opponent_action":
                 opp_b[branch_a_cand["role"]] = branch_a_cand["champion"]
                 b_opp_pid = opp_roster.get(branch_a_cand["role"], "")
                 branch_b_opp_take = {
@@ -1340,6 +1364,7 @@ class FearlessCommandEngine:
             "game_number": game_number,
             "my_is_blue": my_is_blue,
             "blue_has_first_pick": blue_has_first_pick,
+            "survival_basis": basis,
             "intervening_opp_picks": INTERVENING_MAP.get(seq, (0, 0, None))[0],
             "intervening_opp_bans": INTERVENING_MAP.get(seq, (0, 0, None))[1],
             "focus_candidate": branch_a_cand["champion"] if branch_a_cand else None,

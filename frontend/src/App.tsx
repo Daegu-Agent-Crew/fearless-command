@@ -5,6 +5,7 @@ import {
   Crosshair,
   Database,
   History,
+  Keyboard,
   Layers,
   LayoutGrid,
   Radio,
@@ -23,13 +24,14 @@ import {
 import { BacktestLab } from './components/BacktestLab';
 import { CommandRoom } from './components/CommandRoom';
 import { ComparePaths } from './components/ComparePaths';
+import { CustomDraft } from './components/CustomDraft';
 import { FearlessPool } from './components/FearlessPool';
 import { ReviewScreen } from './components/ReviewScreen';
 import { ScoutingBoard } from './components/ScoutingBoard';
 import { SeriesDesk } from './components/SeriesDesk';
 import type { AuditSummary, DraftAnalysis, PresetDetail, PresetMeta } from './types';
 
-type Tab = 'desk' | 'scouting' | 'draft' | 'pool' | 'review' | 'checks';
+type Tab = 'desk' | 'scouting' | 'draft' | 'custom' | 'pool' | 'review' | 'checks';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<Tab>('draft');
@@ -177,6 +179,7 @@ export function App() {
     { id: 'desk', label: 'Series desk', icon: <LayoutGrid className="w-3.5 h-3.5" /> },
     { id: 'scouting', label: 'Scouting', icon: <Crosshair className="w-3.5 h-3.5" /> },
     { id: 'draft', label: 'Draft room', icon: <Swords className="w-3.5 h-3.5" /> },
+    { id: 'custom', label: 'Your draft', icon: <Keyboard className="w-3.5 h-3.5" /> },
     { id: 'pool', label: 'Fearless pool', icon: <Layers className="w-3.5 h-3.5" /> },
     { id: 'review', label: 'Review', icon: <History className="w-3.5 h-3.5" /> },
     { id: 'checks', label: 'Model checks', icon: <BarChart3 className="w-3.5 h-3.5" /> },
@@ -242,7 +245,7 @@ export function App() {
 
       {/* MAIN VIEWPORT */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 py-4">
-        {simError && (
+        {simError && activeTab !== 'custom' && (
           <div
             role="alert"
             className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200"
@@ -261,7 +264,11 @@ export function App() {
             </button>
           </div>
         )}
-        {!presetDetail || !analysis || !audit ? (
+        {/* Stays mounted so an analysis survives a visit to another tab */}
+        <div hidden={activeTab !== 'custom'}>
+          <CustomDraft backendMode={backendMode} />
+        </div>
+        {activeTab === 'custom' ? null : !presetDetail || !analysis || !audit ? (
           <div className="h-64 flex items-center justify-center text-sm text-slate-400">
             Loading FEARLESS COMMAND causal draft workbench...
           </div>

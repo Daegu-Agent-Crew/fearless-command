@@ -115,6 +115,8 @@ export interface DraftAnalysis {
   intervening_opp_bans: number;
   recommendations: Recommendation[];
   close_call?: CloseCall;
+  /** Why p_survive has its value; anything but 'model' follows from the draft order. */
+  survival_basis?: 'model' | 'no_opponent_action' | 'last_pick';
   response_branches: ResponseBranch[];
   revisit_info?: RevisitInfo | null;
   focus_candidate?: string | null;
@@ -259,6 +261,33 @@ export interface PresetDetail {
   analysis: DraftAnalysis;
   scouting: ScoutingData;
 }
+
+/** The parts of a preset the draft room needs; custom drafts have no recorded outcome. */
+export type DraftBoardDetail = Pick<
+  PresetDetail,
+  | 'my_team' | 'opp_team' | 'blue_has_first_pick' | 'locked_prior' | 'bans_my' | 'bans_opp'
+  | 'my_picks_map' | 'opp_picks_map' | 'turn_timeline'
+> & {
+  preset: Pick<PresetMeta, 'id' | 'title' | 'date' | 'game_number' | 'c9_wins' | 'opp_wins' | 'practice_prompt'>;
+};
+
+export interface CustomDraftRequest {
+  my_team_id: string;
+  opp_team_id: string;
+  my_side: 'blue' | 'red';
+  first_pick_side: 'blue' | 'red';
+  my_wins: number;
+  opp_wins: number;
+  locked_prior: string[];
+  actions: (string | null)[];
+  role_overrides: Record<string, string>;
+  focus_candidate?: string | null;
+}
+
+export type CustomDraftResponse = Omit<DraftBoardDetail, 'preset'> & {
+  analysis: DraftAnalysis;
+  warnings: string[];
+};
 
 export interface AuditSummary {
   eval_meta?: {

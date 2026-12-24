@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Info, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { ChampPortrait, ChampSplashBg } from './ChampArt';
-import type { DraftAnalysis, PresetDetail, ResponseBranch } from '../types';
+import type { DraftAnalysis, DraftBoardDetail, ResponseBranch } from '../types';
 
 interface Props {
-  presetDetail: PresetDetail;
+  presetDetail: DraftBoardDetail;
   analysis: DraftAnalysis;
   onReturnToDraft: () => void;
   onSelectBranchOverride?: (branch: ResponseBranch) => void;
