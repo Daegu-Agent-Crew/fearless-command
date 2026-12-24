@@ -694,6 +694,7 @@ class FearlessCommandEngine:
         branch_b_opp_picks: dict[str, str],
         n_rollouts: int = 5000,
         seed: int = 2026,
+        return_vectors: bool = False,
     ) -> dict[str, Any]:
         """
         Vectorized Common Random Numbers (CRN) paired Bo5 simulation comparing Branch A vs Branch B.
@@ -806,7 +807,7 @@ class FearlessCommandEngine:
         vrf = (se_indep / max(se_paired, 1e-9)) ** 2
         ms = (time.perf_counter() - t0) * 1000.0
 
-        return {
+        out: dict[str, Any] = {
             "n_rollouts": n_rollouts,
             "runtime_ms": round(ms, 2),
             "branch_a_game_wr": round(100.0 * float(np.mean(g_a)), 2),
@@ -821,6 +822,10 @@ class FearlessCommandEngine:
             "ci95_high": round(100.0 * (delta + 1.96 * se_paired), 2),
             "disclaimer": "Model-estimated counterfactual simulation; 95% CI reflects Monte Carlo precision under model assumptions, not total real-world uncertainty.",
         }
+        if return_vectors:
+            out["_s_a"] = s_a
+            out["_s_diff"] = diff
+        return out
 
     def analyze_decision_turn(
         self,
@@ -920,6 +925,7 @@ class FearlessCommandEngine:
         base_opp = dict(opp_picks_map)
 
         recommendations = []
+        score_vecs: dict[str, np.ndarray] = {}
         for ch, role in cand_items:
             sf = self.extract_survival_features(
                 ch, seq, my_tid, opp_tid, my_roster, opp_roster,
@@ -959,9 +965,16 @@ class FearlessCommandEngine:
                 my_if_stolen, opp_if_stolen,
                 n_rollouts=n_rollouts,
                 seed=2026,
+                return_vectors=True,
             )
             loss_if_lost = max(0.0, crn["delta_bo5_ev"])
             delay_risk = round(p_lost * loss_if_lost, 3)
+
+            # Per-rollout priority score vector (percentage points) for exact paired-CRN equivalence grouping
+            ev_vec = 100.0 * crn["_s_a"]
+            dr_vec = (3.0 * p_lost * 100.0 * crn["_s_diff"]) if loss_if_lost > 0.0 else np.zeros_like(ev_vec)
+            score_vecs[ch] = ev_vec + dr_vec
+            priority_score = round(crn["branch_a_bo5_ev"] + 3.0 * delay_risk, 3)
 
             # Urgency tier aligned with audited survival thresholds + Delay Risk
             if p_surv < 0.82 or delay_risk >= 0.45:
@@ -985,6 +998,7 @@ class FearlessCommandEngine:
                 "urgency": urgency,
                 "est_game_wr": crn["branch_a_game_wr"],
                 "est_bo5_ev": crn["branch_a_bo5_ev"],
+                "priority_score": priority_score,
                 "crn_ci95": [crn["ci95_low"], crn["ci95_high"]],
                 "crn_paired_se": crn["crn_paired_se"],
                 "runtime_ms": crn["runtime_ms"],
@@ -999,7 +1013,114 @@ class FearlessCommandEngine:
             })
 
         # Rank by holistic strategic value (Bo5 EV + Delay Risk urgency without double-counting EV)
-        recommendations.sort(key=lambda x: -(x["est_bo5_ev"] + 3.0 * x["delay_risk_ev"]))
+        recommendations.sort(key=lambda x: -x["priority_score"])
+
+        # Exact Paired-CRN Equivalence Tier Grouping (candidates within 95% paired CRN error share a rank group)
+        def _paired_margin_95(ch_a: str, ch_b: str) -> float:
+            d_vec = score_vecs[ch_a] - score_vecs[ch_b]
+            if len(d_vec) <= 1:
+                return 0.0
+            paired_se = float(np.std(d_vec, ddof=1) / math.sqrt(len(d_vec)))
+            return 1.96 * paired_se
+
+        tier_indices: list[list[int]] = []
+        if recommendations:
+            cur_tier = [0]
+            anchor_idx = 0
+            for k in range(1, len(recommendations)):
+                a = recommendations[anchor_idx]
+                b = recommendations[k]
+                gap = float(a["priority_score"] - b["priority_score"])
+                margin_95 = _paired_margin_95(a["champion"], b["champion"])
+                if gap <= margin_95:
+                    cur_tier.append(k)
+                else:
+                    tier_indices.append(cur_tier)
+                    anchor_idx = k
+                    cur_tier = [k]
+            tier_indices.append(cur_tier)
+
+        tier_groups: list[dict[str, Any]] = []
+        for tier in tier_indices:
+            anchor_idx = tier[0]
+            anchor_rec = recommendations[anchor_idx]
+            rank_group = anchor_idx + 1
+            tier_size = len(tier)
+            is_tied = tier_size >= 2
+            if rank_group == 1 and not is_tied:
+                rank_label = "TOP PICK"
+            elif rank_group == 1 and is_tied:
+                rank_label = "SIMILAR · TIED #1"
+            elif is_tied:
+                rank_label = f"SIMILAR · TIED #{rank_group}"
+            else:
+                rank_label = f"#{rank_group}"
+
+            for idx_in_recs in tier:
+                cand_rec = recommendations[idx_in_recs]
+                if idx_in_recs == anchor_idx:
+                    gap_vs_anchor = 0.0
+                    if idx_in_recs + 1 < len(recommendations):
+                        nxt = recommendations[idx_in_recs + 1]
+                        m95 = _paired_margin_95(cand_rec["champion"], nxt["champion"])
+                    else:
+                        m95 = 0.0
+                else:
+                    gap_vs_anchor = float(anchor_rec["priority_score"] - cand_rec["priority_score"])
+                    m95 = _paired_margin_95(anchor_rec["champion"], cand_rec["champion"])
+
+                cand_rec["rank_group"] = rank_group
+                cand_rec["is_tied"] = is_tied
+                cand_rec["tier_size"] = tier_size
+                cand_rec["rank_label"] = rank_label
+                cand_rec["gap_vs_tier_anchor_pp"] = round(gap_vs_anchor, 2)
+                cand_rec["sim_margin_95_pp"] = round(m95, 2)
+
+            tier_groups.append({
+                "rank_group": rank_group,
+                "champions": [recommendations[i]["champion"] for i in tier],
+                "is_tied": is_tied,
+            })
+
+        if tier_groups:
+            tier1 = tier_groups[0]
+            is_top_close_call = bool(tier1["is_tied"])
+            tied_top_champions = list(tier1["champions"])
+        else:
+            is_top_close_call = False
+            tied_top_champions = []
+
+        if len(recommendations) >= 2:
+            top_gap_pp = round(float(recommendations[0]["priority_score"] - recommendations[1]["priority_score"]), 2)
+            top_margin_95_pp = round(_paired_margin_95(recommendations[0]["champion"], recommendations[1]["champion"]), 2)
+        else:
+            top_gap_pp = 0.0
+            top_margin_95_pp = 0.0
+
+        if is_top_close_call:
+            joined_top = ", ".join(tied_top_champions)
+            close_call_explanation = (
+                f"Close call at #1: {joined_top} are statistically tied within 95% CRN simulation error "
+                f"(top gap {top_gap_pp:.2f} pp vs ±{top_margin_95_pp:.2f} pp margin) — decide by team comp fit."
+            )
+        elif len(recommendations) >= 2:
+            close_call_explanation = (
+                f"{recommendations[0]['champion']} is a clear #1 priority pick over {recommendations[1]['champion']} "
+                f"(+{top_gap_pp:.2f} pp lead, exceeding ±{top_margin_95_pp:.2f} pp 95% CRN simulation margin)."
+            )
+        elif len(recommendations) == 1:
+            close_call_explanation = f"{recommendations[0]['champion']} is the only open candidate evaluated."
+        else:
+            close_call_explanation = "No open candidate recommendations available."
+
+        close_call_summary = {
+            "is_top_close_call": is_top_close_call,
+            "tied_top_champions": tied_top_champions,
+            "top_gap_pp": top_gap_pp,
+            "top_margin_95_pp": top_margin_95_pp,
+            "tier_groups": tier_groups,
+            "explanation": close_call_explanation,
+        }
 
         # Single-source-of-truth revisit_info (matches recommendations table to exact 0.1% decimal)
         rec_by_champ = {r["champion"]: r for r in recommendations}
@@ -1270,6 +1391,7 @@ class FearlessCommandEngine:
             "focus_candidate": branch_a_cand["champion"] if branch_a_cand else None,
             "compare_candidate": branch_b_cand["champion"] if branch_b_cand else None,
             "revisit_info": revisit_info,
+            "close_call_summary": close_call_summary,
             "recommendations": recommendations,
             "response_branches": branches,
             "branches_runtime_ms": branches_ms,

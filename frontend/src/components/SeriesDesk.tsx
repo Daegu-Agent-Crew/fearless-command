@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Crosshair, Search, Sparkles, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Crosshair, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import type { PresetDetail, PresetMeta } from '../types';
 import { ChampSplashBg } from './ChampArt';
 
@@ -10,6 +10,7 @@ interface Props {
   onSelectPreset: (id: string) => void;
   onResumeDraft: (id: string) => void;
   onScoutOpponent: (id: string) => void;
+  onOpenCustomDraft: () => void;
 }
 
 function formatEventLabel(title: string): string {
@@ -54,6 +55,7 @@ export const SeriesDesk: React.FC<Props> = ({
   onSelectPreset,
   onResumeDraft,
   onScoutOpponent,
+  onOpenCustomDraft,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -121,6 +123,15 @@ export const SeriesDesk: React.FC<Props> = ({
               </button>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={onOpenCustomDraft}
+            className="px-4 py-2 rounded-xl bg-[#131A26] hover:bg-[#1A2436] border border-[#243044] hover:border-[#00AEEF]/60 text-slate-100 font-semibold text-sm inline-flex items-center gap-1.5 transition cursor-pointer"
+          >
+            <SlidersHorizontal className="w-4 h-4 text-[#00AEEF]" />
+            Custom draft
+          </button>
 
           <button
             type="button"

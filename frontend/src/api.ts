@@ -1,5 +1,14 @@
 import demoSnapshotRaw from './data/demoSnapshot.json';
-import type { AuditSummary, DraftAnalysis, PresetDetail, PresetMeta, ScoutingData, TeamSummary } from './types';
+import type {
+  AuditSummary,
+  CustomDraftRequest,
+  CustomDraftResponse,
+  DraftAnalysis,
+  PresetDetail,
+  PresetMeta,
+  ScoutingData,
+  TeamSummary,
+} from './types';
 
 interface DemoSnapshot {
   mode: string;
@@ -116,6 +125,39 @@ export async function analyzeDraftLive(payload: {
       // Ignore non-JSON error responses
     }
     throw new Error(detail || 'Live simulation requires local GRID cache mode.');
+  }
+  return res.json();
+}
+
+export async function runCustomDraft(payload: CustomDraftRequest): Promise<CustomDraftResponse> {
+  if ((await checkBackendHealth()) !== 'live') {
+    throw new Error(
+      'Custom live calculation requires the local FastAPI backend (python backend/build_cache.py).',
+    );
+  }
+  const res = await fetch('/api/draft/custom', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    let detail = '';
+    try {
+      const errBody = await res.json();
+      if (typeof errBody?.detail === 'string') {
+        detail = errBody.detail;
+      } else if (Array.isArray(errBody?.detail)) {
+        detail = errBody.detail
+          .map((item: { msg?: string; loc?: unknown[] }) => {
+            const field = Array.isArray(item?.loc) ? item.loc[item.loc.length - 1] : '';
+            return field ? `${String(field)}: ${item?.msg ?? 'Invalid value'}` : (item?.msg ?? 'Invalid input');
+          })
+          .join('; ');
+      }
+    } catch {
+      // Ignore non-JSON error responses
+    }
+    throw new Error(detail || `Custom draft calculation failed (HTTP ${res.status}).`);
   }
   return res.json();
 }

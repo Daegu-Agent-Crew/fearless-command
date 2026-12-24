@@ -378,6 +378,77 @@
           "est_game_wr": 36.34,
           "my_player": "Loki"
         },
+        "close_call_summary": {
+          "is_top_close_call": false,
+          "tied_top_champions": [
+            "Corki"
+          ],
+          "top_gap_pp": 1.05,
+          "top_margin_95_pp": 0.31,
+          "tier_groups": [
+            {
+              "rank_group": 1,
+              "champions": [
+                "Corki"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 2,
+              "champions": [
+                "Hwei",
+                "K'Sante",
+                "Jayce"
+              ],
+              "is_tied": true
+            },
+            {
+              "rank_group": 5,
+              "champions": [
+                "Galio",
+                "Miss Fortune"
+              ],
+              "is_tied": true
+            },
+            {
+              "rank_group": 7,
+              "champions": [
+                "Braum"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 8,
+              "champions": [
+                "Camille"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 9,
+              "champions": [
+                "Aurora",
+                "Ziggs"
+              ],
+              "is_tied": true
+            },
+            {
+              "rank_group": 11,
+              "champions": [
+                "Leona"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 12,
+              "champions": [
+                "Bard"
+              ],
+              "is_tied": false
+            }
+          ],
+          "explanation": "Corki is a clear #1 priority pick over Hwei (+1.05 pp lead, exceeding ±0.31 pp 95% CRN simulation margin)."
+        },
         "recommendations": [
           {
             "champion": "Corki",
@@ -389,12 +460,13 @@
             "urgency": "CONTESTED",
             "est_game_wr": 36.9,
             "est_bo5_ev": 66.12,
+            "priority_score": 66.591,
             "crn_ci95": [
               1.29,
               1.99
             ],
             "crn_paired_se": 0.18,
-            "runtime_ms": 1.89,
+            "runtime_ms": 1.7,
             "my_player": "Zven",
             "my_games": 4,
             "my_bayesian_wr": 60.2,
@@ -402,7 +474,13 @@
             "opp_games": 5,
             "opp_comfort_left_after": 2,
             "flex_entropy": 1.25,
-            "sup_bot_risk_signal": true
+            "sup_bot_risk_signal": true,
+            "rank_group": 1,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "TOP PICK",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.31
           },
           {
             "champion": "Hwei",
@@ -414,12 +492,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 36.34,
             "est_bo5_ev": 65.38,
+            "priority_score": 65.539,
             "crn_ci95": [
               2.23,
               3.13
             ],
             "crn_paired_se": 0.228,
-            "runtime_ms": 1.62,
+            "runtime_ms": 2.24,
             "my_player": "Loki",
             "my_games": 2,
             "my_bayesian_wr": 69.4,
@@ -427,7 +506,13 @@
             "opp_games": 2,
             "opp_comfort_left_after": 2,
             "flex_entropy": 0.72,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 2,
+            "is_tied": true,
+            "tier_size": 3,
+            "rank_label": "SIMILAR · TIED #2",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.28
           },
           {
             "champion": "K'Sante",
@@ -439,12 +524,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 35.62,
             "est_bo5_ev": 65.38,
+            "priority_score": 65.536,
             "crn_ci95": [
               0.64,
               1.16
             ],
             "crn_paired_se": 0.134,
-            "runtime_ms": 2.12,
+            "runtime_ms": 1.91,
             "my_player": "Thanatos",
             "my_games": 1,
             "my_bayesian_wr": 59.8,
@@ -452,7 +538,13 @@
             "opp_games": 3,
             "opp_comfort_left_after": 6,
             "flex_entropy": 0.69,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 2,
+            "is_tied": true,
+            "tier_size": 3,
+            "rank_label": "SIMILAR · TIED #2",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.28
           },
           {
             "champion": "Jayce",
@@ -464,12 +556,13 @@
             "urgency": "CONTESTED",
             "est_game_wr": 35.02,
             "est_bo5_ev": 64.8,
+            "priority_score": 65.355,
             "crn_ci95": [
               1.18,
               1.86
             ],
             "crn_paired_se": 0.173,
-            "runtime_ms": 1.65,
+            "runtime_ms": 1.79,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 48.6,
@@ -477,7 +570,13 @@
             "opp_games": 0,
             "opp_comfort_left_after": 7,
             "flex_entropy": 0.92,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 2,
+            "is_tied": true,
+            "tier_size": 3,
+            "rank_label": "SIMILAR · TIED #2",
+            "gap_vs_tier_anchor_pp": 0.18,
+            "sim_margin_95_pp": 0.33
           },
           {
             "champion": "Galio",
@@ -489,12 +588,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 35.0,
             "est_bo5_ev": 64.86,
+            "priority_score": 65.022,
             "crn_ci95": [
               1.18,
               1.86
             ],
             "crn_paired_se": 0.173,
-            "runtime_ms": 1.81,
+            "runtime_ms": 1.62,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 66.1,
@@ -502,7 +602,13 @@
             "opp_games": 2,
             "opp_comfort_left_after": 6,
             "flex_entropy": 1.52,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 5,
+            "is_tied": true,
+            "tier_size": 2,
+            "rank_label": "SIMILAR · TIED #5",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.24
           },
           {
             "champion": "Miss Fortune",
@@ -514,12 +620,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 35.54,
             "est_bo5_ev": 64.9,
+            "priority_score": 64.957,
             "crn_ci95": [
               0.07,
               0.49
             ],
             "crn_paired_se": 0.109,
-            "runtime_ms": 1.61,
+            "runtime_ms": 1.69,
             "my_player": "Zven",
             "my_games": 2,
             "my_bayesian_wr": 69.6,
@@ -527,7 +634,13 @@
             "opp_games": 1,
             "opp_comfort_left_after": 3,
             "flex_entropy": 0.1,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 5,
+            "is_tied": true,
+            "tier_size": 2,
+            "rank_label": "SIMILAR · TIED #5",
+            "gap_vs_tier_anchor_pp": 0.07,
+            "sim_margin_95_pp": 0.24
           },
           {
             "champion": "Braum",
@@ -539,12 +652,13 @@
             "urgency": "CONTESTED",
             "est_game_wr": 34.92,
             "est_bo5_ev": 64.48,
+            "priority_score": 64.786,
             "crn_ci95": [
               0.49,
               0.95
             ],
             "crn_paired_se": 0.12,
-            "runtime_ms": 1.61,
+            "runtime_ms": 1.59,
             "my_player": "Vulcan",
             "my_games": 3,
             "my_bayesian_wr": 75.7,
@@ -552,7 +666,13 @@
             "opp_games": 3,
             "opp_comfort_left_after": 4,
             "flex_entropy": -0.0,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 7,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#7",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.08
           },
           {
             "champion": "Camille",
@@ -564,12 +684,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 34.92,
             "est_bo5_ev": 64.48,
+            "priority_score": 64.618,
             "crn_ci95": [
               0.92,
               1.52
             ],
             "crn_paired_se": 0.155,
-            "runtime_ms": 2.01,
+            "runtime_ms": 2.66,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 78.8,
@@ -577,7 +698,13 @@
             "opp_games": 0,
             "opp_comfort_left_after": 7,
             "flex_entropy": 0.97,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 8,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#8",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.03
           },
           {
             "champion": "Aurora",
@@ -589,12 +716,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 34.92,
             "est_bo5_ev": 64.48,
+            "priority_score": 64.48,
             "crn_ci95": [
               -0.67,
               -0.29
             ],
             "crn_paired_se": 0.098,
-            "runtime_ms": 1.66,
+            "runtime_ms": 1.89,
             "my_player": "Loki",
             "my_games": 4,
             "my_bayesian_wr": 77.1,
@@ -602,7 +730,13 @@
             "opp_games": 0,
             "opp_comfort_left_after": 3,
             "flex_entropy": 1.09,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 9,
+            "is_tied": true,
+            "tier_size": 2,
+            "rank_label": "SIMILAR · TIED #9",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.0
           },
           {
             "champion": "Ziggs",
@@ -614,6 +748,7 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 34.92,
             "est_bo5_ev": 64.48,
+            "priority_score": 64.48,
             "crn_ci95": [
               -0.06,
               0.02
@@ -627,7 +762,13 @@
             "opp_games": 1,
             "opp_comfort_left_after": 3,
             "flex_entropy": 1.0,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 9,
+            "is_tied": true,
+            "tier_size": 2,
+            "rank_label": "SIMILAR · TIED #9",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.0
           },
           {
             "champion": "Leona",
@@ -639,12 +780,13 @@
             "urgency": "CONTESTED",
             "est_game_wr": 34.76,
             "est_bo5_ev": 64.4,
+            "priority_score": 64.4,
             "crn_ci95": [
               -0.16,
               -0.0
             ],
             "crn_paired_se": 0.04,
-            "runtime_ms": 1.8,
+            "runtime_ms": 1.91,
             "my_player": "Vulcan",
             "my_games": 3,
             "my_bayesian_wr": 38.1,
@@ -652,7 +794,13 @@
             "opp_games": 3,
             "opp_comfort_left_after": 4,
             "flex_entropy": -0.0,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 11,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#11",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.22
           },
           {
             "champion": "Bard",
@@ -664,12 +812,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 33.8,
             "est_bo5_ev": 63.76,
+            "priority_score": 63.76,
             "crn_ci95": [
               -0.22,
               -0.02
             ],
             "crn_paired_se": 0.049,
-            "runtime_ms": 1.71,
+            "runtime_ms": 1.62,
             "my_player": "Vulcan",
             "my_games": 3,
             "my_bayesian_wr": 70.3,
@@ -677,7 +826,13 @@
             "opp_games": 2,
             "opp_comfort_left_after": 4,
             "flex_entropy": -0.0,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 12,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#12",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.0
           }
         ],
         "response_branches": [
@@ -705,7 +860,7 @@
             ],
             "crn_paired_se": 0.135,
             "vrf": 50.5,
-            "runtime_ms": 1.9,
+            "runtime_ms": 1.87,
             "next_my_option": {
               "champion": "Hwei",
               "role": "MID",
@@ -738,7 +893,7 @@
             ],
             "crn_paired_se": 0.135,
             "vrf": 50.5,
-            "runtime_ms": 1.78,
+            "runtime_ms": 1.97,
             "next_my_option": {
               "champion": "Hwei",
               "role": "MID",
@@ -771,7 +926,7 @@
             ],
             "crn_paired_se": 0.131,
             "vrf": 54.0,
-            "runtime_ms": 1.73,
+            "runtime_ms": 2.17,
             "next_my_option": {
               "champion": "Hwei",
               "role": "MID",
@@ -781,7 +936,7 @@
             }
           }
         ],
-        "branches_runtime_ms": 5.7,
+        "branches_runtime_ms": 6.32,
         "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
       },
       "scouting": {
@@ -1903,6 +2058,84 @@
           "est_game_wr": 30.8,
           "my_player": "Zven"
         },
+        "close_call_summary": {
+          "is_top_close_call": true,
+          "tied_top_champions": [
+            "Hwei",
+            "Jhin"
+          ],
+          "top_gap_pp": 0.22,
+          "top_margin_95_pp": 0.28,
+          "tier_groups": [
+            {
+              "rank_group": 1,
+              "champions": [
+                "Hwei",
+                "Jhin"
+              ],
+              "is_tied": true
+            },
+            {
+              "rank_group": 3,
+              "champions": [
+                "Orianna",
+                "Ahri"
+              ],
+              "is_tied": true
+            },
+            {
+              "rank_group": 5,
+              "champions": [
+                "Xayah"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 6,
+              "champions": [
+                "Miss Fortune",
+                "Sejuani"
+              ],
+              "is_tied": true
+            },
+            {
+              "rank_group": 8,
+              "champions": [
+                "Ziggs"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 9,
+              "champions": [
+                "Aurora"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 10,
+              "champions": [
+                "Zyra"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 11,
+              "champions": [
+                "Lee Sin"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 12,
+              "champions": [
+                "Lillia"
+              ],
+              "is_tied": false
+            }
+          ],
+          "explanation": "Close call at #1: Hwei, Jhin are statistically tied within 95% CRN simulation error (top gap 0.22 pp vs ±0.28 pp margin) — decide by team comp fit."
+        },
         "recommendations": [
           {
             "champion": "Hwei",
@@ -1914,12 +2147,13 @@
             "urgency": "CONTESTED",
             "est_game_wr": 32.8,
             "est_bo5_ev": 32.8,
+            "priority_score": 33.313,
             "crn_ci95": [
               1.61,
               2.39
             ],
             "crn_paired_se": 0.198,
-            "runtime_ms": 1.1,
+            "runtime_ms": 1.14,
             "my_player": "Loki",
             "my_games": 2,
             "my_bayesian_wr": 69.4,
@@ -1927,7 +2161,13 @@
             "opp_games": 2,
             "opp_comfort_left_after": 1,
             "flex_entropy": 0.72,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 1,
+            "is_tied": true,
+            "tier_size": 2,
+            "rank_label": "SIMILAR · TIED #1",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.28
           },
           {
             "champion": "Jhin",
@@ -1939,12 +2179,13 @@
             "urgency": "LOCK NOW",
             "est_game_wr": 32.24,
             "est_bo5_ev": 32.24,
+            "priority_score": 33.095,
             "crn_ci95": [
               1.11,
               1.77
             ],
             "crn_paired_se": 0.168,
-            "runtime_ms": 1.05,
+            "runtime_ms": 1.02,
             "my_player": "Zven",
             "my_games": 2,
             "my_bayesian_wr": 68.7,
@@ -1952,7 +2193,13 @@
             "opp_games": 4,
             "opp_comfort_left_after": 1,
             "flex_entropy": 0.38,
-            "sup_bot_risk_signal": true
+            "sup_bot_risk_signal": true,
+            "rank_group": 1,
+            "is_tied": true,
+            "tier_size": 2,
+            "rank_label": "SIMILAR · TIED #1",
+            "gap_vs_tier_anchor_pp": 0.22,
+            "sim_margin_95_pp": 0.28
           },
           {
             "champion": "Orianna",
@@ -1964,12 +2211,13 @@
             "urgency": "CONTESTED",
             "est_game_wr": 32.62,
             "est_bo5_ev": 32.62,
+            "priority_score": 32.899,
             "crn_ci95": [
               0.79,
               1.37
             ],
             "crn_paired_se": 0.146,
-            "runtime_ms": 1.1,
+            "runtime_ms": 1.75,
             "my_player": "Loki",
             "my_games": 0,
             "my_bayesian_wr": 39.7,
@@ -1977,7 +2225,13 @@
             "opp_games": 2,
             "opp_comfort_left_after": 1,
             "flex_entropy": 0.74,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 3,
+            "is_tied": true,
+            "tier_size": 2,
+            "rank_label": "SIMILAR · TIED #3",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.38
           },
           {
             "champion": "Ahri",
@@ -1989,12 +2243,13 @@
             "urgency": "LOCK NOW",
             "est_game_wr": 31.76,
             "est_bo5_ev": 31.76,
+            "priority_score": 32.534,
             "crn_ci95": [
               0.67,
               1.21
             ],
             "crn_paired_se": 0.136,
-            "runtime_ms": 1.12,
+            "runtime_ms": 1.11,
             "my_player": "Loki",
             "my_games": 2,
             "my_bayesian_wr": 28.6,
@@ -2002,7 +2257,13 @@
             "opp_games": 0,
             "opp_comfort_left_after": 2,
             "flex_entropy": 0.95,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 3,
+            "is_tied": true,
+            "tier_size": 2,
+            "rank_label": "SIMILAR · TIED #3",
+            "gap_vs_tier_anchor_pp": 0.37,
+            "sim_margin_95_pp": 0.38
           },
           {
             "champion": "Xayah",
@@ -2014,12 +2275,13 @@
             "urgency": "CONTESTED",
             "est_game_wr": 31.54,
             "est_bo5_ev": 31.54,
+            "priority_score": 32.152,
             "crn_ci95": [
               1.25,
               1.95
             ],
             "crn_paired_se": 0.177,
-            "runtime_ms": 1.57,
+            "runtime_ms": 1.09,
             "my_player": "Zven",
             "my_games": 1,
             "my_bayesian_wr": 67.1,
@@ -2027,7 +2289,13 @@
             "opp_games": 1,
             "opp_comfort_left_after": 2,
             "flex_entropy": 0.48,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 5,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#5",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.27
           },
           {
             "champion": "Miss Fortune",
@@ -2039,12 +2307,13 @@
             "urgency": "CONTESTED",
             "est_game_wr": 31.1,
             "est_bo5_ev": 31.1,
+            "priority_score": 31.871,
             "crn_ci95": [
               1.47,
               2.21
             ],
             "crn_paired_se": 0.19,
-            "runtime_ms": 1.21,
+            "runtime_ms": 1.07,
             "my_player": "Zven",
             "my_games": 2,
             "my_bayesian_wr": 70.0,
@@ -2052,7 +2321,13 @@
             "opp_games": 1,
             "opp_comfort_left_after": 2,
             "flex_entropy": 0.1,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 6,
+            "is_tied": true,
+            "tier_size": 2,
+            "rank_label": "SIMILAR · TIED #6",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.26
           },
           {
             "champion": "Sejuani",
@@ -2064,12 +2339,13 @@
             "urgency": "LOCK NOW",
             "est_game_wr": 30.8,
             "est_bo5_ev": 30.8,
+            "priority_score": 31.757,
             "crn_ci95": [
               0.83,
               1.41
             ],
             "crn_paired_se": 0.149,
-            "runtime_ms": 1.54,
+            "runtime_ms": 1.28,
             "my_player": "Blaber",
             "my_games": 7,
             "my_bayesian_wr": 54.1,
@@ -2077,7 +2353,13 @@
             "opp_games": 6,
             "opp_comfort_left_after": 3,
             "flex_entropy": -0.0,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 6,
+            "is_tied": true,
+            "tier_size": 2,
+            "rank_label": "SIMILAR · TIED #6",
+            "gap_vs_tier_anchor_pp": 0.11,
+            "sim_margin_95_pp": 0.26
           },
           {
             "champion": "Ziggs",
@@ -2089,12 +2371,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 30.8,
             "est_bo5_ev": 30.8,
+            "priority_score": 31.007,
             "crn_ci95": [
               1.06,
               1.7
             ],
             "crn_paired_se": 0.165,
-            "runtime_ms": 1.09,
+            "runtime_ms": 1.35,
             "my_player": "Zven",
             "my_games": 3,
             "my_bayesian_wr": 58.3,
@@ -2102,7 +2385,13 @@
             "opp_games": 0,
             "opp_comfort_left_after": 2,
             "flex_entropy": 1.02,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 8,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#8",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.05
           },
           {
             "champion": "Aurora",
@@ -2114,12 +2403,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 30.8,
             "est_bo5_ev": 30.8,
+            "priority_score": 30.8,
             "crn_ci95": [
               -0.06,
               0.02
             ],
             "crn_paired_se": 0.02,
-            "runtime_ms": 1.38,
+            "runtime_ms": 1.37,
             "my_player": "Loki",
             "my_games": 4,
             "my_bayesian_wr": 76.6,
@@ -2127,7 +2417,13 @@
             "opp_games": 0,
             "opp_comfort_left_after": 2,
             "flex_entropy": 1.1,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 9,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#9",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.23
           },
           {
             "champion": "Zyra",
@@ -2139,12 +2435,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 30.1,
             "est_bo5_ev": 30.1,
+            "priority_score": 30.1,
             "crn_ci95": [
               -0.22,
               -0.02
             ],
             "crn_paired_se": 0.049,
-            "runtime_ms": 1.25,
+            "runtime_ms": 1.13,
             "my_player": "Blaber",
             "my_games": 1,
             "my_bayesian_wr": 60.7,
@@ -2152,7 +2449,13 @@
             "opp_games": 2,
             "opp_comfort_left_after": 3,
             "flex_entropy": 0.14,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 10,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#10",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.11
           },
           {
             "champion": "Lee Sin",
@@ -2164,12 +2467,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 29.94,
             "est_bo5_ev": 29.94,
+            "priority_score": 29.94,
             "crn_ci95": [
               -0.4,
               -0.12
             ],
             "crn_paired_se": 0.072,
-            "runtime_ms": 1.07,
+            "runtime_ms": 1.05,
             "my_player": "Blaber",
             "my_games": 1,
             "my_bayesian_wr": 32.5,
@@ -2177,7 +2481,13 @@
             "opp_games": 0,
             "opp_comfort_left_after": 4,
             "flex_entropy": 0.47,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 11,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#11",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.14
           },
           {
             "champion": "Lillia",
@@ -2189,12 +2499,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 29.68,
             "est_bo5_ev": 29.68,
+            "priority_score": 29.683,
             "crn_ci95": [
               -0.02,
               0.06
             ],
             "crn_paired_se": 0.02,
-            "runtime_ms": 1.08,
+            "runtime_ms": 1.46,
             "my_player": "Blaber",
             "my_games": 2,
             "my_bayesian_wr": 72.2,
@@ -2202,7 +2513,13 @@
             "opp_games": 2,
             "opp_comfort_left_after": 3,
             "flex_entropy": -0.0,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 12,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#12",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.0
           }
         ],
         "response_branches": [
@@ -2230,7 +2547,7 @@
             ],
             "crn_paired_se": 0.094,
             "vrf": 97.8,
-            "runtime_ms": 1.03,
+            "runtime_ms": 1.09,
             "next_my_option": {
               "champion": "Ziggs",
               "role": "BOT",
@@ -2263,7 +2580,7 @@
             ],
             "crn_paired_se": 0.098,
             "vrf": 90.4,
-            "runtime_ms": 0.98,
+            "runtime_ms": 1.02,
             "next_my_option": {
               "champion": "Ziggs",
               "role": "BOT",
@@ -2296,7 +2613,7 @@
             ],
             "crn_paired_se": 0.098,
             "vrf": 90.4,
-            "runtime_ms": 0.98,
+            "runtime_ms": 1.01,
             "next_my_option": {
               "champion": "Ziggs",
               "role": "BOT",
@@ -2306,7 +2623,7 @@
             }
           }
         ],
-        "branches_runtime_ms": 3.22,
+        "branches_runtime_ms": 3.32,
         "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
       },
       "scouting": {
@@ -3354,6 +3671,89 @@
           "est_game_wr": 69.58,
           "my_player": "Zven"
         },
+        "close_call_summary": {
+          "is_top_close_call": false,
+          "tied_top_champions": [
+            "Jayce"
+          ],
+          "top_gap_pp": 0.34,
+          "top_margin_95_pp": 0.33,
+          "tier_groups": [
+            {
+              "rank_group": 1,
+              "champions": [
+                "Jayce"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 2,
+              "champions": [
+                "Jhin",
+                "Yone"
+              ],
+              "is_tied": true
+            },
+            {
+              "rank_group": 4,
+              "champions": [
+                "Camille"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 5,
+              "champions": [
+                "Ziggs"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 6,
+              "champions": [
+                "Leona"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 7,
+              "champions": [
+                "Senna",
+                "Gwen"
+              ],
+              "is_tied": true
+            },
+            {
+              "rank_group": 9,
+              "champions": [
+                "Ahri"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 10,
+              "champions": [
+                "Karma"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 11,
+              "champions": [
+                "Milio"
+              ],
+              "is_tied": false
+            },
+            {
+              "rank_group": 12,
+              "champions": [
+                "Hwei"
+              ],
+              "is_tied": false
+            }
+          ],
+          "explanation": "Jayce is a clear #1 priority pick over Jhin (+0.34 pp lead, exceeding ±0.33 pp 95% CRN simulation margin)."
+        },
         "recommendations": [
           {
             "champion": "Jayce",
@@ -3365,12 +3765,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 70.84,
             "est_bo5_ev": 70.84,
+            "priority_score": 71.17,
             "crn_ci95": [
               1.13,
               1.79
             ],
             "crn_paired_se": 0.17,
-            "runtime_ms": 1.13,
+            "runtime_ms": 1.42,
             "my_player": "Thanatos",
             "my_games": 3,
             "my_bayesian_wr": 40.1,
@@ -3378,7 +3779,13 @@
             "opp_games": 0,
             "opp_comfort_left_after": 0,
             "flex_entropy": 0.91,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 1,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "TOP PICK",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.33
           },
           {
             "champion": "Jhin",
@@ -3390,12 +3797,13 @@
             "urgency": "LOCK NOW",
             "est_game_wr": 70.1,
             "est_bo5_ev": 70.1,
+            "priority_score": 70.835,
             "crn_ci95": [
               0.88,
               1.48
             ],
             "crn_paired_se": 0.153,
-            "runtime_ms": 1.1,
+            "runtime_ms": 1.05,
             "my_player": "Zven",
             "my_games": 4,
             "my_bayesian_wr": 62.6,
@@ -3403,7 +3811,13 @@
             "opp_games": 5,
             "opp_comfort_left_after": 6,
             "flex_entropy": 0.36,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 2,
+            "is_tied": true,
+            "tier_size": 2,
+            "rank_label": "SIMILAR · TIED #2",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.44
           },
           {
             "champion": "Yone",
@@ -3415,12 +3829,13 @@
             "urgency": "LOCK NOW",
             "est_game_wr": 69.38,
             "est_bo5_ev": 69.38,
+            "priority_score": 70.547,
             "crn_ci95": [
               1.16,
               1.84
             ],
             "crn_paired_se": 0.172,
-            "runtime_ms": 1.15,
+            "runtime_ms": 1.2,
             "my_player": "Loki",
             "my_games": 7,
             "my_bayesian_wr": 67.3,
@@ -3428,7 +3843,13 @@
             "opp_games": 4,
             "opp_comfort_left_after": 2,
             "flex_entropy": 0.82,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 2,
+            "is_tied": true,
+            "tier_size": 2,
+            "rank_label": "SIMILAR · TIED #2",
+            "gap_vs_tier_anchor_pp": 0.29,
+            "sim_margin_95_pp": 0.44
           },
           {
             "champion": "Camille",
@@ -3440,12 +3861,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 70.28,
             "est_bo5_ev": 70.28,
+            "priority_score": 70.517,
             "crn_ci95": [
               1.59,
               2.37
             ],
             "crn_paired_se": 0.197,
-            "runtime_ms": 1.49,
+            "runtime_ms": 1.19,
             "my_player": "Thanatos",
             "my_games": 2,
             "my_bayesian_wr": 76.4,
@@ -3453,7 +3875,13 @@
             "opp_games": 0,
             "opp_comfort_left_after": 0,
             "flex_entropy": 0.96,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 4,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#4",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.27
           },
           {
             "champion": "Ziggs",
@@ -3465,12 +3893,13 @@
             "urgency": "CONTESTED",
             "est_game_wr": 69.58,
             "est_bo5_ev": 69.58,
+            "priority_score": 70.018,
             "crn_ci95": [
               1.13,
               1.79
             ],
             "crn_paired_se": 0.17,
-            "runtime_ms": 1.08,
+            "runtime_ms": 1.1,
             "my_player": "Zven",
             "my_games": 5,
             "my_bayesian_wr": 58.6,
@@ -3478,7 +3907,13 @@
             "opp_games": 2,
             "opp_comfort_left_after": 6,
             "flex_entropy": 1.22,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 5,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#5",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.17
           },
           {
             "champion": "Leona",
@@ -3490,12 +3925,13 @@
             "urgency": "CONTESTED",
             "est_game_wr": 69.38,
             "est_bo5_ev": 69.38,
+            "priority_score": 69.824,
             "crn_ci95": [
               0.74,
               1.3
             ],
             "crn_paired_se": 0.142,
-            "runtime_ms": 1.08,
+            "runtime_ms": 1.35,
             "my_player": "Vulcan",
             "my_games": 4,
             "my_bayesian_wr": 47.5,
@@ -3503,7 +3939,13 @@
             "opp_games": 5,
             "opp_comfort_left_after": 0,
             "flex_entropy": -0.0,
-            "sup_bot_risk_signal": true
+            "sup_bot_risk_signal": true,
+            "rank_group": 6,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#6",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.09
           },
           {
             "champion": "Senna",
@@ -3515,6 +3957,7 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 69.38,
             "est_bo5_ev": 69.38,
+            "priority_score": 69.512,
             "crn_ci95": [
               0.69,
               1.23
@@ -3528,7 +3971,13 @@
             "opp_games": 1,
             "opp_comfort_left_after": 7,
             "flex_entropy": 0.46,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 7,
+            "is_tied": true,
+            "tier_size": 2,
+            "rank_label": "SIMILAR · TIED #7",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.07
           },
           {
             "champion": "Gwen",
@@ -3540,12 +3989,13 @@
             "urgency": "LOCK NOW",
             "est_game_wr": 69.38,
             "est_bo5_ev": 69.38,
+            "priority_score": 69.494,
             "crn_ci95": [
               0.05,
               0.27
             ],
             "crn_paired_se": 0.057,
-            "runtime_ms": 1.4,
+            "runtime_ms": 1.37,
             "my_player": "Thanatos",
             "my_games": 5,
             "my_bayesian_wr": 56.8,
@@ -3553,7 +4003,13 @@
             "opp_games": 0,
             "opp_comfort_left_after": 0,
             "flex_entropy": 0.66,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 7,
+            "is_tied": true,
+            "tier_size": 2,
+            "rank_label": "SIMILAR · TIED #7",
+            "gap_vs_tier_anchor_pp": 0.02,
+            "sim_margin_95_pp": 0.07
           },
           {
             "champion": "Ahri",
@@ -3565,12 +4021,13 @@
             "urgency": "CONTESTED",
             "est_game_wr": 68.7,
             "est_bo5_ev": 68.7,
+            "priority_score": 68.7,
             "crn_ci95": [
               -0.91,
               -0.45
             ],
             "crn_paired_se": 0.116,
-            "runtime_ms": 1.19,
+            "runtime_ms": 1.13,
             "my_player": "Loki",
             "my_games": 2,
             "my_bayesian_wr": 26.5,
@@ -3578,7 +4035,13 @@
             "opp_games": 3,
             "opp_comfort_left_after": 2,
             "flex_entropy": 0.98,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 9,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#9",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.16
           },
           {
             "champion": "Karma",
@@ -3590,12 +4053,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 68.36,
             "est_bo5_ev": 68.36,
+            "priority_score": 68.42,
             "crn_ci95": [
               0.15,
               0.45
             ],
             "crn_paired_se": 0.077,
-            "runtime_ms": 1.1,
+            "runtime_ms": 1.18,
             "my_player": "Vulcan",
             "my_games": 2,
             "my_bayesian_wr": 68.5,
@@ -3603,7 +4067,13 @@
             "opp_games": 1,
             "opp_comfort_left_after": 1,
             "flex_entropy": 0.24,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 10,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#10",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.2
           },
           {
             "champion": "Milio",
@@ -3615,12 +4085,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 67.98,
             "est_bo5_ev": 67.98,
+            "priority_score": 67.98,
             "crn_ci95": [
               -0.24,
               -0.04
             ],
             "crn_paired_se": 0.053,
-            "runtime_ms": 1.12,
+            "runtime_ms": 1.09,
             "my_player": "Vulcan",
             "my_games": 2,
             "my_bayesian_wr": 22.5,
@@ -3628,7 +4099,13 @@
             "opp_games": 0,
             "opp_comfort_left_after": 1,
             "flex_entropy": -0.0,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 11,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#11",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.09
           },
           {
             "champion": "Hwei",
@@ -3640,12 +4117,13 @@
             "urgency": "DELAYABLE",
             "est_game_wr": 67.88,
             "est_bo5_ev": 67.88,
+            "priority_score": 67.88,
             "crn_ci95": [
               -0.45,
               -0.15
             ],
             "crn_paired_se": 0.077,
-            "runtime_ms": 1.21,
+            "runtime_ms": 1.15,
             "my_player": "Loki",
             "my_games": 4,
             "my_bayesian_wr": 48.4,
@@ -3653,7 +4131,13 @@
             "opp_games": 0,
             "opp_comfort_left_after": 3,
             "flex_entropy": 0.68,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "rank_group": 12,
+            "is_tied": false,
+            "tier_size": 1,
+            "rank_label": "#12",
+            "gap_vs_tier_anchor_pp": 0.0,
+            "sim_margin_95_pp": 0.0
           }
         ],
         "response_branches": [
@@ -3714,7 +4198,7 @@
             ],
             "crn_paired_se": 0.116,
             "vrf": 65.2,
-            "runtime_ms": 1.06,
+            "runtime_ms": 1.37,
             "next_my_option": {
               "champion": "Ziggs",
               "role": "BOT",
@@ -3747,7 +4231,7 @@
             ],
             "crn_paired_se": 0.181,
             "vrf": 27.2,
-            "runtime_ms": 1.03,
+            "runtime_ms": 1.09,
             "next_my_option": {
               "champion": "Ziggs",
               "role": "BOT",
@@ -3757,7 +4241,7 @@
             }
           }
         ],
-        "branches_runtime_ms": 3.43,
+        "branches_runtime_ms": 3.81,
         "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
       },
       "scouting": {

@@ -47,6 +47,28 @@ export interface Recommendation {
   opp_comfort_left_after: number;
   flex_entropy: number;
   sup_bot_risk_signal: boolean;
+  priority_score?: number;
+  rank_group?: number;
+  is_tied?: boolean;
+  tier_size?: number;
+  rank_label?: string;
+  gap_vs_tier_anchor_pp?: number;
+  sim_margin_95_pp?: number;
+}
+
+export interface CloseCallTierGroup {
+  rank_group: number;
+  champions: string[];
+  is_tied: boolean;
+}
+
+export interface CloseCallSummary {
+  is_top_close_call: boolean;
+  tied_top_champions: string[];
+  top_gap_pp: number;
+  top_margin_95_pp: number;
+  tier_groups: CloseCallTierGroup[];
+  explanation: string;
 }
 
 export interface NextMyOption {
@@ -107,7 +129,54 @@ export interface DraftAnalysis {
   focus_candidate?: string | null;
   compare_candidate?: string | null;
   branches_runtime_ms?: number;
+  close_call_summary?: CloseCallSummary | null;
   disclaimer: string;
+}
+
+export interface CustomDraftRequest {
+  my_team_id: string;
+  opp_team_id: string;
+  seq: number;
+  game_number: number;
+  my_wins: number;
+  opp_wins: number;
+  my_is_blue: boolean;
+  blue_has_first_pick: boolean;
+  locked_prior: string[];
+  bans_my: string[];
+  bans_opp: string[];
+  my_picks_map: Record<string, string>;
+  opp_picks_map: Record<string, string>;
+  forced_opp_response?: string[] | null;
+  focus_candidate?: string | null;
+  n_rollouts?: number;
+}
+
+export interface CustomDraftTeamInfo {
+  id: string;
+  name: string;
+  abbr?: string;
+  side?: string;
+  roster_names?: Record<string, string>;
+  elo?: number;
+}
+
+export interface CustomDraftResponse {
+  mode: string;
+  my_team: CustomDraftTeamInfo;
+  opp_team: CustomDraftTeamInfo;
+  game_number: number;
+  my_wins: number;
+  opp_wins: number;
+  seq: number;
+  blue_has_first_pick: boolean;
+  locked_prior: string[];
+  bans_my: string[];
+  bans_opp: string[];
+  my_picks_map: Record<string, string>;
+  opp_picks_map: Record<string, string>;
+  analysis: DraftAnalysis;
+  scouting: ScoutingData;
 }
 
 export interface FamiliarPick {
