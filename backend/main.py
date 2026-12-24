@@ -7,6 +7,7 @@ Serves:
   - /api/presets                  (3 Verified Cloud9 Kia Bo5 Time-Machine Presets)
   - /api/preset/{preset_id}       (Exact pre-series strictly causal draft state + Delay Risk + CRN Branching!)
   - /api/draft/analyze            (Live interactive turn analysis: Survival + Delay Risk + CRN Branching + Coach Override!)
+  - /api/draft/custom             (User-entered draft: validation + the same turn analysis)
   - /api/audit                    (Verified Stage 0 / Exp 1 / Exp 2 / Exp 3 Scientific Audit Lab tables)
 """
 
@@ -23,8 +24,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from custom_draft import CustomDraftRequest, build_custom_payload
+from draft_format import build_pick_slot_labels, team_abbr
 from engine import (
-    DRAFT_TEMPLATE_20,
     ROLES,
     TIME_MACHINE_PRESETS,
     FearlessCommandEngine,
@@ -216,41 +218,6 @@ class DraftAnalyzeRequest(BaseModel):
     n_rollouts: int = Field(default=4000, ge=500, le=10000)
 
 
-def _team_abbr(name: str) -> str:
-    low = name.lower()
-    if "cloud9" in low:
-        return "C9"
-    if "flyquest" in low:
-        return "FLY"
-    if "100 thieves" in low:
-        return "100T"
-    if "team liquid" in low:
-        return "TL"
-    if "shopify" in low:
-        return "SR"
-    if "dignitas" in low:
-        return "DIG"
-    words = [w for w in name.replace("-", " ").split() if w]
-    if len(words) >= 2:
-        return "".join(w[0].upper() for w in words[:3])
-    return name[:3].upper()
-
-
-def _build_pick_slot_labels(blue_has_fp: bool) -> dict[int, str]:
-    """Map pick sequence number (7..20) -> exact side-aware pick slot label (B1, R1, R2, B2, ...)."""
-    p_side = "B" if blue_has_fp else "R"
-    s_side = "R" if blue_has_fp else "B"
-    counts = {"B": 0, "R": 0}
-    labels: dict[int, str] = {}
-    for seq_n, act_type, actor in DRAFT_TEMPLATE_20:
-        if act_type != "pick":
-            continue
-        side_char = p_side if actor == "P" else s_side
-        counts[side_char] += 1
-        labels[seq_n] = f"{side_char}{counts[side_char]}"
-    return labels
-
-
 def describe_model_lead(analysis: dict[str, Any]) -> str:
     """Name the leading pick, or all of them when the model cannot separate them."""
     champs = analysis["close_call"]["champions"]
@@ -302,7 +269,7 @@ def build_preset_payload(
                 "c9_picks": [p["champion"] for p in g_c9["players"]],
                 "opp_picks": [p["champion"] for p in g_opp["players"]],
                 "winner_name": winner_t["name"],
-                "winner_abbr": _team_abbr(winner_t["name"]),
+                "winner_abbr": team_abbr(winner_t["name"]),
                 "winner_side": winner_t.get("side"),
             })
             locked_prior.update(picks)
@@ -371,9 +338,9 @@ def build_preset_payload(
     )
 
     # Build 5-step zero-spoiler turn_timeline around dec_seq using ONLY draft_before_dec
-    slot_labels = _build_pick_slot_labels(blue_has_fp)
-    c9_abbr = _team_abbr(c9_t["name"])
-    opp_abbr = _team_abbr(opp_t["name"])
+    slot_labels = build_pick_slot_labels(blue_has_fp)
+    c9_abbr = team_abbr(c9_t["name"])
+    opp_abbr = team_abbr(opp_t["name"])
     draft_before_by_seq = {a["seq"]: a for a in draft_before_dec}
 
     def _abbr_for_tid(tid: str) -> str:
@@ -707,6 +674,17 @@ def analyze_draft(req: DraftAnalyzeRequest):
     )
 
 
+@app.post("/api/draft/custom")
+def analyze_custom_draft(req: CustomDraftRequest):
+    """Analyze a draft typed in by the user, using every match in the local cache."""
+    if resolve_local_cache_path() is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Custom drafts need the local GRID cache. Run: python backend/build_cache.py --data-dir /path/to/stl-hackathon-2026-grid-starter",
+        )
+    return build_custom_payload(get_full_engine(), req)
+
+
 @app.get("/api/audit")
 def audit():
     if resolve_local_cache_path() is None:
@@ -736,6 +714,7 @@ else:
                 "/api/preset/{preset_id}",
                 "/api/scouting",
                 "/api/draft/analyze",
+                "/api/draft/custom",
                 "/api/audit",
             ],
         }

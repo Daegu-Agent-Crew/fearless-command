@@ -1,5 +1,5 @@
 import demoSnapshotRaw from './data/demoSnapshot.json';
-import type { AuditSummary, DraftAnalysis, PresetDetail, PresetMeta, ScoutingData, TeamSummary } from './types';
+import type { AuditSummary, CustomDraftRequest, CustomDraftResponse, DraftAnalysis, PresetDetail, PresetMeta, ScoutingData, TeamSummary } from './types';
 
 interface DemoSnapshot {
   mode: string;
@@ -116,6 +116,20 @@ export async function analyzeDraftLive(payload: {
       // Ignore non-JSON error responses
     }
     throw new Error(detail || 'Live simulation requires local GRID cache mode.');
+  }
+  return res.json();
+}
+
+export async function analyzeCustomDraft(payload: CustomDraftRequest, signal: AbortSignal): Promise<CustomDraftResponse> {
+  const res = await fetch('/api/draft/custom', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal,
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(typeof body?.detail === 'string' ? body.detail : `Analysis failed (HTTP ${res.status}).`);
   }
   return res.json();
 }
