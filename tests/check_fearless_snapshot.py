@@ -118,6 +118,44 @@ def validate_preset_detail(pid: str, detail: dict, errors: list[str]) -> None:
     for r in recs:
         if round(r["p_survive"] + r["p_lost"], 1) != 100.0:
             errors.append(f"[{pid}] {r['champion']} p_survive + p_lost != 100.0")
+        expected_ps = round(r["est_bo5_ev"] + 3.0 * r["delay_risk_ev"], 3)
+        if r.get("priority_score") != expected_ps:
+            errors.append(f"[{pid}] {r['champion']} priority_score={r.get('priority_score')} != {expected_ps}")
+        if not isinstance(r.get("rank_group"), int) or r["rank_group"] < 1:
+            errors.append(f"[{pid}] {r['champion']} invalid rank_group={r.get('rank_group')}")
+        if not isinstance(r.get("is_tied"), bool) or not isinstance(r.get("tier_size"), int):
+            errors.append(f"[{pid}] {r['champion']} invalid is_tied/tier_size")
+        elif r["is_tied"] != (r["tier_size"] >= 2):
+            errors.append(f"[{pid}] {r['champion']} is_tied={r['is_tied']} != (tier_size={r['tier_size']} >= 2)")
+        else:
+            if r["rank_group"] == 1 and not r["is_tied"]:
+                exp_lbl = "TOP PICK"
+            elif r["is_tied"]:
+                exp_lbl = f"SIMILAR · TIED #{r['rank_group']}"
+            else:
+                exp_lbl = f"#{r['rank_group']}"
+            if r.get("rank_label") != exp_lbl:
+                errors.append(f"[{pid}] {r['champion']} rank_label={r.get('rank_label')!r} != {exp_lbl!r}")
+        if not isinstance(r.get("gap_vs_tier_anchor_pp"), (int, float)):
+            errors.append(f"[{pid}] {r['champion']} missing gap_vs_tier_anchor_pp")
+        if not isinstance(r.get("sim_margin_95_pp"), (int, float)):
+            errors.append(f"[{pid}] {r['champion']} missing sim_margin_95_pp")
+
+    ccs = analysis.get("close_call_summary")
+    if not isinstance(ccs, dict):
+        errors.append(f"[{pid}] Missing close_call_summary")
+    else:
+        for req_k in ("is_top_close_call", "tied_top_champions", "top_gap_pp", "top_margin_95_pp", "tier_groups", "explanation"):
+            if req_k not in ccs:
+                errors.append(f"[{pid}] Missing close_call_summary.{req_k}")
+        if "is_top_close_call" in ccs and "tied_top_champions" in ccs:
+            if ccs["is_top_close_call"] != (len(ccs["tied_top_champions"]) >= 2):
+                errors.append(f"[{pid}] close_call_summary.is_top_close_call inconsistent with tied_top_champions")
+            if ccs["is_top_close_call"] != recs[0].get("is_tied"):
+                errors.append(f"[{pid}] close_call_summary.is_top_close_call != recs[0].is_tied")
+        if "tier_groups" in ccs:
+            if sum(len(tg.get("champions", [])) for tg in ccs["tier_groups"]) != len(recs):
+                errors.append(f"[{pid}] close_call_summary.tier_groups does not partition recommendations")
 
     # Bug 01: next_my_option per ResponseBranch
     unavail = (
@@ -551,6 +589,14 @@ def main() -> int:
             got_503 = exc.status_code == 503 and "build_cache.py" in str(exc.detail)
         if not got_503:
             errors.append("[fallback] /api/draft/analyze did not raise 503 with build_cache.py guidance")
+        # /api/draft/custom must return 503 with clear instructions
+        got_custom_503 = False
+        try:
+            api_main.custom_draft(api_main.CustomDraftRequest(my_team_id="x", opp_team_id="y"))
+        except HTTPException as exc:
+            got_custom_503 = exc.status_code == 503 and "build_cache.py" in str(exc.detail)
+        if not got_custom_503:
+            errors.append("[fallback] /api/draft/custom did not raise 503 with build_cache.py guidance")
     finally:
         if prev_env is None:
             os.environ.pop("FC_LOCAL_CACHE", None)

@@ -10,6 +10,7 @@ import {
   Lock,
   Play,
   RotateCcw,
+  Scale,
   Sparkles,
 } from 'lucide-react';
 import { ChampPortrait, ChampSplashBg } from './ChampArt';
@@ -56,6 +57,24 @@ function formatEventMeta(title: string, date: string): string {
 
 function shortTeamName(name: string): string {
   return name.replace(/\s+(Kia|Esports|Alienware|Gaming)$/i, '').trim() || name;
+}
+
+function formatTiedHeadlineNames(champs: string[]): string {
+  if (champs.length === 0) return '';
+  if (champs.length <= 3) {
+    return champs.map((c) => c.toUpperCase()).join(' OR ');
+  }
+  const head = champs.slice(0, 3).map((c) => c.toUpperCase()).join(' OR ');
+  return `${head} +${champs.length - 3} more`;
+}
+
+function getTiedTooltip(rec: Recommendation): string {
+  const margin = rec.sim_margin_95_pp;
+  const gap = rec.gap_vs_tier_anchor_pp;
+  if (typeof margin === 'number' && typeof gap === 'number') {
+    return `Within ±${margin.toFixed(2)} pp 95% paired CRN simulation error (gap ${gap.toFixed(2)} pp)`;
+  }
+  return 'Within 95% paired CRN simulation error — treat as similar value';
 }
 
 function buildFallbackTimeline(presetDetail: PresetDetail, analysis: DraftAnalysis): TurnTimelineItem[] {
@@ -170,6 +189,17 @@ export const CommandRoom: React.FC<Props> = ({
   );
 
   const isTopPick = Boolean(selectedRec && topRec && selectedRec.champion === topRec.champion);
+  const closeCall = analysis.close_call_summary ?? null;
+  const isTopCloseCall = Boolean(closeCall?.is_top_close_call);
+  const tiedTopChamps = closeCall?.tied_top_champions ?? [];
+  const isSelectedInTopTier = Boolean(
+    selectedRec &&
+      (isTopPick ||
+        selectedRec.rank_group === 1 ||
+        (isTopCloseCall &&
+          tiedTopChamps.some((c) => c.toLowerCase() === selectedRec.champion.toLowerCase()))),
+  );
+  const showCloseCallHero = isTopCloseCall && isSelectedInTopTier;
 
   const myDisplayName = shortTeamName(presetDetail.my_team.name);
   const oppDisplayName = shortTeamName(presetDetail.opp_team.name);
@@ -264,6 +294,9 @@ export const CommandRoom: React.FC<Props> = ({
 
   // Hero dynamic coach copy (strictly zero spoilers + single-source-of-truth revisit survival)
   const heroSubtitle = useMemo(() => {
+    if (showCloseCallHero && closeCall?.explanation) {
+      return closeCall.explanation;
+    }
     if (!selectedRec || !topRec) {
       return presetDetail.preset.practice_prompt || 'Select a candidate to inspect its draft impact.';
     }
@@ -282,11 +315,26 @@ export const CommandRoom: React.FC<Props> = ({
     }
 
     const evGap = topRec.est_bo5_ev - selectedRec.est_bo5_ev;
+    if (isTopCloseCall && tiedTopChamps.length >= 2) {
+      return `Taking ${selectedRec.champion} leaves the tied top tier (${tiedTopChamps.join(' / ')}) open while holding ${selectedRec.est_bo5_ev.toFixed(1)}% projected series win chance.`;
+    }
     if (evGap > 0.05) {
       return `Taking ${selectedRec.champion} leaves ${topRec.champion} open. The model puts this path ${evGap.toFixed(1)} points below the ${topRec.champion} pick.`;
     }
     return `Taking ${selectedRec.champion} leaves ${topRec.champion} open while holding ${selectedRec.est_bo5_ev.toFixed(1)}% projected series win chance.`;
-  }, [selectedRec, topRec, isTopPick, revisit, oppDisplayName, analysis.intervening_opp_picks, presetDetail.preset.practice_prompt]);
+  }, [
+    showCloseCallHero,
+    closeCall,
+    selectedRec,
+    topRec,
+    isTopPick,
+    isTopCloseCall,
+    tiedTopChamps,
+    revisit,
+    oppDisplayName,
+    analysis.intervening_opp_picks,
+    presetDetail.preset.practice_prompt,
+  ]);
 
   const timelineItems = useMemo(() => {
     const raw = presetDetail.turn_timeline;
@@ -295,11 +343,20 @@ export const CommandRoom: React.FC<Props> = ({
 
   const visibleCandidates = useMemo(() => {
     if (showAllCandidates) return analysis.recommendations;
-    const top3 = analysis.recommendations.slice(0, 3);
-    if (selectedRec && !top3.some((r) => r.champion === selectedRec.champion)) {
-      return [...top3, selectedRec];
+    const base = analysis.recommendations.slice(0, 3);
+    const seen = new Set(base.map((r) => r.champion));
+    const extras: Recommendation[] = [];
+    // Ensure all tied tier-1 champions are visible without collapsing a close-call tier
+    for (const r of analysis.recommendations) {
+      if (r.rank_group === 1 && r.is_tied && !seen.has(r.champion)) {
+        extras.push(r);
+        seen.add(r.champion);
+      }
     }
-    return top3;
+    if (selectedRec && !seen.has(selectedRec.champion)) {
+      extras.push(selectedRec);
+    }
+    return [...base, ...extras];
   }, [analysis.recommendations, showAllCandidates, selectedRec]);
 
   const handleSimulateReplyClick = async () => {
@@ -583,29 +640,65 @@ export const CommandRoom: React.FC<Props> = ({
 
               <div>
                 <div className="relative z-10 flex flex-wrap items-center gap-2">
-                  {isTopPick ? (
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/80 text-sky-300 border border-[#00AEEF]/50 backdrop-blur-sm">
-                      <Sparkles className="w-3 h-3" />
-                      RECOMMENDED · {selectedRec?.role ?? ''}
-                    </span>
+                  {showCloseCallHero ? (
+                    <>
+                      <span
+                        title={
+                          closeCall
+                            ? `Top gap ${closeCall.top_gap_pp.toFixed(2)} pp vs ±${closeCall.top_margin_95_pp.toFixed(2)} pp 95% simulation margin`
+                            : undefined
+                        }
+                        className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-amber-400/40 bg-amber-500/15 text-amber-200 backdrop-blur-sm"
+                      >
+                        <Scale className="w-3 h-3 text-amber-300" />
+                        CLOSE CALL · SIMILAR VALUE
+                      </span>
+                      {selectedRec && (
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/80 text-sky-300 border border-[#00AEEF]/40 backdrop-blur-sm">
+                          <Eye className="w-3 h-3" />
+                          INSPECTING {selectedRec.champion.toUpperCase()} · {selectedRec.role}
+                        </span>
+                      )}
+                    </>
+                  ) : isTopPick ? (
+                    <>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/80 text-sky-300 border border-[#00AEEF]/50 backdrop-blur-sm">
+                        <Sparkles className="w-3 h-3" />
+                        RECOMMENDED · {selectedRec?.role ?? ''}
+                      </span>
+                      {closeCall && !closeCall.is_top_close_call && (
+                        <span
+                          title={`Top candidate leads #2 by +${closeCall.top_gap_pp.toFixed(2)} pp, exceeding ±${closeCall.top_margin_95_pp.toFixed(2)} pp 95% paired CRN simulation error`}
+                          className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-400/35 backdrop-blur-sm tabular-nums"
+                        >
+                          CLEAR LEAD (+{closeCall.top_gap_pp.toFixed(2)} pp vs ±{closeCall.top_margin_95_pp.toFixed(2)} pp)
+                        </span>
+                      )}
+                    </>
                   ) : (
                     <>
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/80 text-sky-300 border border-[#00AEEF]/45 backdrop-blur-sm">
                         <Eye className="w-3 h-3" />
                         PREVIEW · {selectedRec?.role ?? ''}
                       </span>
-                      {topRec && (
+                      {isTopCloseCall && tiedTopChamps.length >= 2 ? (
+                        <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/40 backdrop-blur-sm">
+                          {formatTiedHeadlineNames(tiedTopChamps)} TIED #1
+                        </span>
+                      ) : topRec ? (
                         <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/80 text-amber-300 border border-amber-500/40 backdrop-blur-sm">
                           {topRec.champion.toUpperCase()} LEADS
                         </span>
-                      )}
+                      ) : null}
                     </>
                   )}
                 </div>
 
                 <div className="relative z-10 mt-3">
                   <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
-                    {isTopPick ? 'SECURE' : 'PREVIEW'} {activeChamp.toUpperCase()}
+                    {showCloseCallHero
+                      ? `CLOSE CALL: ${formatTiedHeadlineNames(tiedTopChamps) || activeChamp.toUpperCase()}`
+                      : `${isTopPick ? 'SECURE' : 'PREVIEW'} ${activeChamp.toUpperCase()}`}
                   </h1>
                   <p className="mt-1.5 text-sm text-slate-100/95 leading-relaxed max-w-xl drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
                     {heroSubtitle}
@@ -681,6 +774,18 @@ export const CommandRoom: React.FC<Props> = ({
                     {visibleCandidates.map((rec) => {
                       const isRowTop = topRec?.champion === rec.champion;
                       const isSelected = activeChamp === rec.champion;
+                      const isTied = Boolean(rec.is_tied);
+                      const rankGroup = rec.rank_group ?? (isRowTop ? 1 : undefined);
+                      const isTiedTier1 = isTied && rankGroup === 1;
+                      const isTiedLower = isTied && (rankGroup ?? 0) > 1;
+                      const isClearTop = !isTied && (rankGroup === 1 || (rankGroup == null && isRowTop));
+                      const tiedTooltip = getTiedTooltip(rec);
+
+                      const rowAccentClass = isTiedTier1
+                        ? 'border-l-2 border-amber-400/60'
+                        : isTiedLower
+                          ? 'border-l-2 border-sky-400/40'
+                          : 'border-l-2 border-transparent';
 
                       return (
                         <tr
@@ -689,31 +794,61 @@ export const CommandRoom: React.FC<Props> = ({
                           className={`cursor-pointer transition ${
                             isSelected
                               ? 'bg-[#00AEEF]/12'
-                              : 'hover:bg-[#1A2436]/80'
+                              : isTiedTier1
+                                ? 'bg-amber-500/[0.04] hover:bg-amber-500/[0.09]'
+                                : 'hover:bg-[#1A2436]/80'
                           }`}
                         >
-                          <td className="py-3 pr-3">
+                          <td className={`py-3 pl-2 pr-3 ${rowAccentClass}`}>
                             <div className="flex items-center gap-3">
                               <div
                                 className={`w-1 h-8 rounded-full transition ${
-                                  isSelected ? 'bg-[#00AEEF]' : 'bg-transparent'
+                                  isSelected
+                                    ? 'bg-[#00AEEF]'
+                                    : isTiedTier1
+                                      ? 'bg-amber-400/40'
+                                      : 'bg-transparent'
                                 }`}
                               />
                               <ChampPortrait
                                 name={rec.champion}
                                 size="sm"
-                                className={isSelected ? 'border-[#00AEEF]' : ''}
+                                className={
+                                  isSelected
+                                    ? 'border-[#00AEEF]'
+                                    : isTiedTier1
+                                      ? 'border-amber-400/50'
+                                      : ''
+                                }
                               />
                               <div className="min-w-0">
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-1.5">
                                   <span className="text-sm font-bold text-white truncate">
                                     {rec.champion}
                                   </span>
-                                  {isRowTop && (
-                                    <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#00AEEF]/15 text-[#00AEEF] border border-[#00AEEF]/35">
+                                  {isTiedTier1 ? (
+                                    <span
+                                      title={tiedTooltip}
+                                      className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-400/40 cursor-help"
+                                    >
+                                      SIMILAR · TIED #1
+                                    </span>
+                                  ) : isTiedLower ? (
+                                    <span
+                                      title={tiedTooltip}
+                                      className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-500/12 text-sky-200 border border-sky-400/35 cursor-help"
+                                    >
+                                      SIMILAR · TIED #{rankGroup}
+                                    </span>
+                                  ) : isClearTop ? (
+                                    <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#00AEEF]/20 text-[#00AEEF] border border-[#00AEEF]/35">
                                       TOP PICK
                                     </span>
-                                  )}
+                                  ) : rankGroup != null ? (
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#0B0F17] text-slate-400 border border-[#243044] tabular-nums">
+                                      #{rankGroup}
+                                    </span>
+                                  ) : null}
                                 </div>
                                 <div className="text-[11px] text-slate-400">
                                   {rec.role} · {rec.my_player}
@@ -747,7 +882,11 @@ export const CommandRoom: React.FC<Props> = ({
                           <td className="py-3 pl-3 text-right tabular-nums">
                             <span
                               className={`text-sm font-bold ${
-                                isSelected || isRowTop ? 'text-[#00AEEF]' : 'text-slate-100'
+                                isSelected || isClearTop
+                                  ? 'text-[#00AEEF]'
+                                  : isTiedTier1
+                                    ? 'text-amber-200'
+                                    : 'text-slate-100'
                               }`}
                             >
                               {rec.est_bo5_ev.toFixed(1)}%

@@ -7,6 +7,7 @@ Serves:
   - /api/presets                  (3 Verified Cloud9 Kia Bo5 Time-Machine Presets)
   - /api/preset/{preset_id}       (Exact pre-series strictly causal draft state + Delay Risk + CRN Branching!)
   - /api/draft/analyze            (Live interactive turn analysis: Survival + Delay Risk + CRN Branching + Coach Override!)
+  - /api/draft/custom             (Live Custom Draft Sandbox: any 2 teams, Fearless locks, bans, picks & 2026 First Selection!)
   - /api/audit                    (Verified Stage 0 / Exp 1 / Exp 2 / Exp 3 Scientific Audit Lab tables)
 """
 
@@ -214,6 +215,25 @@ class DraftAnalyzeRequest(BaseModel):
     focus_candidate: str | None = None
     cutoff_date: str | None = None
     n_rollouts: int = Field(default=4000, ge=500, le=10000)
+
+
+class CustomDraftRequest(BaseModel):
+    my_team_id: str
+    opp_team_id: str
+    seq: int = Field(default=9, ge=7, le=20)
+    game_number: int = Field(default=1, ge=1, le=5)
+    my_wins: int = Field(default=0, ge=0, le=2)
+    opp_wins: int = Field(default=0, ge=0, le=2)
+    my_is_blue: bool = True
+    blue_has_first_pick: bool = True
+    locked_prior: list[str] = Field(default_factory=list)
+    bans_my: list[str] = Field(default_factory=list)
+    bans_opp: list[str] = Field(default_factory=list)
+    my_picks_map: dict[str, str] = Field(default_factory=dict)
+    opp_picks_map: dict[str, str] = Field(default_factory=dict)
+    forced_opp_response: list[str] | None = None
+    focus_candidate: str | None = None
+    n_rollouts: int = Field(default=5000, ge=1000, le=10000)
 
 
 def _team_abbr(name: str) -> str:
@@ -698,6 +718,147 @@ def analyze_draft(req: DraftAnalyzeRequest):
     )
 
 
+@app.post("/api/draft/custom")
+def custom_draft(req: CustomDraftRequest):
+    if resolve_local_cache_path() is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Custom live draft analysis requires local GRID cache. Run python backend/build_cache.py with STL_DATA_DIR.",
+        )
+
+    eng = get_full_engine()
+    my_tid = req.my_team_id.strip()
+    opp_tid = req.opp_team_id.strip()
+
+    if my_tid == opp_tid:
+        raise HTTPException(status_code=422, detail="my_team_id and opp_team_id must be different teams.")
+    if my_tid not in eng.team_latest_roster:
+        raise HTTPException(status_code=422, detail=f"Unknown or rosterless my_team_id: {my_tid!r}")
+    if opp_tid not in eng.team_latest_roster:
+        raise HTTPException(status_code=422, detail=f"Unknown or rosterless opp_team_id: {opp_tid!r}")
+
+    my_roster = eng.team_latest_roster[my_tid]
+    opp_roster = eng.team_latest_roster[opp_tid]
+    if not all(r in my_roster for r in ROLES) or not all(r in opp_roster for r in ROLES):
+        raise HTTPException(status_code=422, detail="Both teams must have complete 5-role rosters in local cache.")
+
+    if req.my_wins + req.opp_wins > req.game_number - 1 or req.my_wins + req.opp_wins >= 5:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid Bo5 score {req.my_wins}-{req.opp_wins} for game_number={req.game_number}.",
+        )
+
+    valid_roles = set(ROLES)
+    bad_my_roles = [r for r in req.my_picks_map if r not in valid_roles]
+    bad_opp_roles = [r for r in req.opp_picks_map if r not in valid_roles]
+    if bad_my_roles or bad_opp_roles:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid role keys in picks map (must be subset of {ROLES}): my={bad_my_roles}, opp={bad_opp_roles}.",
+        )
+    if len(req.my_picks_map) >= 5:
+        raise HTTPException(
+            status_code=422,
+            detail="my_picks_map already has 5 picks; at least 1 open role is required for a recommendation.",
+        )
+
+    locked_clean = [c.strip() for c in req.locked_prior]
+    bans_my_clean = [c.strip() for c in req.bans_my]
+    bans_opp_clean = [c.strip() for c in req.bans_opp]
+    my_picks_clean = {r: c.strip() for r, c in req.my_picks_map.items()}
+    opp_picks_clean = {r: c.strip() for r, c in req.opp_picks_map.items()}
+
+    seen_champs: dict[str, str] = {}
+    for bucket_name, champs in (
+        ("locked_prior", locked_clean),
+        ("bans_my", bans_my_clean),
+        ("bans_opp", bans_opp_clean),
+        ("my_picks_map", list(my_picks_clean.values())),
+        ("opp_picks_map", list(opp_picks_clean.values())),
+    ):
+        for ch in champs:
+            if not ch:
+                raise HTTPException(status_code=422, detail=f"Empty champion name provided in {bucket_name}.")
+            if ch in seen_champs:
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"Duplicate champion '{ch}' in {seen_champs[ch]} and {bucket_name}.",
+                )
+            seen_champs[ch] = bucket_name
+
+    locked_set = set(locked_clean)
+    bans_now = set(bans_my_clean) | set(bans_opp_clean)
+    picked_now = set(my_picks_clean.values()) | set(opp_picks_clean.values())
+
+    analysis = eng.analyze_decision_turn(
+        my_tid=my_tid,
+        opp_tid=opp_tid,
+        my_roster=my_roster,
+        opp_roster=opp_roster,
+        seq=req.seq,
+        game_number=req.game_number,
+        my_wins=req.my_wins,
+        opp_wins=req.opp_wins,
+        my_is_blue=req.my_is_blue,
+        blue_has_first_pick=req.blue_has_first_pick,
+        locked_prior=locked_set,
+        bans_now=bans_now,
+        my_picks_map=my_picks_clean,
+        opp_picks_map=opp_picks_clean,
+        forced_opp_response=req.forced_opp_response,
+        n_rollouts=req.n_rollouts,
+        revisit_champion=None,
+        focus_candidate=req.focus_candidate,
+    )
+
+    scouting_data = eng.get_team_scouting(
+        my_tid,
+        opp_tid,
+        locked_set,
+        banned_now=bans_now,
+        picked_now=picked_now,
+        my_roster_override=my_roster,
+        opp_roster_override=opp_roster,
+    )
+
+    my_name = eng.team_name.get(my_tid, my_tid)
+    opp_name = eng.team_name.get(opp_tid, opp_tid)
+    my_roster_names = {r: eng.player_name.get(my_roster[r], r) for r in ROLES if r in my_roster}
+    opp_roster_names = {r: eng.player_name.get(opp_roster[r], r) for r in ROLES if r in opp_roster}
+
+    return {
+        "mode": "custom_live",
+        "my_team": {
+            "id": my_tid,
+            "name": my_name,
+            "abbr": _team_abbr(my_name),
+            "side": "blue" if req.my_is_blue else "red",
+            "elo": round(eng.team_elo[my_tid], 1),
+            "roster_names": my_roster_names,
+        },
+        "opp_team": {
+            "id": opp_tid,
+            "name": opp_name,
+            "abbr": _team_abbr(opp_name),
+            "side": "red" if req.my_is_blue else "blue",
+            "elo": round(eng.team_elo[opp_tid], 1),
+            "roster_names": opp_roster_names,
+        },
+        "game_number": req.game_number,
+        "my_wins": req.my_wins,
+        "opp_wins": req.opp_wins,
+        "seq": req.seq,
+        "blue_has_first_pick": req.blue_has_first_pick,
+        "locked_prior": sorted(locked_set),
+        "bans_my": bans_my_clean,
+        "bans_opp": bans_opp_clean,
+        "my_picks_map": my_picks_clean,
+        "opp_picks_map": opp_picks_clean,
+        "analysis": analysis,
+        "scouting": scouting_data,
+    }
+
+
 @app.get("/api/audit")
 def audit():
     if resolve_local_cache_path() is None:
@@ -727,6 +888,7 @@ else:
                 "/api/preset/{preset_id}",
                 "/api/scouting",
                 "/api/draft/analyze",
+                "/api/draft/custom",
                 "/api/audit",
             ],
         }

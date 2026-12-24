@@ -55,6 +55,13 @@ export const ReviewScreen: React.FC<Props> = ({
   const war = reviewSeq?.what_was_at_risk;
   const modelTop = war?.model_top_pick ?? war?.recommended_pick ?? null;
   const actualPick = war?.actual_c9_pick ?? null;
+  const closeCall = presetDetail.analysis.close_call_summary ?? null;
+  const isTopCloseCall = Boolean(closeCall?.is_top_close_call);
+  const tiedTopChamps = closeCall?.tied_top_champions ?? [];
+  const otherTiedChamps = useMemo(() => {
+    if (!isTopCloseCall || !modelTop) return [];
+    return tiedTopChamps.filter((c) => c.toLowerCase() !== modelTop.champion.toLowerCase());
+  }, [isTopCloseCall, modelTop, tiedTopChamps]);
   const modelMatchesRecorded = Boolean(
     modelTop &&
       actualPick &&
@@ -92,32 +99,52 @@ export const ReviewScreen: React.FC<Props> = ({
     if (modelTop && modelMatchesRecorded) {
       const isPractice = Boolean(practiceLower && modelTop.champion.toLowerCase() === practiceLower);
       if (isPractice) matchedPractice.done = true;
-      const badges: { label: string; className: string }[] = [
-        {
-          label: 'Model #1 & Recorded C9 Pick',
-          className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
-        },
-      ];
+      const badges: { label: string; className: string }[] = isTopCloseCall
+        ? [
+            {
+              label: 'MODEL TIED #1 (CLOSE CALL)',
+              className: 'bg-amber-500/15 text-amber-200 border-amber-400/40',
+            },
+            {
+              label: 'Recorded C9 Pick',
+              className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+            },
+          ]
+        : [
+            {
+              label: 'Model #1 & Recorded C9 Pick',
+              className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+            },
+          ];
       if (isPractice) {
         badges.push({
           label: 'Your Practice Pick',
           className: 'bg-[#00AEEF]/18 text-[#00AEEF] border-[#00AEEF]/40',
         });
       }
+      const tiedPrefix =
+        isTopCloseCall && otherTiedChamps.length > 0
+          ? `Tied #1 with ${otherTiedChamps.join(', ')}`
+          : 'Model Rank #1';
       items.push({
         item: modelTop,
         badges,
-        subtitle: `Model Rank #1 · ${formatPct(modelTop.p_survive)} chance to stay open · ${formatDelayRisk(modelTop.delay_risk_ev)}`,
+        subtitle: `${tiedPrefix} · ${formatPct(modelTop.p_survive)} chance to stay open · ${formatDelayRisk(modelTop.delay_risk_ev)}`,
       });
     } else {
       if (modelTop) {
         const isPractice = Boolean(practiceLower && modelTop.champion.toLowerCase() === practiceLower);
         if (isPractice) matchedPractice.done = true;
         const badges: { label: string; className: string }[] = [
-          {
-            label: 'Model #1 Top Pick',
-            className: 'bg-[#00AEEF]/15 text-sky-300 border-[#00AEEF]/40',
-          },
+          isTopCloseCall
+            ? {
+                label: 'MODEL TIED #1 (CLOSE CALL)',
+                className: 'bg-amber-500/15 text-amber-200 border-amber-400/40',
+              }
+            : {
+                label: 'Model #1 Top Pick',
+                className: 'bg-[#00AEEF]/15 text-sky-300 border-[#00AEEF]/40',
+              },
         ];
         if (isPractice) {
           badges.push({
@@ -125,18 +152,28 @@ export const ReviewScreen: React.FC<Props> = ({
             className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
           });
         }
+        const tiedPrefix =
+          isTopCloseCall && otherTiedChamps.length > 0
+            ? `Tied #1 with ${otherTiedChamps.join(', ')}`
+            : 'Rank #1';
         items.push({
           item: modelTop,
           badges,
-          subtitle: `Rank #1 · ${formatPct(modelTop.p_survive)} survival · ${formatDelayRisk(modelTop.delay_risk_ev)}`,
+          subtitle: `${tiedPrefix} · ${formatPct(modelTop.p_survive)} survival · ${formatDelayRisk(modelTop.delay_risk_ev)}`,
         });
       }
 
       if (actualPick) {
         const isPractice = Boolean(practiceLower && actualPick.champion.toLowerCase() === practiceLower);
         if (isPractice) matchedPractice.done = true;
-        const rankLabel =
-          actualPick.model_rank != null ? `Model Rank #${actualPick.model_rank}` : 'Outside top candidates';
+        const isActualInTiedTop =
+          isTopCloseCall &&
+          tiedTopChamps.some((c) => c.toLowerCase() === actualPick.champion.toLowerCase());
+        const rankLabel = isActualInTiedTop
+          ? 'Tied #1 (Close Call)'
+          : actualPick.model_rank != null
+            ? `Model Rank #${actualPick.model_rank}`
+            : 'Outside top candidates';
         const badges: { label: string; className: string }[] = [
           {
             label: 'Recorded C9 Pick',
@@ -144,7 +181,9 @@ export const ReviewScreen: React.FC<Props> = ({
           },
           {
             label: rankLabel,
-            className: 'bg-[#131A26] text-slate-300 border-[#243044]',
+            className: isActualInTiedTop
+              ? 'bg-amber-500/15 text-amber-200 border-amber-400/40'
+              : 'bg-[#131A26] text-slate-300 border-[#243044]',
           },
         ];
         if (isPractice) {
@@ -191,8 +230,14 @@ export const ReviewScreen: React.FC<Props> = ({
             est_game_wr: null,
             model_rank: null,
           };
-      const rankLabel =
-        practiceItem.model_rank != null ? `Model Rank #${practiceItem.model_rank}` : 'Custom practice pick';
+      const isPracticeTiedTop =
+        isTopCloseCall &&
+        tiedTopChamps.some((c) => c.toLowerCase() === practiceItem.champion.toLowerCase());
+      const rankLabel = isPracticeTiedTop
+        ? 'MODEL TIED #1 (CLOSE CALL)'
+        : practiceItem.model_rank != null
+          ? `Model Rank #${practiceItem.model_rank}`
+          : 'Custom practice pick';
       items.push({
         item: practiceItem,
         badges: [
@@ -202,17 +247,29 @@ export const ReviewScreen: React.FC<Props> = ({
           },
           {
             label: rankLabel,
-            className: 'bg-[#131A26] text-slate-300 border-[#243044]',
+            className: isPracticeTiedTop
+              ? 'bg-amber-500/15 text-amber-200 border-amber-400/40'
+              : 'bg-[#131A26] text-slate-300 border-[#243044]',
           },
         ],
         subtitle: rec
-          ? `${rankLabel} · ${formatPct(rec.p_survive)} survival · ${formatDelayRisk(rec.delay_risk_ev)}`
+          ? `${isPracticeTiedTop ? `Tied #1 (${tiedTopChamps.join(' / ')})` : rankLabel} · ${formatPct(rec.p_survive)} survival · ${formatDelayRisk(rec.delay_risk_ev)}`
           : `Unobserved counterfactual practice choice · ${formatDelayRisk(practiceItem.delay_risk_ev)}`,
       });
     }
 
     return items;
-  }, [war, modelTop, actualPick, modelMatchesRecorded, practicePick, presetDetail.analysis.recommendations]);
+  }, [
+    war,
+    modelTop,
+    actualPick,
+    modelMatchesRecorded,
+    practicePick,
+    presetDetail.analysis.recommendations,
+    isTopCloseCall,
+    otherTiedChamps,
+    tiedTopChamps,
+  ]);
 
   const getActualOutcome = (champ: string) => {
     const matchedTurn = turns.find(
@@ -478,11 +535,16 @@ export const ReviewScreen: React.FC<Props> = ({
                 </span>
                 {practicePick ? (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {modelTop && practicePick.toLowerCase() === modelTop.champion.toLowerCase() && (
+                    {isTopCloseCall &&
+                    tiedTopChamps.some((c) => c.toLowerCase() === practicePick.toLowerCase()) ? (
+                      <span className="rounded border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-200">
+                        Matches Model Tied #1
+                      </span>
+                    ) : modelTop && practicePick.toLowerCase() === modelTop.champion.toLowerCase() ? (
                       <span className="rounded border border-[#00AEEF]/40 bg-[#00AEEF]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
                         Matches Model #1
                       </span>
-                    )}
+                    ) : null}
                     {actualPick && practicePick.toLowerCase() === actualPick.champion.toLowerCase() && (
                       <span className="rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
                         Matches Recorded C9

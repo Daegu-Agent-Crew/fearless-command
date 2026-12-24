@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   Radio,
   Shield,
+  SlidersHorizontal,
   Swords,
   X,
 } from 'lucide-react';
@@ -23,13 +24,14 @@ import {
 import { BacktestLab } from './components/BacktestLab';
 import { CommandRoom } from './components/CommandRoom';
 import { ComparePaths } from './components/ComparePaths';
+import { CustomDraftBuilder } from './components/CustomDraftBuilder';
 import { FearlessPool } from './components/FearlessPool';
 import { ReviewScreen } from './components/ReviewScreen';
 import { ScoutingBoard } from './components/ScoutingBoard';
 import { SeriesDesk } from './components/SeriesDesk';
 import type { AuditSummary, DraftAnalysis, PresetDetail, PresetMeta } from './types';
 
-type Tab = 'desk' | 'scouting' | 'draft' | 'pool' | 'review' | 'checks';
+type Tab = 'desk' | 'custom' | 'scouting' | 'draft' | 'pool' | 'review' | 'checks';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<Tab>('draft');
@@ -175,6 +177,7 @@ export function App() {
 
   const navItems: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'desk', label: 'Series desk', icon: <LayoutGrid className="w-3.5 h-3.5" /> },
+    { id: 'custom', label: 'Custom draft', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
     { id: 'scouting', label: 'Scouting', icon: <Crosshair className="w-3.5 h-3.5" /> },
     { id: 'draft', label: 'Draft room', icon: <Swords className="w-3.5 h-3.5" /> },
     { id: 'pool', label: 'Fearless pool', icon: <Layers className="w-3.5 h-3.5" /> },
@@ -273,6 +276,19 @@ export function App() {
             onSelectPreset={handleSelectPreset}
             onResumeDraft={handleResumeDraft}
             onScoutOpponent={handleScoutOpponent}
+            onOpenCustomDraft={() => {
+              setShowComparePaths(false);
+              setActiveTab('custom');
+            }}
+          />
+        ) : activeTab === 'custom' ? (
+          <CustomDraftBuilder
+            backendMode={backendMode}
+            presetDetail={presetDetail}
+            onOpenDraftRoom={() => {
+              setShowComparePaths(false);
+              setActiveTab('draft');
+            }}
           />
         ) : activeTab === 'scouting' ? (
           <ScoutingBoard

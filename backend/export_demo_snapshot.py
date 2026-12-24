@@ -185,9 +185,35 @@ def _verify_snapshot(snapshot: dict) -> None:
             assert rev["p_lost"] == tbl["p_lost"], f"revisit p_lost mismatch for {pid}: {rev} vs {tbl}"
         assert round(rev["p_survive"] + rev["p_lost"], 1) == 100.0, f"revisit sum != 100 for {pid}"
 
-        # 2. Every recommendation has p_survive + p_lost == 100.0
+        # 2. Every recommendation has p_survive + p_lost == 100.0 and valid Close-Call tier metadata
         for r in recs:
             assert round(r["p_survive"] + r["p_lost"], 1) == 100.0, f"Sum != 100 for {pid} {r['champion']}"
+            expected_ps = round(r["est_bo5_ev"] + 3.0 * r["delay_risk_ev"], 3)
+            assert r.get("priority_score") == expected_ps, (
+                f"priority_score mismatch for {pid} {r['champion']}: {r.get('priority_score')} != {expected_ps}"
+            )
+            assert isinstance(r.get("rank_group"), int) and r["rank_group"] >= 1, f"Bad rank_group for {pid} {r['champion']}"
+            assert isinstance(r.get("is_tied"), bool), f"Bad is_tied for {pid} {r['champion']}"
+            assert isinstance(r.get("tier_size"), int) and r["tier_size"] >= 1, f"Bad tier_size for {pid} {r['champion']}"
+            assert r["is_tied"] == (r["tier_size"] >= 2), f"is_tied/tier_size mismatch for {pid} {r['champion']}"
+            if r["rank_group"] == 1 and not r["is_tied"]:
+                exp_lbl = "TOP PICK"
+            elif r["is_tied"]:
+                exp_lbl = f"SIMILAR · TIED #{r['rank_group']}"
+            else:
+                exp_lbl = f"#{r['rank_group']}"
+            assert r.get("rank_label") == exp_lbl, f"Bad rank_label for {pid} {r['champion']}: {r.get('rank_label')!r} != {exp_lbl!r}"
+            assert isinstance(r.get("gap_vs_tier_anchor_pp"), (int, float)), f"Missing gap_vs_tier_anchor_pp for {pid} {r['champion']}"
+            assert isinstance(r.get("sim_margin_95_pp"), (int, float)), f"Missing sim_margin_95_pp for {pid} {r['champion']}"
+
+        ccs = analysis.get("close_call_summary")
+        assert isinstance(ccs, dict), f"Missing close_call_summary for {pid}"
+        for req_k in ("is_top_close_call", "tied_top_champions", "top_gap_pp", "top_margin_95_pp", "tier_groups", "explanation"):
+            assert req_k in ccs, f"Missing close_call_summary.{req_k} for {pid}"
+        assert ccs["is_top_close_call"] == (len(ccs["tied_top_champions"]) >= 2), f"is_top_close_call mismatch for {pid}"
+        assert ccs["is_top_close_call"] == recs[0]["is_tied"], f"close_call_summary vs recs[0].is_tied mismatch for {pid}"
+        assert sum(len(tg["champions"]) for tg in ccs["tier_groups"]) == len(recs), f"tier_groups coverage mismatch for {pid}"
+        assert isinstance(ccs["explanation"], str) and len(ccs["explanation"]) > 10, f"Empty close_call_summary.explanation for {pid}"
 
         # 3. Bug 01: Every response branch next_my_option is NOT in opp_response, NOT branch_a_pick, NOT unavailable
         unavail = (
