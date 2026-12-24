@@ -54,6 +54,12 @@ INTERVENING_MAP = {
     20: (0, 0, None),
 }
 
+# A candidate counts as "similar" to the leader unless the leader is ahead by more than this many
+# percentage points. This is a product judgement about what a coach should act on, NOT a fitted value:
+# Monte Carlo noise is small under shared draws, while the model's own error is far larger and unmeasured.
+CLOSE_CALL_MARGIN_PP = 1.0
+CLOSE_CALL_Z = 1.96
+
 # Verified real Cloud9 Kia Bo5 Time-Machine Presets (from GRID 2025-2026)
 TIME_MACHINE_PRESETS = [
     {
@@ -146,6 +152,53 @@ def _norm_grubs_3(my_g: int, opp_g: int) -> float:
     if tot <= 0:
         return 1.5
     return 3.0 * my_g / tot
+
+
+def ranking_score(rec: dict[str, Any]) -> float:
+    """Series win estimate plus the urgency bonus used to order candidates (percentage points)."""
+    return round(rec["est_bo5_ev"] + 3.0 * rec["delay_risk_ev"], 3)
+
+
+def annotate_close_calls(
+    recommendations: list[dict[str, Any]],
+    gap_se_pp: dict[str, float] | None = None,
+) -> dict[str, Any]:
+    """
+    Mark candidates the model cannot clearly separate from the leader. Expects ranked candidates.
+
+    A candidate is similar when `gap - 1.96 * SE(gap) <= CLOSE_CALL_MARGIN_PP`. Every candidate is
+    compared with the leader only, so similarity never chains down the list.
+    `gap_se_pp` maps champion -> paired standard error of its gap. Saved snapshots no longer have the
+    per-rollout draws, so with None the larger `crn_paired_se` of the two candidates stands in for it.
+    """
+    if not recommendations:
+        return {"is_close": False, "champions": [], "margin_pp": CLOSE_CALL_MARGIN_PP, "method": "paired_crn"}
+
+    lead_score = ranking_score(recommendations[0])
+    similar: list[str] = []
+    for idx, rec in enumerate(recommendations):
+        rec["ranking_score"] = ranking_score(rec)
+        gap = round(lead_score - rec["ranking_score"], 3)
+        if idx == 0:
+            se = 0.0
+        elif gap_se_pp is None:
+            se = max(recommendations[0]["crn_paired_se"], rec["crn_paired_se"])
+        else:
+            se = round(gap_se_pp[rec["champion"]], 3)
+        rec["gap_pp"] = gap
+        rec["gap_se_pp"] = se
+        if round(gap - CLOSE_CALL_Z * se, 6) <= CLOSE_CALL_MARGIN_PP:
+            similar.append(rec["champion"])
+
+    is_close = len(similar) > 1
+    for rec in recommendations:
+        rec["is_close_call"] = is_close and rec["champion"] in similar
+    return {
+        "is_close": is_close,
+        "champions": similar,
+        "margin_pp": CLOSE_CALL_MARGIN_PP,
+        "method": "estimated_se" if gap_se_pp is None else "paired_crn",
+    }
 
 
 class FearlessCommandEngine:
@@ -694,6 +747,7 @@ class FearlessCommandEngine:
         branch_b_opp_picks: dict[str, str],
         n_rollouts: int = 5000,
         seed: int = 2026,
+        return_samples: bool = False,
     ) -> dict[str, Any]:
         """
         Vectorized Common Random Numbers (CRN) paired Bo5 simulation comparing Branch A vs Branch B.
@@ -806,7 +860,7 @@ class FearlessCommandEngine:
         vrf = (se_indep / max(se_paired, 1e-9)) ** 2
         ms = (time.perf_counter() - t0) * 1000.0
 
-        return {
+        result = {
             "n_rollouts": n_rollouts,
             "runtime_ms": round(ms, 2),
             "branch_a_game_wr": round(100.0 * float(np.mean(g_a)), 2),
@@ -821,6 +875,10 @@ class FearlessCommandEngine:
             "ci95_high": round(100.0 * (delta + 1.96 * se_paired), 2),
             "disclaimer": "Model-estimated counterfactual simulation; 95% CI reflects Monte Carlo precision under model assumptions, not total real-world uncertainty.",
         }
+        if return_samples:
+            result["samples_a"] = s_a
+            result["samples_b"] = s_b
+        return result
 
     def analyze_decision_turn(
         self,
@@ -920,6 +978,7 @@ class FearlessCommandEngine:
         base_opp = dict(opp_picks_map)
 
         recommendations = []
+        score_samples: dict[str, np.ndarray] = {}  # per-rollout ranking score, for paired gaps to the leader
         for ch, role in cand_items:
             sf = self.extract_survival_features(
                 ch, seq, my_tid, opp_tid, my_roster, opp_roster,
@@ -959,9 +1018,16 @@ class FearlessCommandEngine:
                 my_if_stolen, opp_if_stolen,
                 n_rollouts=n_rollouts,
                 seed=2026,
+                return_samples=True,
             )
             loss_if_lost = max(0.0, crn["delta_bo5_ev"])
             delay_risk = round(p_lost * loss_if_lost, 3)
+
+            # Per-rollout counterpart of ranking_score(): series win + 3 * P(lost) * loss (loss counts only if positive)
+            samples = crn["samples_a"]
+            if loss_if_lost > 0.0:
+                samples = samples + 3.0 * p_lost * (crn["samples_a"] - crn["samples_b"])
+            score_samples[ch] = samples
 
             # Urgency tier aligned with audited survival thresholds + Delay Risk
             if p_surv < 0.82 or delay_risk >= 0.45:
@@ -999,7 +1065,16 @@ class FearlessCommandEngine:
             })
 
         # Rank by holistic strategic value (Bo5 EV + Delay Risk urgency without double-counting EV)
-        recommendations.sort(key=lambda x: -(x["est_bo5_ev"] + 3.0 * x["delay_risk_ev"]))
+        recommendations.sort(key=lambda x: -ranking_score(x))
+
+        # Every candidate shares the same draws, so its gap to the leader has a paired standard error
+        gap_se_pp: dict[str, float] = {}
+        if recommendations:
+            lead_samples = score_samples[recommendations[0]["champion"]]
+            for r in recommendations:
+                diff = lead_samples - score_samples[r["champion"]]
+                gap_se_pp[r["champion"]] = 100.0 * float(np.std(diff, ddof=1)) / math.sqrt(len(diff))
+        close_call = annotate_close_calls(recommendations, gap_se_pp)
 
         # Single-source-of-truth revisit_info (matches recommendations table to exact 0.1% decimal)
         rec_by_champ = {r["champion"]: r for r in recommendations}
@@ -1271,6 +1346,7 @@ class FearlessCommandEngine:
             "compare_candidate": branch_b_cand["champion"] if branch_b_cand else None,
             "revisit_info": revisit_info,
             "recommendations": recommendations,
+            "close_call": close_call,
             "response_branches": branches,
             "branches_runtime_ms": branches_ms,
             "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions.",

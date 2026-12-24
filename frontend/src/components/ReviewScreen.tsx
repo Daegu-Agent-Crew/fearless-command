@@ -83,8 +83,17 @@ export const ReviewScreen: React.FC<Props> = ({
     subtitle: string;
   }
 
+  // Several picks can share the lead; then no single one is called the model's #1
+  const similarChamps = useMemo(() => {
+    const cc = presetDetail.analysis.close_call;
+    return cc?.is_close ? cc.champions : [];
+  }, [presetDetail.analysis.close_call]);
+  const isCloseCall = similarChamps.length > 1;
+
   const riskRows = useMemo<RiskDisplayRow[]>(() => {
     if (!war) return [];
+    const rankText = (champion: string, rank: number) =>
+      similarChamps.includes(champion) ? `One of ${similarChamps.length} similar top picks` : `Model Rank #${rank}`;
     const items: RiskDisplayRow[] = [];
     const practiceLower = practicePick ? practicePick.trim().toLowerCase() : null;
     const matchedPractice = { done: false };
@@ -94,7 +103,7 @@ export const ReviewScreen: React.FC<Props> = ({
       if (isPractice) matchedPractice.done = true;
       const badges: { label: string; className: string }[] = [
         {
-          label: 'Model #1 & Recorded C9 Pick',
+          label: isCloseCall ? 'Similar Top Pick & Recorded C9 Pick' : 'Model #1 & Recorded C9 Pick',
           className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
         },
       ];
@@ -107,7 +116,7 @@ export const ReviewScreen: React.FC<Props> = ({
       items.push({
         item: modelTop,
         badges,
-        subtitle: `Model Rank #1 · ${formatPct(modelTop.p_survive)} chance to stay open · ${formatDelayRisk(modelTop.delay_risk_ev)}`,
+        subtitle: `${rankText(modelTop.champion, 1)} · ${formatPct(modelTop.p_survive)} chance to stay open · ${formatDelayRisk(modelTop.delay_risk_ev)}`,
       });
     } else {
       if (modelTop) {
@@ -115,7 +124,7 @@ export const ReviewScreen: React.FC<Props> = ({
         if (isPractice) matchedPractice.done = true;
         const badges: { label: string; className: string }[] = [
           {
-            label: 'Model #1 Top Pick',
+            label: isCloseCall ? 'Similar Top Pick' : 'Model #1 Top Pick',
             className: 'bg-[#00AEEF]/15 text-sky-300 border-[#00AEEF]/40',
           },
         ];
@@ -128,7 +137,7 @@ export const ReviewScreen: React.FC<Props> = ({
         items.push({
           item: modelTop,
           badges,
-          subtitle: `Rank #1 · ${formatPct(modelTop.p_survive)} survival · ${formatDelayRisk(modelTop.delay_risk_ev)}`,
+          subtitle: `${rankText(modelTop.champion, 1)} · ${formatPct(modelTop.p_survive)} survival · ${formatDelayRisk(modelTop.delay_risk_ev)}`,
         });
       }
 
@@ -136,7 +145,7 @@ export const ReviewScreen: React.FC<Props> = ({
         const isPractice = Boolean(practiceLower && actualPick.champion.toLowerCase() === practiceLower);
         if (isPractice) matchedPractice.done = true;
         const rankLabel =
-          actualPick.model_rank != null ? `Model Rank #${actualPick.model_rank}` : 'Outside top candidates';
+          actualPick.model_rank != null ? rankText(actualPick.champion, actualPick.model_rank) : 'Outside top candidates';
         const badges: { label: string; className: string }[] = [
           {
             label: 'Recorded C9 Pick',
@@ -192,7 +201,7 @@ export const ReviewScreen: React.FC<Props> = ({
             model_rank: null,
           };
       const rankLabel =
-        practiceItem.model_rank != null ? `Model Rank #${practiceItem.model_rank}` : 'Custom practice pick';
+        practiceItem.model_rank != null ? rankText(practiceItem.champion, practiceItem.model_rank) : 'Custom practice pick';
       items.push({
         item: practiceItem,
         badges: [
@@ -212,7 +221,7 @@ export const ReviewScreen: React.FC<Props> = ({
     }
 
     return items;
-  }, [war, modelTop, actualPick, modelMatchesRecorded, practicePick, presetDetail.analysis.recommendations]);
+  }, [war, modelTop, actualPick, modelMatchesRecorded, practicePick, presetDetail.analysis.recommendations, similarChamps, isCloseCall]);
 
   const getActualOutcome = (champ: string) => {
     const matchedTurn = turns.find(
@@ -474,13 +483,15 @@ export const ReviewScreen: React.FC<Props> = ({
 
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#00AEEF]">
-                  {practicePick ? 'YOUR PRACTICE PICK' : 'MODEL #1 PREVIEW (NO PRACTICE LOCK)'}
+                  {practicePick ? 'YOUR PRACTICE PICK' : isCloseCall ? 'SIMILAR TOP PICK (NO PRACTICE LOCK)' : 'MODEL #1 PREVIEW (NO PRACTICE LOCK)'}
                 </span>
                 {practicePick ? (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {modelTop && practicePick.toLowerCase() === modelTop.champion.toLowerCase() && (
+                    {modelTop && (isCloseCall
+                      ? similarChamps.some((c) => c.toLowerCase() === practicePick.toLowerCase())
+                      : practicePick.toLowerCase() === modelTop.champion.toLowerCase()) && (
                       <span className="rounded border border-[#00AEEF]/40 bg-[#00AEEF]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
-                        Matches Model #1
+                        {isCloseCall ? 'Among similar top picks' : 'Matches Model #1'}
                       </span>
                     )}
                     {actualPick && practicePick.toLowerCase() === actualPick.champion.toLowerCase() && (

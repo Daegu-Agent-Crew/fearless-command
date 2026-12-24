@@ -15,7 +15,7 @@
       "opp_wins": 1,
       "practice_prompt": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
       "headline": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
-      "post_review_summary": "Recorded draft · Cloud9 took Aurora at R2 and FlyQuest answered with Corki + Nautilus, while the model's top priority pick was Corki.",
+      "post_review_summary": "Recorded draft · Cloud9 took Aurora at R2 and FlyQuest answered with Corki + Nautilus, while the model rated Corki, Hwei, K'Sante and Jayce about equally.",
       "featured_champ": "Corki",
       "revisit_champion": "Hwei",
       "actual_c9_pick": "Aurora",
@@ -33,7 +33,7 @@
       "opp_wins": 2,
       "practice_prompt": "40 champions locked in Game 5 decider vs FlyQuest. Which contested carry or jungler must be locked now?",
       "headline": "40 champions locked in Game 5 decider vs FlyQuest. Which contested carry or jungler must be locked now?",
-      "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model's top priority pick was Hwei.",
+      "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model rated Hwei, Jhin, Orianna, Ahri and Xayah about equally.",
       "featured_champ": "Hwei",
       "revisit_champion": "Ziggs",
       "actual_c9_pick": "Sejuani",
@@ -51,7 +51,7 @@
       "opp_wins": 2,
       "practice_prompt": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
       "headline": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
-      "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model's top priority pick was Jayce.",
+      "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model rated Jayce, Jhin, Yone, Camille and Ziggs about equally.",
       "featured_champ": "Jayce",
       "revisit_champion": "Ziggs",
       "actual_c9_pick": "Leona",
@@ -72,7 +72,7 @@
         "opp_wins": 1,
         "practice_prompt": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
         "headline": "Cloud9 leads 2-1. FlyQuest has two picks before your next turn. Which champion can you afford to leave open?",
-        "post_review_summary": "Recorded draft · Cloud9 took Aurora at R2 and FlyQuest answered with Corki + Nautilus, while the model's top priority pick was Corki.",
+        "post_review_summary": "Recorded draft · Cloud9 took Aurora at R2 and FlyQuest answered with Corki + Nautilus, while the model rated Corki, Hwei, K'Sante and Jayce about equally.",
         "featured_champ": "Corki",
         "revisit_champion": "Hwei",
         "actual_c9_pick": "Aurora",
@@ -260,7 +260,7 @@
         }
       ],
       "review_sequence": {
-        "post_review_summary": "Recorded draft · Cloud9 took Aurora at R2 and FlyQuest answered with Corki + Nautilus, while the model's top priority pick was Corki.",
+        "post_review_summary": "Recorded draft · Cloud9 took Aurora at R2 and FlyQuest answered with Corki + Nautilus, while the model rated Corki, Hwei, K'Sante and Jayce about equally.",
         "turns": [
           {
             "seq": 9,
@@ -402,7 +402,11 @@
             "opp_games": 5,
             "opp_comfort_left_after": 2,
             "flex_entropy": 1.25,
-            "sup_bot_risk_signal": true
+            "sup_bot_risk_signal": true,
+            "ranking_score": 66.591,
+            "gap_pp": 0.0,
+            "gap_se_pp": 0.0,
+            "is_close_call": true
           },
           {
             "champion": "Hwei",
@@ -427,7 +431,11 @@
             "opp_games": 2,
             "opp_comfort_left_after": 2,
             "flex_entropy": 0.72,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 65.539,
+            "gap_pp": 1.052,
+            "gap_se_pp": 0.228,
+            "is_close_call": true
           },
           {
             "champion": "K'Sante",
@@ -452,7 +460,11 @@
             "opp_games": 3,
             "opp_comfort_left_after": 6,
             "flex_entropy": 0.69,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 65.536,
+            "gap_pp": 1.055,
+            "gap_se_pp": 0.18,
+            "is_close_call": true
           },
           {
             "champion": "Jayce",
@@ -477,7 +489,11 @@
             "opp_games": 0,
             "opp_comfort_left_after": 7,
             "flex_entropy": 0.92,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 65.355,
+            "gap_pp": 1.236,
+            "gap_se_pp": 0.18,
+            "is_close_call": true
           },
           {
             "champion": "Galio",
@@ -502,7 +518,11 @@
             "opp_games": 2,
             "opp_comfort_left_after": 6,
             "flex_entropy": 1.52,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 65.022,
+            "gap_pp": 1.569,
+            "gap_se_pp": 0.18,
+            "is_close_call": false
           },
           {
             "champion": "Miss Fortune",
@@ -527,7 +547,11 @@
             "opp_games": 1,
             "opp_comfort_left_after": 3,
             "flex_entropy": 0.1,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 64.957,
+            "gap_pp": 1.634,
+            "gap_se_pp": 0.18,
+            "is_close_call": false
           },
           {
             "champion": "Braum",
@@ -552,7 +576,11 @@
             "opp_games": 3,
             "opp_comfort_left_after": 4,
             "flex_entropy": -0.0,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 64.786,
+            "gap_pp": 1.805,
+            "gap_se_pp": 0.18,
+            "is_close_call": false
           },
           {
             "champion": "Camille",
@@ -577,7 +605,11 @@
             "opp_games": 0,
             "opp_comfort_left_after": 7,
             "flex_entropy": 0.97,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 64.618,
+            "gap_pp": 1.973,
+            "gap_se_pp": 0.18,
+            "is_close_call": false
           },
           {
             "champion": "Aurora",
@@ -602,7 +634,11 @@
             "opp_games": 0,
             "opp_comfort_left_after": 3,
             "flex_entropy": 1.09,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 64.48,
+            "gap_pp": 2.111,
+            "gap_se_pp": 0.18,
+            "is_close_call": false
           },
           {
             "champion": "Ziggs",
@@ -627,7 +663,11 @@
             "opp_games": 1,
             "opp_comfort_left_after": 3,
             "flex_entropy": 1.0,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 64.48,
+            "gap_pp": 2.111,
+            "gap_se_pp": 0.18,
+            "is_close_call": false
           },
           {
             "champion": "Leona",
@@ -652,7 +692,11 @@
             "opp_games": 3,
             "opp_comfort_left_after": 4,
             "flex_entropy": -0.0,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 64.4,
+            "gap_pp": 2.191,
+            "gap_se_pp": 0.18,
+            "is_close_call": false
           },
           {
             "champion": "Bard",
@@ -677,7 +721,11 @@
             "opp_games": 2,
             "opp_comfort_left_after": 4,
             "flex_entropy": -0.0,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 63.76,
+            "gap_pp": 2.831,
+            "gap_se_pp": 0.18,
+            "is_close_call": false
           }
         ],
         "response_branches": [
@@ -782,7 +830,18 @@
           }
         ],
         "branches_runtime_ms": 5.7,
-        "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
+        "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions.",
+        "close_call": {
+          "is_close": true,
+          "champions": [
+            "Corki",
+            "Hwei",
+            "K'Sante",
+            "Jayce"
+          ],
+          "margin_pp": 1.0,
+          "method": "estimated_se"
+        }
       },
       "scouting": {
         "my_team": {
@@ -1571,7 +1630,7 @@
         "opp_wins": 2,
         "practice_prompt": "40 champions locked in Game 5 decider vs FlyQuest. Which contested carry or jungler must be locked now?",
         "headline": "40 champions locked in Game 5 decider vs FlyQuest. Which contested carry or jungler must be locked now?",
-        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model's top priority pick was Hwei.",
+        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model rated Hwei, Jhin, Orianna, Ahri and Xayah about equally.",
         "featured_champ": "Hwei",
         "revisit_champion": "Ziggs",
         "actual_c9_pick": "Sejuani",
@@ -1785,7 +1844,7 @@
         }
       ],
       "review_sequence": {
-        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model's top priority pick was Hwei.",
+        "post_review_summary": "Recorded draft · Cloud9 locked Sejuani at R2 (highest steal risk in pool) and FlyQuest answered with Ziggs + Tristana, while the model rated Hwei, Jhin, Orianna, Ahri and Xayah about equally.",
         "turns": [
           {
             "seq": 9,
@@ -1927,7 +1986,11 @@
             "opp_games": 2,
             "opp_comfort_left_after": 1,
             "flex_entropy": 0.72,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 33.313,
+            "gap_pp": 0.0,
+            "gap_se_pp": 0.0,
+            "is_close_call": true
           },
           {
             "champion": "Jhin",
@@ -1952,7 +2015,11 @@
             "opp_games": 4,
             "opp_comfort_left_after": 1,
             "flex_entropy": 0.38,
-            "sup_bot_risk_signal": true
+            "sup_bot_risk_signal": true,
+            "ranking_score": 33.095,
+            "gap_pp": 0.218,
+            "gap_se_pp": 0.198,
+            "is_close_call": true
           },
           {
             "champion": "Orianna",
@@ -1977,7 +2044,11 @@
             "opp_games": 2,
             "opp_comfort_left_after": 1,
             "flex_entropy": 0.74,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 32.899,
+            "gap_pp": 0.414,
+            "gap_se_pp": 0.198,
+            "is_close_call": true
           },
           {
             "champion": "Ahri",
@@ -2002,7 +2073,11 @@
             "opp_games": 0,
             "opp_comfort_left_after": 2,
             "flex_entropy": 0.95,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 32.534,
+            "gap_pp": 0.779,
+            "gap_se_pp": 0.198,
+            "is_close_call": true
           },
           {
             "champion": "Xayah",
@@ -2027,7 +2102,11 @@
             "opp_games": 1,
             "opp_comfort_left_after": 2,
             "flex_entropy": 0.48,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 32.152,
+            "gap_pp": 1.161,
+            "gap_se_pp": 0.198,
+            "is_close_call": true
           },
           {
             "champion": "Miss Fortune",
@@ -2052,7 +2131,11 @@
             "opp_games": 1,
             "opp_comfort_left_after": 2,
             "flex_entropy": 0.1,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 31.871,
+            "gap_pp": 1.442,
+            "gap_se_pp": 0.198,
+            "is_close_call": false
           },
           {
             "champion": "Sejuani",
@@ -2077,7 +2160,11 @@
             "opp_games": 6,
             "opp_comfort_left_after": 3,
             "flex_entropy": -0.0,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 31.757,
+            "gap_pp": 1.556,
+            "gap_se_pp": 0.198,
+            "is_close_call": false
           },
           {
             "champion": "Ziggs",
@@ -2102,7 +2189,11 @@
             "opp_games": 0,
             "opp_comfort_left_after": 2,
             "flex_entropy": 1.02,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 31.007,
+            "gap_pp": 2.306,
+            "gap_se_pp": 0.198,
+            "is_close_call": false
           },
           {
             "champion": "Aurora",
@@ -2127,7 +2218,11 @@
             "opp_games": 0,
             "opp_comfort_left_after": 2,
             "flex_entropy": 1.1,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 30.8,
+            "gap_pp": 2.513,
+            "gap_se_pp": 0.198,
+            "is_close_call": false
           },
           {
             "champion": "Zyra",
@@ -2152,7 +2247,11 @@
             "opp_games": 2,
             "opp_comfort_left_after": 3,
             "flex_entropy": 0.14,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 30.1,
+            "gap_pp": 3.213,
+            "gap_se_pp": 0.198,
+            "is_close_call": false
           },
           {
             "champion": "Lee Sin",
@@ -2177,7 +2276,11 @@
             "opp_games": 0,
             "opp_comfort_left_after": 4,
             "flex_entropy": 0.47,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 29.94,
+            "gap_pp": 3.373,
+            "gap_se_pp": 0.198,
+            "is_close_call": false
           },
           {
             "champion": "Lillia",
@@ -2202,7 +2305,11 @@
             "opp_games": 2,
             "opp_comfort_left_after": 3,
             "flex_entropy": -0.0,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 29.683,
+            "gap_pp": 3.63,
+            "gap_se_pp": 0.198,
+            "is_close_call": false
           }
         ],
         "response_branches": [
@@ -2307,7 +2414,19 @@
           }
         ],
         "branches_runtime_ms": 3.22,
-        "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
+        "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions.",
+        "close_call": {
+          "is_close": true,
+          "champions": [
+            "Hwei",
+            "Jhin",
+            "Orianna",
+            "Ahri",
+            "Xayah"
+          ],
+          "margin_pp": 1.0,
+          "method": "estimated_se"
+        }
       },
       "scouting": {
         "my_team": {
@@ -3022,7 +3141,7 @@
         "opp_wins": 2,
         "practice_prompt": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
         "headline": "Deciding Game 5 vs 100 Thieves with 40 champions locked. Choose your Pick R2.",
-        "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model's top priority pick was Jayce.",
+        "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model rated Jayce, Jhin, Yone, Camille and Ziggs about equally.",
         "featured_champ": "Jayce",
         "revisit_champion": "Ziggs",
         "actual_c9_pick": "Leona",
@@ -3236,7 +3355,7 @@
         }
       ],
       "review_sequence": {
-        "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model's top priority pick was Jayce.",
+        "post_review_summary": "Recorded draft · Cloud9 took Leona at R2 and 100 Thieves answered with Yone + Gwen, while the model rated Jayce, Jhin, Yone, Camille and Ziggs about equally.",
         "turns": [
           {
             "seq": 9,
@@ -3378,7 +3497,11 @@
             "opp_games": 0,
             "opp_comfort_left_after": 0,
             "flex_entropy": 0.91,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 71.17,
+            "gap_pp": 0.0,
+            "gap_se_pp": 0.0,
+            "is_close_call": true
           },
           {
             "champion": "Jhin",
@@ -3403,7 +3526,11 @@
             "opp_games": 5,
             "opp_comfort_left_after": 6,
             "flex_entropy": 0.36,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 70.835,
+            "gap_pp": 0.335,
+            "gap_se_pp": 0.17,
+            "is_close_call": true
           },
           {
             "champion": "Yone",
@@ -3428,7 +3555,11 @@
             "opp_games": 4,
             "opp_comfort_left_after": 2,
             "flex_entropy": 0.82,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 70.547,
+            "gap_pp": 0.623,
+            "gap_se_pp": 0.172,
+            "is_close_call": true
           },
           {
             "champion": "Camille",
@@ -3453,7 +3584,11 @@
             "opp_games": 0,
             "opp_comfort_left_after": 0,
             "flex_entropy": 0.96,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 70.517,
+            "gap_pp": 0.653,
+            "gap_se_pp": 0.197,
+            "is_close_call": true
           },
           {
             "champion": "Ziggs",
@@ -3478,7 +3613,11 @@
             "opp_games": 2,
             "opp_comfort_left_after": 6,
             "flex_entropy": 1.22,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 70.018,
+            "gap_pp": 1.152,
+            "gap_se_pp": 0.17,
+            "is_close_call": true
           },
           {
             "champion": "Leona",
@@ -3503,7 +3642,11 @@
             "opp_games": 5,
             "opp_comfort_left_after": 0,
             "flex_entropy": -0.0,
-            "sup_bot_risk_signal": true
+            "sup_bot_risk_signal": true,
+            "ranking_score": 69.824,
+            "gap_pp": 1.346,
+            "gap_se_pp": 0.17,
+            "is_close_call": false
           },
           {
             "champion": "Senna",
@@ -3528,7 +3671,11 @@
             "opp_games": 1,
             "opp_comfort_left_after": 7,
             "flex_entropy": 0.46,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 69.512,
+            "gap_pp": 1.658,
+            "gap_se_pp": 0.17,
+            "is_close_call": false
           },
           {
             "champion": "Gwen",
@@ -3553,7 +3700,11 @@
             "opp_games": 0,
             "opp_comfort_left_after": 0,
             "flex_entropy": 0.66,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 69.494,
+            "gap_pp": 1.676,
+            "gap_se_pp": 0.17,
+            "is_close_call": false
           },
           {
             "champion": "Ahri",
@@ -3578,7 +3729,11 @@
             "opp_games": 3,
             "opp_comfort_left_after": 2,
             "flex_entropy": 0.98,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 68.7,
+            "gap_pp": 2.47,
+            "gap_se_pp": 0.17,
+            "is_close_call": false
           },
           {
             "champion": "Karma",
@@ -3603,7 +3758,11 @@
             "opp_games": 1,
             "opp_comfort_left_after": 1,
             "flex_entropy": 0.24,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 68.42,
+            "gap_pp": 2.75,
+            "gap_se_pp": 0.17,
+            "is_close_call": false
           },
           {
             "champion": "Milio",
@@ -3628,7 +3787,11 @@
             "opp_games": 0,
             "opp_comfort_left_after": 1,
             "flex_entropy": -0.0,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 67.98,
+            "gap_pp": 3.19,
+            "gap_se_pp": 0.17,
+            "is_close_call": false
           },
           {
             "champion": "Hwei",
@@ -3653,7 +3816,11 @@
             "opp_games": 0,
             "opp_comfort_left_after": 3,
             "flex_entropy": 0.68,
-            "sup_bot_risk_signal": false
+            "sup_bot_risk_signal": false,
+            "ranking_score": 67.88,
+            "gap_pp": 3.29,
+            "gap_se_pp": 0.17,
+            "is_close_call": false
           }
         ],
         "response_branches": [
@@ -3758,7 +3925,19 @@
           }
         ],
         "branches_runtime_ms": 3.43,
-        "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions."
+        "disclaimer": "Counterfactual Bo5 EV and Delay Risk are model-estimated simulations; 95% CRN CIs reflect Monte Carlo precision under model assumptions.",
+        "close_call": {
+          "is_close": true,
+          "champions": [
+            "Jayce",
+            "Jhin",
+            "Yone",
+            "Camille",
+            "Ziggs"
+          ],
+          "margin_pp": 1.0,
+          "method": "estimated_se"
+        }
       },
       "scouting": {
         "my_team": {

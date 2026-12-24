@@ -137,6 +137,14 @@ python tests/check_fearless_snapshot.py
 python tests/test_causal_invariance.py
 ```
 
+```bash
+# Close-call grouping, on synthetic matches (no GRID data needed)
+python tests/test_close_calls.py
+```
+
+### Close Calls
+Candidates that are not clearly more than 1.0 point behind the leader (series win + 3 x delay risk, allowing for paired simulation error) are shown as **SIMILAR** instead of naming one top pick. The 1.0-point margin is a product judgement, not a fitted value. Design notes: [`docs/DESIGN_CLOSE_CALLS_AND_CUSTOM_DRAFT.md`](docs/DESIGN_CLOSE_CALLS_AND_CUSTOM_DRAFT.md).
+
 ### Reproduce All README & Model Checks Metrics
 Every headline empirical number in this README and in the in-app **Model checks** tab is 100% reproducible directly from this repository once `backend/build_cache.py` has been run (zero files written to the repo unless `--out-json` / `--out-dir` is explicitly passed; see [`evaluation/README.md`](evaluation/README.md) for the complete claim-to-script map):
 
