@@ -531,7 +531,11 @@ export const ReviewScreen: React.FC<Props> = ({
 
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#00AEEF]">
-                  {practicePick ? 'YOUR PRACTICE PICK' : 'MODEL #1 PREVIEW (NO PRACTICE LOCK)'}
+                  {practicePick
+                    ? 'YOUR PRACTICE PICK'
+                    : isTopCloseCall
+                      ? 'MODEL TIED #1 PREVIEW (NO PRACTICE LOCK)'
+                      : 'MODEL #1 PREVIEW (NO PRACTICE LOCK)'}
                 </span>
                 {practicePick ? (
                   <div className="flex flex-wrap items-center gap-1.5">

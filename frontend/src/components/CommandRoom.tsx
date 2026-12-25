@@ -754,7 +754,7 @@ export const CommandRoom: React.FC<Props> = ({
                     className="text-xs font-medium text-slate-400 hover:text-[#00AEEF] transition cursor-pointer"
                   >
                     {showAllCandidates
-                      ? 'Show top 3'
+                      ? 'Show fewer'
                       : `Show all (${analysis.recommendations.length})`}
                   </button>
                 )}

@@ -512,6 +512,113 @@ function getStatusPillClass(status?: string): string {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Draft input persistence (localStorage)                                     */
+/* -------------------------------------------------------------------------- */
+
+const CUSTOM_DRAFT_STORAGE_KEY = 'fc.customDraft.inputs.v1';
+
+interface PersistedDraftInputs {
+  myTeamId: string;
+  oppTeamId: string;
+  gameNumber: number;
+  myWins: number;
+  oppWins: number;
+  myIsBlue: boolean;
+  blueHasFirstPick: boolean;
+  seq: number;
+  lockedPrior: string[];
+  bansMy: string[];
+  bansOpp: string[];
+  myPicksMap: Record<string, string>;
+  oppPicksMap: Record<string, string>;
+}
+
+const DEFAULT_DRAFT_INPUTS: PersistedDraftInputs = {
+  myTeamId: '',
+  oppTeamId: '',
+  gameNumber: 1,
+  myWins: 0,
+  oppWins: 0,
+  myIsBlue: true,
+  blueHasFirstPick: true,
+  seq: 7,
+  lockedPrior: [],
+  bansMy: [],
+  bansOpp: [],
+  myPicksMap: {},
+  oppPicksMap: {},
+};
+
+function sanitizeChampionList(value: unknown, max: number): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+    .slice(0, max);
+}
+
+function sanitizePickMap(value: unknown): Record<string, string> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const out: Record<string, string> = {};
+  for (const role of ROLES) {
+    const v = (value as Record<string, unknown>)[role];
+    if (typeof v === 'string' && v.trim().length > 0) out[role] = v;
+  }
+  return out;
+}
+
+function sanitizeInt(value: unknown, fallback: number, min: number, max: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  const n = Math.trunc(value);
+  return n < min || n > max ? fallback : n;
+}
+
+/**
+ * Reads saved builder inputs. Any missing, malformed or inaccessible storage
+ * silently falls back to defaults so the builder never crashes.
+ */
+function loadPersistedDraftInputs(): PersistedDraftInputs {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return { ...DEFAULT_DRAFT_INPUTS };
+    }
+    const raw = window.localStorage.getItem(CUSTOM_DRAFT_STORAGE_KEY);
+    if (!raw) return { ...DEFAULT_DRAFT_INPUTS };
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ...DEFAULT_DRAFT_INPUTS };
+    }
+    const data = parsed as Record<string, unknown>;
+    const myIsBlue = typeof data.myIsBlue === 'boolean' ? data.myIsBlue : true;
+    const blueHasFirstPick =
+      typeof data.blueHasFirstPick === 'boolean' ? data.blueHasFirstPick : true;
+    const validSeqs = getMyTurnOptions(myIsBlue, blueHasFirstPick).map((o) => o.seq);
+    const candidateSeq = sanitizeInt(data.seq, validSeqs[0], 1, 20);
+    const seq = validSeqs.includes(candidateSeq) ? candidateSeq : validSeqs[0];
+    const gameNumber = sanitizeInt(data.gameNumber, 1, 1, 5);
+    const myTeamId = typeof data.myTeamId === 'string' ? data.myTeamId : '';
+    const storedOppTeamId = typeof data.oppTeamId === 'string' ? data.oppTeamId : '';
+    const oppTeamId = storedOppTeamId && storedOppTeamId === myTeamId ? '' : storedOppTeamId;
+    return {
+      myTeamId,
+      oppTeamId,
+      gameNumber,
+      myWins: sanitizeInt(data.myWins, 0, 0, 3),
+      oppWins: sanitizeInt(data.oppWins, 0, 0, 3),
+      myIsBlue,
+      blueHasFirstPick,
+      seq,
+      lockedPrior: gameNumber >= 2 ? sanitizeChampionList(data.lockedPrior, 20) : [],
+      bansMy: sanitizeChampionList(data.bansMy, 5),
+      bansOpp: sanitizeChampionList(data.bansOpp, 5),
+      myPicksMap: sanitizePickMap(data.myPicksMap),
+      oppPicksMap: sanitizePickMap(data.oppPicksMap),
+    };
+  } catch {
+    return { ...DEFAULT_DRAFT_INPUTS };
+  }
+}
+
+/* -------------------------------------------------------------------------- */
 /* Main CustomDraftBuilder Component                                          */
 /* -------------------------------------------------------------------------- */
 
@@ -524,20 +631,24 @@ export const CustomDraftBuilder: React.FC<Props> = ({
   const [champions, setChampions] = useState<string[]>([]);
   const [teamsLoaded, setTeamsLoaded] = useState(false);
 
-  // Builder state
-  const [myTeamId, setMyTeamId] = useState('');
-  const [oppTeamId, setOppTeamId] = useState('');
-  const [gameNumber, setGameNumber] = useState<number>(1);
-  const [myWins, setMyWins] = useState<number>(0);
-  const [oppWins, setOppWins] = useState<number>(0);
-  const [myIsBlue, setMyIsBlue] = useState<boolean>(true);
-  const [blueHasFirstPick, setBlueHasFirstPick] = useState<boolean>(true);
-  const [seq, setSeq] = useState<number>(7);
-  const [lockedPrior, setLockedPrior] = useState<string[]>([]);
-  const [bansMy, setBansMy] = useState<string[]>([]);
-  const [bansOpp, setBansOpp] = useState<string[]>([]);
-  const [myPicksMap, setMyPicksMap] = useState<Record<string, string>>({});
-  const [oppPicksMap, setOppPicksMap] = useState<Record<string, string>>({});
+  // Builder state — seeded once from localStorage so tab switches & reloads keep inputs
+  const [savedInputs] = useState<PersistedDraftInputs>(loadPersistedDraftInputs);
+  const [myTeamId, setMyTeamId] = useState(savedInputs.myTeamId);
+  const [oppTeamId, setOppTeamId] = useState(savedInputs.oppTeamId);
+  const [gameNumber, setGameNumber] = useState<number>(savedInputs.gameNumber);
+  const [myWins, setMyWins] = useState<number>(savedInputs.myWins);
+  const [oppWins, setOppWins] = useState<number>(savedInputs.oppWins);
+  const [myIsBlue, setMyIsBlue] = useState<boolean>(savedInputs.myIsBlue);
+  const [blueHasFirstPick, setBlueHasFirstPick] = useState<boolean>(savedInputs.blueHasFirstPick);
+  const [seq, setSeq] = useState<number>(savedInputs.seq);
+  const [lockedPrior, setLockedPrior] = useState<string[]>(savedInputs.lockedPrior);
+  const [bansMy, setBansMy] = useState<string[]>(savedInputs.bansMy);
+  const [bansOpp, setBansOpp] = useState<string[]>(savedInputs.bansOpp);
+  const [myPicksMap, setMyPicksMap] = useState<Record<string, string>>(savedInputs.myPicksMap);
+  const [oppPicksMap, setOppPicksMap] = useState<Record<string, string>>(savedInputs.oppPicksMap);
+  const demoBannerRef = useRef<HTMLDivElement | null>(null);
+  const demoPulseTimerRef = useRef<number | null>(null);
+  const [demoBannerPulse, setDemoBannerPulse] = useState(false);
 
   // Calculation state
   const [calculating, setCalculating] = useState(false);
@@ -546,6 +657,52 @@ export const CustomDraftBuilder: React.FC<Props> = ({
   const [result, setResult] = useState<CustomDraftResponse | null>(null);
   const [selectedCustomChamp, setSelectedCustomChamp] = useState<string>('');
   const [showAllRecs, setShowAllRecs] = useState(false);
+
+  // Auto-save every builder input change (best-effort; storage failures are ignored)
+  useEffect(() => {
+    try {
+      const payload: PersistedDraftInputs = {
+        myTeamId,
+        oppTeamId,
+        gameNumber,
+        myWins,
+        oppWins,
+        myIsBlue,
+        blueHasFirstPick,
+        seq,
+        lockedPrior,
+        bansMy,
+        bansOpp,
+        myPicksMap,
+        oppPicksMap,
+      };
+      window.localStorage.setItem(CUSTOM_DRAFT_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      /* localStorage unavailable or quota exceeded — keep working in memory */
+    }
+  }, [
+    myTeamId,
+    oppTeamId,
+    gameNumber,
+    myWins,
+    oppWins,
+    myIsBlue,
+    blueHasFirstPick,
+    seq,
+    lockedPrior,
+    bansMy,
+    bansOpp,
+    myPicksMap,
+    oppPicksMap,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      if (demoPulseTimerRef.current !== null) {
+        window.clearTimeout(demoPulseTimerRef.current);
+      }
+    };
+  }, []);
 
   // Load teams & champions on mount
   useEffect(() => {
@@ -596,8 +753,16 @@ export const CustomDraftBuilder: React.FC<Props> = ({
           loadedTeams[1] ??
           defaultMy;
 
-        if (defaultMy) setMyTeamId(defaultMy.id);
-        if (defaultOpp) setOppTeamId(defaultOpp.id);
+        // Keep restored team selections when they exist in the loaded team list
+        const resolvedMy = loadedTeams.some((t) => t.id === myTeamId)
+          ? myTeamId
+          : defaultMy?.id ?? '';
+        const resolvedOpp =
+          loadedTeams.some((t) => t.id === oppTeamId) && oppTeamId !== resolvedMy
+            ? oppTeamId
+            : (loadedTeams.find((t) => t.id !== resolvedMy) ?? defaultOpp ?? defaultMy)?.id ?? '';
+        setMyTeamId(resolvedMy);
+        setOppTeamId(resolvedOpp);
       } finally {
         if (active) setTeamsLoaded(true);
       }
@@ -753,9 +918,6 @@ export const CustomDraftBuilder: React.FC<Props> = ({
   };
 
   const validateBeforeCalculate = (): string | null => {
-    if (backendMode !== 'live') {
-      return 'Custom live calculation requires the local FastAPI backend (python backend/build_cache.py).';
-    }
     if (!myTeamId || !oppTeamId) {
       return 'Select both Your Team and Opponent Team before calculating.';
     }
@@ -770,6 +932,21 @@ export const CustomDraftBuilder: React.FC<Props> = ({
   };
 
   const executeCalculation = async (focusCandidate?: string | null) => {
+    if (backendMode !== 'live') {
+      // Saved snapshot mode: there is one notice at the top of the screen.
+      // Point the user back to it instead of stacking another copy of the same warning.
+      setErrorMsg(null);
+      setDemoBannerPulse(true);
+      demoBannerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (demoPulseTimerRef.current !== null) {
+        window.clearTimeout(demoPulseTimerRef.current);
+      }
+      demoPulseTimerRef.current = window.setTimeout(() => {
+        setDemoBannerPulse(false);
+        demoPulseTimerRef.current = null;
+      }, 2000);
+      return;
+    }
     const validationErr = validateBeforeCalculate();
     if (validationErr) {
       setErrorMsg(validationErr);
@@ -926,9 +1103,18 @@ export const CustomDraftBuilder: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* DEMO MODE HONEST BANNER */}
+      {/* DEMO MODE HONEST BANNER — the single, canonical notice for saved snapshot mode */}
       {backendMode === 'demo' && (
-        <div className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div
+          ref={demoBannerRef}
+          role="status"
+          aria-live="polite"
+          className={`rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-shadow duration-300 ${
+            demoBannerPulse
+              ? 'ring-2 ring-amber-300 shadow-[0_0_28px_rgba(245,158,11,0.35)]'
+              : 'ring-0'
+          }`}
+        >
           <div className="flex items-start gap-2.5 text-xs text-amber-100">
             <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
@@ -1333,15 +1519,6 @@ export const CustomDraftBuilder: React.FC<Props> = ({
               </button>
             </div>
 
-            {backendMode === 'demo' && (
-              <p className="text-[11px] text-slate-400">
-                Local backend required for live calculation. Start FastAPI locally with{' '}
-                <code className="text-slate-300 bg-[#0B0F17] px-1.5 py-0.5 rounded border border-[#243044]">
-                  python backend/build_cache.py
-                </code>{' '}
-                to unlock live runs.
-              </p>
-            )}
           </div>
         </section>
 
